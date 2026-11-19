@@ -3,13 +3,16 @@ import { useLayoutEffect, useState, type RefObject } from "react";
 /** Must equal Tailwind `gap-3` on the transcript stack. */
 export const TRANSCRIPT_GAP = "0.75rem";
 
+/** Extra room so the last row (e.g. "Working · 2s") clears the message box and its top fade. */
+export const COMPOSER_CLEARANCE = "1rem";
+
 const FALLBACK_COMPOSER_PX = 64;
 
 export function transcriptEndPad(composerHeightPx: number): string {
   const height = Number.isFinite(composerHeightPx)
     ? Math.max(0, Math.ceil(composerHeightPx))
     : FALLBACK_COMPOSER_PX;
-  return `calc(${height}px + ${TRANSCRIPT_GAP})`;
+  return `calc(${height}px + ${TRANSCRIPT_GAP} + ${COMPOSER_CLEARANCE})`;
 }
 
 export function messageBoxHeight(dock: Pick<DOMRect, "bottom">, box: Pick<DOMRect, "top"> | undefined): number {

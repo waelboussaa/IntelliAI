@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CURSOR_STATES } from "@/components/CursorAvatar";
-import { CHARACTER_FACES, CHARACTER_JOBS, characterImage, colorway, DOING_STATES, FACE_FOR_STATE, jobForBot } from "./character";
+import { CHARACTER_FACES, CHARACTER_JOBS, characterImage, colorway, DOING_STATES, FACE_FOR_STATE, IDLE_MOODS, jobForBot, nextIdleBeat } from "./character";
 import { MAUS_COLOR_NAMES } from "./mascot";
 
 const images = [40, 88, 256, 512].map((px) => ({ body: "character", px, url: `/character-${px}.webp` }));
@@ -49,5 +49,21 @@ describe("the IntelliAI character", () => {
     expect(characterImage(44, 2, images)).toBe("/character-88.webp");
     expect(characterImage(120, 2, images)).toBe("/character-256.webp");
     expect(characterImage(400, 2, images)).toBe("/character-512.webp");
+  });
+});
+
+describe("nextIdleBeat", () => {
+  it("glances within the visor's range on a low roll", () => {
+    const rolls = [0, 0.1, 1, 0];
+    const beat = nextIdleBeat(() => rolls.shift()!);
+    expect(beat).toEqual({ kind: "glance", gaze: { x: 1, y: -0.6 }, after: 3500, holdMs: 1400 });
+  });
+
+  it("wears an idle mood on a high roll, even at the top of the range", () => {
+    const rolls = [1, 0.9, 1];
+    const beat = nextIdleBeat(() => rolls.shift()!);
+    expect(beat.kind).toBe("mood");
+    expect(beat.after).toBe(9500);
+    if (beat.kind === "mood") expect(IDLE_MOODS).toContain(beat.face);
   });
 });
