@@ -58,13 +58,13 @@ describe("with Simple the only mode", () => {
 });
 
 describe("with the switch back", () => {
-  it("defaults a fresh install to Simple and stores that once", async () => {
+  it("defaults a fresh install to Advanced and stores that once", async () => {
     const { readAdvancedMode, settleAdvancedModeDefault, ADVANCED_MODE_KEY } = await fresh();
-    expect(readAdvancedMode()).toBe(false);
+    expect(readAdvancedMode()).toBe(true);
     settleAdvancedModeDefault();
     local.setItem("omb-skin", "midnight");
-    expect(local.getItem(ADVANCED_MODE_KEY)).toBe("0");
-    expect((await fresh()).readAdvancedMode()).toBe(false);
+    expect(local.getItem(ADVANCED_MODE_KEY)).toBe("1");
+    expect((await fresh()).readAdvancedMode()).toBe(true);
   });
 
   it("defaults an existing install to Advanced so an update hides nothing", async () => {
@@ -90,12 +90,12 @@ describe("with the switch back", () => {
     expect(readAdvancedMode()).toBe(true);
   });
 
-  it("falls back to Simple when storage cannot be read at all", async () => {
+  it("falls back to Advanced when storage cannot be read at all", async () => {
     local.getItem.mockImplementation(() => {
       throw new Error("blocked");
     });
     const { readAdvancedMode, settleAdvancedModeDefault } = await fresh();
     expect(() => settleAdvancedModeDefault()).not.toThrow();
-    expect(readAdvancedMode()).toBe(false);
+    expect(readAdvancedMode()).toBe(true);
   });
 });

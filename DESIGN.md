@@ -57,8 +57,9 @@ where they belong instead of adding new places.
   A bot gets on with the work; a change that needs undoing gets **Undo**.
 - **Bots set themselves up.** A new bot asks its questions in chat
   (`/setup`). Don't add form fields for things the bot can learn by asking.
-- **Simple mode comes first.** It is the default for new installs. Design the
-  Simple version, then decide what Advanced adds (see [section 13](#13-simple-and-advanced-mode)).
+- **Advanced mode is the default; Simple is designed first.** New installs open
+  in Advanced, and Simple is one switch away in Settings. Design the Simple
+  version, then decide what Advanced adds (see [section 13](#13-simple-and-advanced-mode)).
 - **Don't hide everyday features.** A thing most people use must be reachable
   in two clicks from the chat in Simple mode.
 
@@ -293,7 +294,8 @@ Before a UI change is done, it handles each of these:
 ## 13. Simple and Advanced mode
 
 `useAdvancedMode()` from `src/lib/interface-mode.ts` tells you which mode is
-on. Simple is the default for new installs.
+on. Advanced is the default for new installs; Simple stays one switch away in
+Settings.
 
 - **Simple mode shows what a person needs to talk to bots and get work done.**
   Tokens, usage, inspectors, raw logs and developer tools belong in Advanced.
