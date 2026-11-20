@@ -7877,6 +7877,8 @@
   "page.broken.title": "حدث خطأ في هذه الصفحة.",
   "page.broken.body": "يمكنك إعادة التحميل للمتابعة من حيث توقفت.",
   "page.broken.reload": "إعادة التحميل",
+  "page.broken.copy": "نسخ التفاصيل",
+  "page.broken.copied": "تم النسخ",
   "app.open": "فتح التطبيق",
   "app.openAgain": "إعادة الفتح",
   "app.done": "تم: {tool}",

@@ -7694,6 +7694,8 @@
   "page.broken.title": "Ocorreu um erro nesta página.",
   "page.broken.body": "Recarregue para continuar de onde parou.",
   "page.broken.reload": "Recarregar",
+  "page.broken.copy": "Copiar detalhes",
+  "page.broken.copied": "Copiado",
   "app.open": "Abrir app",
   "app.openAgain": "Abrir novamente",
   "app.done": "Concluído: {tool}",

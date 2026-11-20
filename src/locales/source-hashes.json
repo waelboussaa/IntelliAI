@@ -21720,7 +21720,9 @@
       "insights.breakdown": "3ffe201a20342a4c5f1eaa13c43325221a2d52f9703bedabd926c5912f33f32b",
       "insights.byHour": "f620a58f87d848e19eaa504399e8e75436f753c003c85dd07726339b0231b3d1",
       "insights.share": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223",
-      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6"
+      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6",
+      "page.broken.copy": "ec7ee2826c849564576c1de2ff4bb666e39c191c746d2325d0ab110921491a96",
+      "page.broken.copied": "8d525e5f158b9afe05f3122af363ac67763bdc4e1395b46597b320c289766ce3"
     },
     "hi": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -44617,7 +44619,9 @@
       "insights.byHour": "f620a58f87d848e19eaa504399e8e75436f753c003c85dd07726339b0231b3d1",
       "insights.share": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223",
       "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
-      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6"
+      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6",
+      "page.broken.copy": "ec7ee2826c849564576c1de2ff4bb666e39c191c746d2325d0ab110921491a96",
+      "page.broken.copied": "8d525e5f158b9afe05f3122af363ac67763bdc4e1395b46597b320c289766ce3"
     },
     "zh": {
       "hostedMcp.otherAppsSetup": "b1dbc7573965f26789d835d7476b43d982daa02816580baf60e11da042e0d071",
@@ -124324,7 +124328,9 @@
       "insights.breakdown": "3ffe201a20342a4c5f1eaa13c43325221a2d52f9703bedabd926c5912f33f32b",
       "insights.byHour": "f620a58f87d848e19eaa504399e8e75436f753c003c85dd07726339b0231b3d1",
       "insights.share": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223",
-      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6"
+      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6",
+      "page.broken.copy": "ec7ee2826c849564576c1de2ff4bb666e39c191c746d2325d0ab110921491a96",
+      "page.broken.copied": "8d525e5f158b9afe05f3122af363ac67763bdc4e1395b46597b320c289766ce3"
     }
   }
 }

@@ -7887,6 +7887,8 @@
   "page.broken.title": "Cette page a rencontré une erreur.",
   "page.broken.body": "Rechargez pour reprendre là où vous en étiez.",
   "page.broken.reload": "Recharger",
+  "page.broken.copy": "Copier les détails",
+  "page.broken.copied": "Copié",
   "app.open": "Ouvrir l'app",
   "app.openAgain": "Rouvrir",
   "app.done": "Terminé : {tool}",
