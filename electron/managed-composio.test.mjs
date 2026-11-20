@@ -9,6 +9,7 @@ import {
   ownComposioKey,
   registerManagedComposio,
 } from "./managed-composio.mjs";
+import { LOCAL_ONLY } from "./edition.mjs";
 
 const TOKEN = "a".repeat(64);
 
@@ -22,7 +23,7 @@ describe("managed Composio desktop registration", () => {
     expect(managedComposioAccess("", { composioBrokerToken: TOKEN })).toBeNull();
   });
 
-  it("uses the default service only in a shipped build (the packaged app, a Cloud home's image); an explicit URL wins", () => {
+  it.skipIf(LOCAL_ONLY)("uses the default service only in a shipped build (the packaged app, a Cloud home's image); an explicit URL wins", () => {
     expect(DEFAULT_MANAGED_COMPOSIO_BROKER_URL).toMatch(/^https:\/\//);
     expect(managedComposioBrokerUrl(undefined, true)).toBe(DEFAULT_MANAGED_COMPOSIO_BROKER_URL);
     expect(managedComposioBrokerUrl("  ", true)).toBe(DEFAULT_MANAGED_COMPOSIO_BROKER_URL);
@@ -204,7 +205,7 @@ describe("keeping the desktop app off the managed service", () => {
     await expect(registerManagedComposio({ brokerUrl: managedComposioBrokerUrl(undefined, true), updateCredentials: vi.fn() })).resolves.toBeUndefined();
   });
 
-  it("any other value of the switch leaves the service on", () => {
+  it.skipIf(LOCAL_ONLY)("any other value of the switch leaves the service on", () => {
     vi.stubEnv("OMB_COMPOSIO_BROKER", "on");
     expect(managedComposioBrokerUrl(undefined, true)).toBe(DEFAULT_MANAGED_COMPOSIO_BROKER_URL);
   });

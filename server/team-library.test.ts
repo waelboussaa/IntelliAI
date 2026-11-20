@@ -11,6 +11,7 @@ import {
   libraryTeamRoles,
   parseTeamCatalog,
 } from "./team-library.ts";
+import { LOCAL_ONLY } from "../shared/edition.ts";
 
 const manifest = {
   format: "openmaus.team",
@@ -65,7 +66,7 @@ describe("team library", () => {
     expect(() => parseTeamCatalog(unsafe)).toThrow("safe catalog path");
   });
 
-  it("loads only the manifest selected by the trusted catalog", async () => {
+  it.skipIf(LOCAL_ONLY)("loads only the manifest selected by the trusted catalog", async () => {
     const fetcher = vi.fn(async (url: string | URL | Request) => {
       const target = String(url);
       if (target === TEAM_LIBRARY_CATALOG_URL) return response(catalog);
@@ -148,7 +149,7 @@ describe("the team library as a Chief of Staff reads it", () => {
     return response({}, 404);
   }) as unknown as typeof fetch;
 
-  it("lists every ready-made team with its summary and roles, marks the team's own lead, and keeps a team whose file is missing", async () => {
+  it.skipIf(LOCAL_ONLY)("lists every ready-made team with its summary and roles, marks the team's own lead, and keeps a team whose file is missing", async () => {
     const teams = await libraryTeamRoles(fetcher);
     expect(teams.slice(0, 4)).toEqual([
       { name: "Engineering Team", summary: "Plan and ship software.", roles: [{ name: "Ada", title: "Tech Lead", does: "Coordinates the work" }] },
@@ -169,7 +170,7 @@ describe("the team library as a Chief of Staff reads it", () => {
     expect(does.endsWith("…")).toBe(true);
   });
 
-  it("fails when the catalog itself can't be read", async () => {
+  it.skipIf(LOCAL_ONLY)("fails when the catalog itself can't be read", async () => {
     await expect(libraryTeamRoles(vi.fn(async () => response({}, 503)) as unknown as typeof fetch)).rejects.toThrow("HTTP 503");
   });
 });

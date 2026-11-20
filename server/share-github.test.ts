@@ -7,6 +7,7 @@ import { canonicalJson, parsePackageDocument } from "../shared/package-format.ts
 import { writeShareFolder } from "../shared/share-folder.ts";
 import { fetchGithubTemplate, githubTemplateSource } from "./share-github.ts";
 import { fetchLibraryTeam, TEAM_LIBRARY_RAW_ROOT } from "./team-library.ts";
+import { LOCAL_ONLY } from "../shared/edition.ts";
 
 const RAW = "https://raw.githubusercontent.com";
 const team = parsePackageDocument(JSON.parse(readFileSync(join(import.meta.dirname, "..", "shared", "package-fixtures", "full-team.v2.json"), "utf8")));
@@ -100,7 +101,7 @@ describe("GitHub template links", () => {
     await expect(fetchGithubTemplate("https://github.com/acme/big/blob/main/team.md", fetcher)).rejects.toThrow(/larger than 4 MB/);
   });
 
-  it("reads a gallery team from its template folder when the catalog names one", async () => {
+  it.skipIf(LOCAL_ONLY)("reads a gallery team from its template folder when the catalog names one", async () => {
     const folder = writeShareFolder(team, "department");
     const catalog = { format: "openmaus.catalog", version: 1, teams: [{ slug: "sales-desk", name: "Sales desk", summary: "Sales.", category: "Sales",
       manifest: "teams/sales-desk/team.mausteam.json", readme: "teams/sales-desk/README.md", members: 3, skills: [], requires: { apps: [] },

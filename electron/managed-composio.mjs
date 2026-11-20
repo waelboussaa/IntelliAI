@@ -1,3 +1,5 @@
+import { isBlockedUpstreamUrl, LOCAL_ONLY } from "./edition.mjs";
+
 const TOKEN = /^[0-9a-f]{64}$/;
 
 /** OpenMausBot's connected-apps service (cloudflare/composio-broker): the packaged desktop app and a Cloud home use it. */
@@ -17,7 +19,7 @@ export function ownComposioKey(credentials, environment = process.env) {
 export function managedComposioBrokerUrl(configured, shipped) {
   if (managedComposioBrokerOff()) return "";
   const explicit = typeof configured === "string" ? configured.trim() : "";
-  return normalizeManagedComposioBrokerUrl(explicit || (shipped ? DEFAULT_MANAGED_COMPOSIO_BROKER_URL : ""));
+  return normalizeManagedComposioBrokerUrl(explicit || (shipped && !LOCAL_ONLY ? DEFAULT_MANAGED_COMPOSIO_BROKER_URL : ""));
 }
 
 export function normalizeManagedComposioBrokerUrl(value) {
@@ -29,6 +31,8 @@ export function normalizeManagedComposioBrokerUrl(value) {
     return "";
   }
   if (parsed.username || parsed.password || parsed.search || parsed.hash) return "";
+  // The local-only edition never uses the upstream broker; a broker the person runs themselves stays allowed.
+  if (isBlockedUpstreamUrl(parsed)) return "";
   const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
   if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && loopback)) return "";
   return `${parsed.origin}${parsed.pathname.replace(/\/+$/, "")}`;

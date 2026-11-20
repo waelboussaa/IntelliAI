@@ -7,6 +7,12 @@
 /** True in every IntelliAI build. Code that reaches an upstream cloud service checks it first. */
 export const LOCAL_ONLY = true;
 
+/** The GitHub repository IntelliAI publishes its releases and its own feeds from (electron-builder.yml `publish`). */
+export const INTELLIAI_REPOSITORY = "waelboussaa/IntelliAI";
+/** Raw files on IntelliAI's main branch. Until the repository is public they answer 404, which every reader takes
+ * quietly as "nothing published yet" and keeps its bundled copy. */
+export const INTELLIAI_RAW_MAIN = `https://raw.githubusercontent.com/${INTELLIAI_REPOSITORY}/main`;
+
 /** Host suffixes an IntelliAI build never contacts (a host matches itself or any subdomain). */
 export const BLOCKED_UPSTREAM_HOST_SUFFIXES = [
   "openmausbot.com",
@@ -15,6 +21,7 @@ export const BLOCKED_UPSTREAM_HOST_SUFFIXES = [
   "mausbot.cloud",
   "mausbot.si",
   "milindsoni201.workers.dev",
+  "omb-cloud-staging.fly.dev",
   "posthog.com",
 ] as const;
 
@@ -32,4 +39,20 @@ export function isBlockedUpstreamUrl(url: string | URL): boolean {
   } catch {
     return false;
   }
+}
+
+/** The upstream services the local-only edition switches off, as GET /api/config names them. */
+export const UPSTREAM_FEATURES = [
+  "cloudAccount", "cloudPlans", "phoneLink", "managedConnectedApps", "publishedPages", "organization", "teamLibrary", "bugReports",
+] as const;
+export type UpstreamFeature = (typeof UPSTREAM_FEATURES)[number];
+
+/** GET /api/config field `localOnly` (also in every `config` broadcast): the UI hides each feature in `unavailable`. */
+export interface LocalOnlyStatus {
+  enabled: boolean;
+  unavailable: UpstreamFeature[];
+}
+
+export function localOnlyStatus(): LocalOnlyStatus {
+  return { enabled: LOCAL_ONLY, unavailable: LOCAL_ONLY ? [...UPSTREAM_FEATURES] : [] };
 }

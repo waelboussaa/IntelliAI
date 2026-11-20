@@ -5,6 +5,7 @@ import { subscribe } from "node:diagnostics_channel";
 import { isIP } from "node:net";
 
 import authModule from "./desktop-server-auth.cjs";
+import { isBlockedUpstreamUrl } from "./edition.mjs";
 
 const { DESKTOP_MUTATION_HEADER } = authModule;
 
@@ -31,7 +32,17 @@ export function targetsServer(url, serverPort) {
  * `ownerToken()` is the desktop capability, or null while there is none to send. Chromium adds the header below
  * JavaScript, on http: and ws: alike, so a shell using curl cannot impersonate the person at the desktop.
  */
-export function installServerSessions({ app, defaultSession, serverPort, ownerToken }) {
+export function installServerSessions({ app, defaultSession, serverPort, ownerToken, log = (line) => console.warn(line) }) {
+  const logged = new Set();
+  const cancels = (details, ownSession) => {
+    if (isBlockedUpstreamUrl(details.url)) {
+      const host = new URL(details.url).hostname;
+      if (!logged.has(host)) { logged.add(host); try { log(`[local-only] refused request to ${host}: IntelliAI does not contact upstream services`); } catch {} }
+      return true;
+    }
+    return !ownSession && targetsServer(details.url, serverPort());
+  };
+  defaultSession.webRequest.onBeforeRequest((details, callback) => callback({ cancel: cancels(details, true) }));
   defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {
     const token = ownerToken();
     let owns = false;
@@ -44,7 +55,7 @@ export function installServerSessions({ app, defaultSession, serverPort, ownerTo
   });
   app.on("session-created", (created) => {
     if (created === defaultSession) return;
-    created.webRequest.onBeforeRequest((details, callback) => callback({ cancel: targetsServer(details.url, serverPort()) }));
+    created.webRequest.onBeforeRequest((details, callback) => callback({ cancel: cancels(details, false) }));
   });
 }
 

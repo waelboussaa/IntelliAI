@@ -6,11 +6,15 @@ import { existsSync, readdirSync, readFileSync, statfsSync } from "node:fs";
 import { arch, cpus, homedir, release, totalmem } from "node:os";
 import { dirname, join, posix, resolve } from "node:path";
 
+import { LOCAL_ONLY } from "../../shared/edition.ts";
 import { PRODUCTION_CLOUD_ORIGIN } from "../devs-report-send.ts";
 import { EXIT, flag, usageError } from "./args.ts";
 import type { VerbContext, VerbOutcome } from "./context.ts";
 
 export type HostStatus = "ok" | "warn" | "FAIL";
+
+/** The server whose Date header the clock check reads: GitHub, which the local-only edition already uses for updates. */
+export const CLOCK_REFERENCE_ORIGIN = LOCAL_ONLY ? "https://api.github.com" : PRODUCTION_CLOUD_ORIGIN;
 
 export interface HostCheck {
   id: string;
@@ -291,7 +295,7 @@ export function systemProbe(): HostProbe {
     async clockOffset() {
       try {
         const before = Date.now();
-        const response = await fetch(PRODUCTION_CLOUD_ORIGIN, { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(5_000) });
+        const response = await fetch(CLOCK_REFERENCE_ORIGIN, { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(5_000) });
         const after = Date.now();
         const date = Date.parse(response.headers.get("date") ?? "");
         // An HTTP date is whole seconds: the server's clock was somewhere in the second after it.

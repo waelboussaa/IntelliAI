@@ -7,6 +7,8 @@ import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
 import path from "node:path";
 
+import { LOCAL_ONLY } from "./edition.mjs";
+
 export const DESKTOP_COMPANION_FIELD = "desktopCompanionRemote";
 const DEVICE_TOKEN = /^omb_[A-Za-z0-9_-]{43}$/;
 const DEVICE_ID = /^[0-9a-f-]{36}$/i;
@@ -72,7 +74,7 @@ export function normalizeDesktopCompanionEndpoint(value) {
   const hostname = parsed.hostname.toLowerCase();
   const tailscaleHttp = parsed.protocol === "http:" && hostname.endsWith(".ts.net");
   const managedHttps =
-    parsed.protocol === "https:" && managedCompanionHostname(hostname);
+    !LOCAL_ONLY && parsed.protocol === "https:" && managedCompanionHostname(hostname);
   if (
     (!tailscaleHttp && !managedHttps) ||
     parsed.username ||

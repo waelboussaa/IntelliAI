@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LOCAL_ONLY } from "../../shared/edition.ts";
 import type { PublishedPageCard } from "../../shared/published-page.ts";
 import { FAKE_DESKTOP_TOKEN, FAKE_HOME, FAKE_TOKEN_URL, fakePagesService } from "../testing/fake-pages.ts";
 import { applyIncludedPagesMessage, pagesHomeSignature } from "./access.ts";
@@ -53,7 +54,7 @@ function setup(options: { home?: boolean; quota?: number; selfHosted?: boolean; 
 }
 
 describe("publishing a page", () => {
-  it("asks the person to sign in to IntelliAI when this app has no account, and publishes nothing", async () => {
+  it.skipIf(LOCAL_ONLY)("asks the person to sign in to IntelliAI when this app has no account, and publishes nothing", async () => {
     const f = setup();
     writeSite(join(f.work, "site"));
     const outcome = await f.publish({ path: "site" });
@@ -62,7 +63,7 @@ describe("publishing a page", () => {
     expect(f.cards).toEqual([]);
   });
 
-  it("says publishing isn't available on a self-hosted server, never \"sign in\", since it has no Settings sign-in to hand over", async () => {
+  it.skipIf(LOCAL_ONLY)("says publishing isn't available on a self-hosted server, never \"sign in\", since it has no Settings sign-in to hand over", async () => {
     const f = setup({ selfHosted: true });
     writeSite(join(f.work, "site"));
     const outcome = await f.publish({ path: "site" });
@@ -71,7 +72,7 @@ describe("publishing a page", () => {
     expect(f.cards).toEqual([]);
   });
 
-  it("says publishing isn't turned on yet, never \"sign in\", when this signed-in desktop's Admin offers no pages", async () => {
+  it.skipIf(LOCAL_ONLY)("says publishing isn't turned on yet, never \"sign in\", when this signed-in desktop's Admin offers no pages", async () => {
     const f = setup();
     applyIncludedPagesMessage({ type: "openmausbot:included-pages", access: null, offered: false });
     writeSite(join(f.work, "site"));

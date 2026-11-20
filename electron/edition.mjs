@@ -12,6 +12,7 @@ export const BLOCKED_UPSTREAM_HOST_SUFFIXES = Object.freeze([
   "mausbot.cloud",
   "mausbot.si",
   "milindsoni201.workers.dev",
+  "omb-cloud-staging.fly.dev",
   "posthog.com",
 ]);
 

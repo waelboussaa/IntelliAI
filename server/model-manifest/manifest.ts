@@ -4,6 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { INTELLIAI_RAW_MAIN } from "../../shared/edition.ts";
 import { writeFileAtomic } from "../atomic.ts";
 import { DATA_DIR } from "../config.ts";
 import type { ModelCatalog } from "../contracts.ts";
@@ -11,7 +12,7 @@ import { parseVersionTriple, versionAtLeast, type VersionTriple } from "../drive
 import { BUNDLED_MODEL_MANIFEST, bundledEngineCatalog, engineCatalogFrom } from "./bundled.ts";
 import { parseModelManifest, type ManifestEngine, type ManifestPrice, type ModelManifestData } from "./schema.ts";
 
-export const MODEL_MANIFEST_URL = "https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/server/model-manifest/model-manifest.json";
+export const MODEL_MANIFEST_URL = `${INTELLIAI_RAW_MAIN}/server/model-manifest/model-manifest.json`;
 export const MANIFEST_DISABLE_ENV = "OMB_DISABLE_MODEL_MANIFEST_FETCH";
 export const MANIFEST_TTL_MS = 60 * 60 * 1000;
 /** GitHub's raw CDN caches about this long, so a shorter window buys nothing. */
@@ -137,7 +138,7 @@ export class ModelManifestStore {
     try {
       fetched = await this.download();
     } catch (error) {
-      this.log(`could not refresh the model list (${message(error)}); keeping the current one`);
+      if (!notPublished(error)) this.log(`could not refresh the model list (${message(error)}); keeping the current one`);
       return this.manifest;
     }
     // A stale CDN copy loses to what we already have, so it cannot bring back a model a newer copy removed.
@@ -175,7 +176,7 @@ export class ModelManifestStore {
       });
       if (response.status !== 200) {
         void response.body?.cancel().catch(() => {});
-        throw new Error(`HTTP ${response.status}`);
+        throw httpError(response.status);
       }
       const declared = Number(response.headers.get("content-length"));
       if (Number.isFinite(declared) && declared > this.maxBytes) {
@@ -196,6 +197,10 @@ export class ModelManifestStore {
     }
   }
 }
+
+/** A 404: the file is not published (IntelliAI's repository is private until launch), so the bundled copy stands. */
+const httpError = (status: number) => Object.assign(new Error(`HTTP ${status}`), { notPublished: status === 404 });
+const notPublished = (error: unknown) => (error as { notPublished?: unknown } | null)?.notPublished === true;
 
 async function readCapped(response: Response, maxBytes: number): Promise<string> {
   if (!response.body) return "";

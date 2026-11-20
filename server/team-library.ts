@@ -1,5 +1,6 @@
 import { parseJson, type JsonValue } from "./schema.ts";
 import { isBotPackage, parseBotPackage, parsePackageDocument, upgradeV1, type PackageDocument, type ParsedBotPackage } from "./bot-package.ts";
+import { LOCAL_ONLY } from "../shared/edition.ts";
 import { PACKAGE_V1_VERSION } from "../shared/package-format.ts";
 import { fetchGithubFolder } from "./share-github.ts";
 import { parseTeamManifest, type ParsedTeamManifest } from "./team-manifest.ts";
@@ -7,6 +8,12 @@ import { parseTeamManifest, type ParsedTeamManifest } from "./team-manifest.ts";
 export const TEAM_LIBRARY_REPOSITORY = "https://github.com/milind-soni/openmausbot-teams";
 export const TEAM_LIBRARY_RAW_ROOT = "https://raw.githubusercontent.com/milind-soni/openmausbot-teams/main";
 export const TEAM_LIBRARY_CATALOG_URL = `${TEAM_LIBRARY_RAW_ROOT}/catalog.json`;
+
+/** The ready-made team library is the upstream project's community repository: off in the local-only edition. A team
+ * read from a GitHub address the person gives (fetchGithubTeam) is theirs, and stays. */
+export const TEAM_LIBRARY_OFFERED = !LOCAL_ONLY;
+export const TEAM_LIBRARY_LOCAL_ONLY = "IntelliAI is local-only: the ready-made team library is switched off.";
+const libraryOff = () => Object.assign(new Error(TEAM_LIBRARY_LOCAL_ONLY), { status: 503, localOnly: true });
 
 const MAX_CATALOG_BYTES = 256_000;
 const MAX_MANIFEST_BYTES = 1_000_000;
@@ -158,6 +165,7 @@ async function fetchText(url: string, maxBytes: number, fetcher: Fetcher): Promi
 }
 
 export async function fetchTeamCatalog(fetcher: Fetcher = fetch): Promise<TeamCatalog> {
+  if (!TEAM_LIBRARY_OFFERED) throw libraryOff();
   return parseTeamCatalog(await fetchJson(TEAM_LIBRARY_CATALOG_URL, MAX_CATALOG_BYTES, fetcher));
 }
 
@@ -213,6 +221,7 @@ function libraryRoles(team: ParsedShareableTeam): LibraryRole[] {
 /** Each ready-made team's name, one line and roles: enough for a Chief to create the team itself, one specialist at a
  * time. A team whose file cannot be read keeps its name and summary with no roles. */
 export async function libraryTeamRoles(fetcher: Fetcher = fetch): Promise<LibraryTeamRoles[]> {
+  if (!TEAM_LIBRARY_OFFERED) return [];
   const catalog = await fetchTeamCatalog(fetcher);
   return Promise.all(catalog.teams.slice(0, MAX_CHIEF_TEAMS).map(async (entry) => ({
     name: entry.name,

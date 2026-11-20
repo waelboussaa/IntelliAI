@@ -12,6 +12,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { launchVerificationServer, type VerificationServer } from "../scripts/control-omb.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
+import { LOCAL_ONLY } from "../shared/edition.ts";
 
 const KEY = `sk-ant-${"k".repeat(40)}`;
 const TOKEN = `ghp_${"t".repeat(36)}`;
@@ -97,7 +98,7 @@ afterAll(async () => {
   if (script) rmSync(script, { recursive: true, force: true });
 });
 
-it("sends one report with the bot's report_bug summary and the facts, redacted, and the person sees where it went", async () => {
+it.skipIf(LOCAL_ONLY)("sends one report with the bot's report_bug summary and the facts, redacted, and the person sees where it went", async () => {
   plan([
     { name: "Bash", input: { command: "convert in.png out.webp" }, ok: false, output: `convert: command not found (OPENAI_API_KEY=${KEY})` },
     { name: "report_bug", server: "agents", input: { went_wrong: "Pictures never load", you_saw: `Bash failed: convert: command not found; token ${TOKEN}`, steps: "1. Attach a picture\n2. Send it" } },
@@ -132,7 +133,7 @@ it("sends one report with the bot's report_bug summary and the facts, redacted, 
   expect(tool?.tool?.output).toContain(line);
 }, hostTimeout(120_000));
 
-it("still sends the report, with the server's facts, when the bot never calls report_bug, and only once", async () => {
+it.skipIf(LOCAL_ONLY)("still sends the report, with the server's facts, when the bot never calls report_bug, and only once", async () => {
   plan([], "Sorry, I am not sure what happened.");
   await say("@devs the send button froze again", "Sorry, I am not sure what happened.");
   await until(() => received.length === 2, 30_000);
@@ -150,7 +151,7 @@ it("still sends the report, with the server's facts, when the bot never calls re
   expect(received).toHaveLength(2);
 }, hostTimeout(120_000));
 
-it("shows each report's status on the message that sent it, and once the team fixes it in the version this server runs, says so once", async () => {
+it.skipIf(LOCAL_ONLY)("shows each report's status on the message that sent it, and once the team fixes it in the version this server runs, says so once", async () => {
   const asked = (await rows()).filter((row) => row.role === "user" && row.text?.startsWith("@devs"));
   expect(asked).toHaveLength(2);
   await until(async () => (await rows()).filter((row) => row.bugReport?.status === "received").length === 2, 20_000);
