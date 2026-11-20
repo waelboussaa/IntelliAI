@@ -67,3 +67,10 @@ describe("nextIdleBeat", () => {
     if (beat.kind === "mood") expect(IDLE_MOODS).toContain(beat.face);
   });
 });
+
+describe("colorway", () => {
+  it("falls back to the brand's colours for a colour it doesn't know", () => {
+    expect(colorway("not-a-colour" as never)).toEqual(colorway("orange"));
+    expect(colorway(undefined as never)).toEqual(colorway("orange"));
+  });
+});

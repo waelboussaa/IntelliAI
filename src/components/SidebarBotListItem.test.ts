@@ -316,7 +316,7 @@ describe("BotListItem", () => {
 
     expect(markup).toContain('<span dir="auto" data-sidebar-working-phrase="" class="truncate">Thinking</span>');
     expect(markup).not.toContain(">hello<");
-    expect(markup).not.toContain("animate-status-pulse");
+    expect(markup).not.toContain("data-working-orb");
   });
 
   it("marks the avatar with a green presence dot only while the bot works", () => {
@@ -347,7 +347,7 @@ describe("BotListItem", () => {
     const markup = renderRow(bot({ waitingForTeammates: true, busy: false, activity: "idle" }));
     expect(markup).toContain('data-testid="teammate-wait-dot"');
     expect(markup).not.toContain('data-testid="working-dot"');
-    expect(markup).not.toContain("animate-status-pulse");
+    expect(markup).not.toContain("data-working-orb");
     expect(markup).toContain("Waiting on a teammate…");
   });
 

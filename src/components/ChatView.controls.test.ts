@@ -255,7 +255,7 @@ describe("header name", () => {
         .replace(/<svg[\s\S]*?<\/svg>/g, "")
         .replace(/<span data-character-prop="[^"]*"[^>]*><\/span>/g, "")
         .replace(/ data-(?:character|doing|still)="[^"]*"/g, "");
-      expect(pillOf(busyMarkup)).not.toContain("animate-status-pulse");
+      expect(pillOf(busyMarkup)).not.toContain("data-working-orb");
       expect(withoutFace(pillOf(busyMarkup))).toBe(withoutFace(pillOf(idleMarkup)));
       expect(busyMarkup).toMatch(/<span role="status" class="sr-only" data-chathead-status="true">Working…<\/span>/);
       expect(idleMarkup).toMatch(/<span role="status" class="sr-only" data-chathead-status="true"><\/span>/);

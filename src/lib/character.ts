@@ -50,6 +50,8 @@ export function colorway(color: MausColor): Colorway {
   if (color === "orange" || color === "chrome") return BRAND;
   if (color === "silver") return { filter: "grayscale(1) brightness(1.04)", glow: "#DCE6F2", core: "#FFFFFF" };
   const fill = MAUS_COLORS[color];
+  // A colour this build doesn't know (an older or newer bot, a missing field) wears the brand's own, never crashes the page.
+  if (!fill) return BRAND;
   const turn = ((hueOf(fill) - FUR_HUE + 540) % 360) - 180;
   return { filter: `hue-rotate(${turn}deg) saturate(1.15)`, glow: mix(fill, "#ffffff", 0.25), core: mix(fill, "#ffffff", 0.82) };
 }

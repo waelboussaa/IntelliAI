@@ -139,13 +139,13 @@ describe("CallRecordRow", () => {
     it("reads as running, with the working dots, while its chat is busy", () => {
       const markup = draw(row(), work, { busy: true });
       expect(lineTexts(markup)).toEqual(["Reading a file (Running)"]);
-      expect(markup).toContain("animate-status-pulse");
+      expect(markup).toContain("data-working-orb");
     });
 
     it("is neutral once its chat is not: no dots and no announcement of running, a dash instead", () => {
       const markup = draw(row(), work, { busy: false });
       expect(lineTexts(markup)).toEqual(["Reading a file"]);
-      expect(markup).not.toContain("animate-status-pulse");
+      expect(markup).not.toContain("data-working-orb");
       expect(markup).not.toContain("Running");
       expect(markup).toContain("lucide-minus");
     });

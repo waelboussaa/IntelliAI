@@ -2,6 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { setAdvancedMode } from "@/lib/interface-mode";
 import type { RailState } from "../../electron/cloud-rail.mjs";
 
 const fixture = vi.hoisted(() => ({ windowChrome: "mac-inset" as "mac-inset" | "win-caption", windowFrame: undefined as boolean | undefined }));
@@ -21,6 +22,7 @@ let tell: (framed: boolean) => void = () => {};
 const rail: RailState = { places: [{ id: "home", name: "My Cloud", color: null, kind: "cloud", opens: true, active: true }], add: { cloud: true, link: false, address: false } };
 
 beforeEach(() => {
+  setAdvancedMode(false); // the calm Simple-mode rail these tests describe; the app now defaults to Advanced
   setLocale("en");
   fixture.windowChrome = "mac-inset";
   fixture.windowFrame = undefined;

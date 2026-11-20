@@ -65,7 +65,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   setLocale("en");
   resetCloudWelcome();
-  const stored = new Map<string, string>();
+  // Simple unless a test turns Advanced on: the app's own default became Advanced.
+  const stored = new Map<string, string>([[ADVANCED_MODE_KEY, "0"]]);
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => stored.get(key) ?? null,
     setItem: (key: string, value: string) => { stored.set(key, value); },
