@@ -43,7 +43,7 @@ export function packChain(name: PackName): PackName[] {
 /** Packs in the language menu whose translation has not landed yet: every key falls back along packChain. The tests that
  * require a key in every pack skip these; a test fails once one of them has keys, so it leaves this list with its first
  * translation. */
-export const UNTRANSLATED_PACKS: ReadonlySet<PackName> = new Set<PackName>(["ar", "aeb", "aeb-latn"]);
+export const UNTRANSLATED_PACKS: ReadonlySet<PackName> = new Set<PackName>([]);
 
 /** Packs written right to left. Decided by pack, never by the language subtag alone: Derja in Latin script is left to right. */
 export const RTL_PACKS: ReadonlySet<PackName> = new Set<PackName>(["ar", "aeb"]);

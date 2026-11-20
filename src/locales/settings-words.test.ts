@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 
 import en from "./en.json";
+import { resolvedPack } from "../testing/pack-chain";
 import { UNTRANSLATED_PACKS, type PackName } from "./index";
 
 /** The redesigned Settings: its nav, page header and pages, the outer menu, and the rows every page shares. A key they
@@ -40,6 +41,7 @@ it("finds the keys Settings renders", () => {
 });
 
 it.each(LOCALES)("%s has every key the Settings window, the outer menu and their shared rows render", (file) => {
-  const pack = JSON.parse(readFileSync(join("src/locales", file), "utf8")) as Record<string, string>;
+  // A partial pack (Derja, Arabizi) may leave a key to its fallback pack: still never English.
+  const pack = resolvedPack(file.slice(0, -".json".length));
   expect(usedKeys().filter((key) => !Object.hasOwn(pack, key))).toEqual([]);
 });

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyBrand, DEFAULT_BRAND } from "./brand";
 import { activePackComplete, documentLanguage, intlLocale, resolveLocale, setLocale, t, tFromServer } from "./i18n";
 import { en, localeChoices, locales } from "@/locales";
+import { resolvedPack } from "@/testing/pack-chain";
 
 afterEach(() => {
   setLocale("en");
@@ -96,8 +97,9 @@ describe("t", () => {
   });
 
   it("ships translated model and trusted-access help for threads", () => {
-    for (const [code, pack] of Object.entries(locales)) {
+    for (const code of Object.keys(locales)) {
       if (code === "en") continue;
+      const pack = resolvedPack(code); // partial packs (Derja, Arabizi) show their fallback pack
       for (const key of ["model.threadBusy", "model.chooseThreadHint", "approvalMode.threadTrustedNotice"] as const) {
         expect(pack[key], `${code}: ${key}`).toBeTruthy();
         expect(pack[key], `${code}: ${key}`).not.toBe(en[key]);

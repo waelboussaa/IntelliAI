@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { setLocale, t } from "@/lib/i18n";
 import { locales } from "@/locales";
+import { resolvedPack } from "@/testing/pack-chain";
 import { connectedInventoryCopy, connectorActionLabel } from "@/lib/connector-status";
 import { disconnectAccountConfirmation } from "./PluginsPanel";
 import { rowsBody, secretRow } from "./mcp-draft";
@@ -28,7 +29,8 @@ describe("plugins modal translation", () => {
       hasAccounts: true,
       failed: false,
     };
-    for (const [code, pack] of Object.entries(locales)) {
+    for (const code of Object.keys(locales)) {
+      const pack = resolvedPack(code); // partial packs (Derja, Arabizi) show their fallback pack
       setLocale(code);
       expect(connectorActionLabel("ready", state), code).toBe(pack["connectors.action.addAccount"]);
       expect(connectedInventoryCopy("error").title, code).toBe(pack["connectors.empty.errorTitle"]);
