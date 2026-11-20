@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 
 import en from "./en.json";
+import { UNTRANSLATED_PACKS, type PackName } from "./index";
 
 /** The redesigned Settings: its nav, page header and pages, the outer menu, and the rows every page shares. A key they
  * render must exist in every language, so a translated window never falls back to English (a German "Sign out"). */
@@ -31,7 +32,8 @@ function usedKeys(): string[] {
   return [...keys].sort();
 }
 
-const LOCALES = (readdirSync("src/locales") as string[]).filter((file) => file.endsWith(".json") && file !== "en.json" && file !== "source-hashes.json");
+const LOCALES = (readdirSync("src/locales") as string[]).filter((file) => file.endsWith(".json") && file !== "en.json" && file !== "source-hashes.json")
+  .filter((file) => !UNTRANSLATED_PACKS.has(file.slice(0, -".json".length) as PackName));
 
 it("finds the keys Settings renders", () => {
   expect(usedKeys().length).toBeGreaterThan(200);

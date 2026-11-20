@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CALL_MODE_KEY, CALL_MODES, callModeHint, effectiveCallMode, liveDisclosure, liveKeyFormKey, parseCallMode } from "./call-mode";
 import { t } from "./i18n";
-import { localeChoices, locales } from "@/locales";
+import { localeChoices, locales, localePacks, UNTRANSLATED_PACKS } from "@/locales";
 
 describe("call mode", () => {
   afterEach(() => {
@@ -32,8 +32,8 @@ describe("call mode", () => {
   });
 
   it("writes both disclosures in the same language in every pack", () => {
-    for (const { code } of localeChoices) {
-      const pack = locales[code];
+    for (const { code } of localeChoices.filter(({ code }) => !UNTRANSLATED_PACKS.has(localePacks[code]!))) {
+      const pack = locales[code]!;
       expect(Object.hasOwn(pack, "call.live.disclosureCloud"), code).toBe(Object.hasOwn(pack, "call.live.disclosure"));
     }
   });

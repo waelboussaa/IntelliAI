@@ -5,7 +5,9 @@ const LOCALES_DIR = path.join(__dirname, "..", "src", "locales");
 const LOCALE_FILE = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*\.json$/;
 const SOURCE_HASHES = "source-hashes.json";
 const ENGLISH = "en";
-const LOCALE_ALIASES = Object.freeze({ pt: "pt-br", "zh-hant": "zh-tw", "zh-hk": "zh-tw", "zh-mo": "zh-tw" });
+const LOCALE_ALIASES = Object.freeze({ pt: "pt-br", "zh-hant": "zh-tw", "zh-hk": "zh-tw", "zh-mo": "zh-tw", "ar-tn": "aeb", "aeb-arab": "aeb" });
+/** The packs a missing key is looked up in before English; the same chains as packFallbacks in src/locales/index.ts. */
+const LOCALE_FALLBACKS = Object.freeze({ aeb: Object.freeze(["ar"]), "aeb-latn": Object.freeze(["fr"]) });
 const SHARED_KEYS = new Set(["place.local", "rail.thisComputer", "rail.thisMac", "rail.thisPc", "rail.remove", "cloudHome.tryAgain", "computer.windows.start", "mcp.turnOn", "cloudSetup.myCloud", "computer.badge.local", "room.aBot"]);
 const kept = (key) => key.startsWith("native.") || key.startsWith("teamMove.") || SHARED_KEYS.has(key);
 
@@ -72,8 +74,12 @@ function createNativeText({ dir = LOCALES_DIR, saved = null, system = () => "", 
   return {
     language,
     t(key, params) {
-      const own = pack(language())[key];
-      return fill(own ?? pack(ENGLISH)[key] ?? key, params);
+      const code = language();
+      for (const name of [code, ...(LOCALE_FALLBACKS[code] ?? [])]) {
+        const own = available().has(name) ? pack(name)[key] : undefined;
+        if (own !== undefined) return fill(own, params);
+      }
+      return fill(pack(ENGLISH)[key] ?? key, params);
     },
     set(code) {
       const before = language();
@@ -102,4 +108,4 @@ function nativeLanguage(code, dir = LOCALES_DIR) {
   return resolveLanguage(code, listed.get(dir));
 }
 
-module.exports = { LOCALE_ALIASES, LOCALES_DIR, createNativeText, englishText, nativeLanguage, resolveLanguage };
+module.exports = { LOCALE_ALIASES, LOCALE_FALLBACKS, LOCALES_DIR, createNativeText, englishText, nativeLanguage, resolveLanguage };
