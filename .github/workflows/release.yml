@@ -5,9 +5,10 @@
 #   4. writes SHA256SUMS.txt for every asset, attaches it, and puts the same hashes in the release notes;
 #   5. leaves a draft in this repository (electron-builder.yml publishes updates from waelboussaa/IntelliAI), and
 #      publishes it only when the "publish" box was ticked.
-# The installer is unsigned (no code signing for v1): electron-builder.yml has no signing config and no publisherName,
-# so Windows SmartScreen shows "unknown publisher" and electron-updater still accepts updates. The only token used is
-# the workflow's own GITHUB_TOKEN; no repository secret is needed. docs/releasing.md has the steps.
+# Code signing is a switch (scripts/win-signing.mjs): with the repository variable WIN_SIGNING unset the installer is
+# unsigned, exactly as before, and needs no secret. Set it to esigner (SSL.com), azure or hook, with that path's secrets
+# and variables, to sign; the gates then check the signature and that installed apps will accept the update.
+# docs/releasing.md has the steps.
 name: Release
 
 on:
@@ -80,7 +81,42 @@ jobs:
       - name: Clean generated output
         shell: bash
         run: rm -rf dist dist-server release
-      - run: pnpm package:win
+      # The app is built without any signing secret in reach; only the installer step below gets them.
+      - run: pnpm package:win:stage
+      - name: Installer (signed when WIN_SIGNING is set)
+        env:
+          # Signing is off unless the repository variable WIN_SIGNING picks a path (docs/releasing.md, "Code signing").
+          WIN_SIGNING: ${{ vars.WIN_SIGNING }}
+          WIN_PUBLISHER_NAME: ${{ vars.WIN_PUBLISHER_NAME }}
+          ES_USERNAME: ${{ secrets.ES_USERNAME }}
+          ES_PASSWORD: ${{ secrets.ES_PASSWORD }}
+          ES_CREDENTIAL_ID: ${{ secrets.ES_CREDENTIAL_ID }}
+          ES_TOTP_SECRET: ${{ secrets.ES_TOTP_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TRUSTED_SIGNING_ENDPOINT: ${{ vars.AZURE_TRUSTED_SIGNING_ENDPOINT }}
+          AZURE_TRUSTED_SIGNING_ACCOUNT: ${{ vars.AZURE_TRUSTED_SIGNING_ACCOUNT }}
+          AZURE_TRUSTED_SIGNING_PROFILE: ${{ vars.AZURE_TRUSTED_SIGNING_PROFILE }}
+          WIN_SIGN_COMMAND: ${{ vars.WIN_SIGN_COMMAND }}
+          WIN_SIGN_CREDENTIALS: ${{ secrets.WIN_SIGN_CREDENTIALS }}
+        run: pnpm package:win:build
+      - name: "Gate: signature, timestamp and app-update.yml publisherName"
+        shell: bash
+        env:
+          WIN_SIGNING: ${{ vars.WIN_SIGNING }}
+          WIN_PUBLISHER_NAME: ${{ vars.WIN_PUBLISHER_NAME }}
+        run: node scripts/win-signing.mjs verify "release/IntelliAI-$(node -p "require('./package.json').version")-setup.exe" release/win-unpacked
+      - name: "Gate: installed apps will accept this update"
+        # The newest published release's own app-update.yml decides: unsigned (no publisherName) accepts any installer,
+        # signed accepts only an installer signed by one of its publisher names (scripts/win-signing.mjs check-previous).
+        # It downloads the previous installer (7-Zip reads it). On an unsigned release a failed download or read is only
+        # a warning; a signed previous release still fails an unsigned one (signed -> unsigned strands installed apps).
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WIN_SIGNING: ${{ vars.WIN_SIGNING }}
+        run: node scripts/win-signing.mjs check-previous "release/IntelliAI-$(node -p "require('./package.json').version")-setup.exe"
       - name: "Gate: bundled browser works with an empty home"
         run: node scripts/smoke-browser-bundle.mjs --resources "${{ github.workspace }}/release/win-unpacked/resources"
       - name: "Gate: packaged Windows server discovers its browser"
@@ -106,9 +142,6 @@ jobs:
           [ -f "$res/app-update.yml" ] || { echo "::error::missing app-update.yml"; exit 1; }
           grep -Eq '^owner: waelboussaa$' "$res/app-update.yml" || { echo "::error::wrong update owner"; exit 1; }
           grep -Eq '^repo: IntelliAI$' "$res/app-update.yml" || { echo "::error::wrong update repo"; exit 1; }
-          if grep -q "publisherName" "$res/app-update.yml"; then
-            echo "::error::publisherName on an unsigned build breaks every update"; exit 1
-          fi
           HOME="$RUNNER_TEMP/smoke" USERPROFILE="$RUNNER_TEMP/smoke" OMB_PORT=21987 \
             node "$res/server/index.js" > "$RUNNER_TEMP/server.log" 2>&1 &
           pid=$!

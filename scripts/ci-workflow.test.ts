@@ -5,6 +5,14 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { VITEST_E2E, VITEST_SHARDS, VITEST_WORKERS } from "./ci-matrix.mjs";
+import { REQUIRED } from "./win-signing.mjs";
+
+const SIGN_STEP = "Installer (signed when WIN_SIGNING is set)";
+const VERIFY_STEP = "Gate: signature, timestamp and app-update.yml publisherName";
+const PREVIOUS_STEP = "Gate: installed apps will accept this update";
+// every name the signing switch reads (scripts/win-signing.mjs), and the ones that are secrets
+const SIGNING_NAMES = [...new Set(["WIN_SIGNING", ...Object.values(REQUIRED).flat(), "WIN_SIGN_CREDENTIALS"])];
+const SIGNING_SECRETS = ["ES_USERNAME", "ES_PASSWORD", "ES_CREDENTIAL_ID", "ES_TOTP_SECRET", "AZURE_TENANT_ID", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "WIN_SIGN_CREDENTIALS"];
 
 const DIRECTORY = new URL("../.github/workflows/", import.meta.url);
 const FILES = readdirSync(DIRECTORY).filter((file) => /\.ya?ml$/.test(file)).sort();
@@ -44,9 +52,21 @@ describe("the workflow set", () => {
     expect(text(file)).not.toMatch(/OpenMausBot-/);
   });
 
-  it.each(FILES)("%s reads no repository secret or variable, only the run's own token", (file) => {
-    expect(text(file)).not.toMatch(/\$\{\{\s*secrets\.(?!GITHUB_TOKEN\b)/);
-    expect(text(file)).not.toMatch(/\$\{\{\s*vars\./);
+  it.each(FILES)("%s reads repository secrets and variables only for code signing, and only in the steps that sign or check it", (file) => {
+    for (const [name, job] of Object.entries(jobs(load(file)))) {
+      for (const step of steps(job)) {
+        const where = `${file} ${name} ${step.name ?? step.run}`;
+        const used = [...JSON.stringify(step).matchAll(/\$\{\{\s*(secrets|vars)\.(\w+)/g)].map((match) => [match[1]!, match[2]!] as const);
+        if (!used.length) continue;
+        expect(["package-win.yml", "release.yml"], where).toContain(file);
+        expect([SIGN_STEP, VERIFY_STEP, PREVIOUS_STEP], where).toContain(step.name);
+        for (const [kind, key] of used) {
+          expect(SIGNING_NAMES, where).toContain(key);
+          // only these are secrets; the rest are plain repository variables
+          expect(kind === "secrets", `${where}: ${key}`).toBe(SIGNING_SECRETS.includes(key));
+        }
+      }
+    }
   });
 
   it.each(FILES)("%s builds and runs nothing for macOS or Linux packages", (file) => {
@@ -212,12 +232,36 @@ describe("Release", () => {
     for (const name of ["prepare", "ci", "windows"]) expect(release.jobs[name].permissions, name).toBeUndefined();
   });
 
-  it("ships unsigned: no signing step, and app-update.yml must carry no publisherName", () => {
-    expect(text("release.yml")).not.toMatch(/signtool|CSC_LINK|CSC_KEY_PASSWORD|WIN_CSC|certificate/i);
+  it.each(["release.yml", "package-win.yml"])("%s builds the app without signing secrets, then signs, checks, and only then uploads", (file) => {
+    const list = steps(file === "release.yml" ? release.jobs.windows : load(file).jobs.package);
+    const at = (predicate: (step: Step) => boolean) => list.findIndex(predicate);
+    const stage = at((step) => step.run === "pnpm package:win:stage");
+    const sign = at((step) => step.name === SIGN_STEP);
+    const verify = at((step) => step.name === VERIFY_STEP);
+    const upload = at((step) => step.uses?.startsWith("actions/upload-artifact@") ?? false);
+    expect([sign, verify]).toEqual([stage + 1, stage + 2]);
+    expect(upload).toBeGreaterThan(verify);
+    expect(list[stage]!.env).toBeUndefined();
+    expect(list[sign]!.run).toBe("pnpm package:win:build");
+    // off by default: WIN_SIGNING is a repository variable, and unset it builds unsigned with no secret
+    expect(list[sign]!.env!.WIN_SIGNING).toBe("${{ vars.WIN_SIGNING }}");
+    expect(Object.keys(list[sign]!.env!).sort()).toEqual([...SIGNING_NAMES].sort());
+    expect(list[verify]!.env).toEqual({ WIN_SIGNING: "${{ vars.WIN_SIGNING }}", WIN_PUBLISHER_NAME: "${{ vars.WIN_PUBLISHER_NAME }}" });
+    expect(list[verify]!.run).toMatch(/^node scripts\/win-signing\.mjs verify "release\/IntelliAI-.*-setup\.exe" release\/win-unpacked$/);
+    if (file === "release.yml") {
+      const previous = at((step) => step.name === PREVIOUS_STEP);
+      expect(previous).toBeGreaterThan(verify);
+      expect(previous).toBeLessThan(upload);
+      expect(list[previous]!.run).toContain("node scripts/win-signing.mjs check-previous");
+      // it knows whether this release is signed: unsigned only warns when the previous release cannot be read
+      expect(list[previous]!.env).toEqual({ GH_TOKEN: "${{ github.token }}", WIN_SIGNING: "${{ vars.WIN_SIGNING }}" });
+    }
+  });
+
+  it("checks the feed in the packaged tree, and keeps electron-builder.yml unsigned", () => {
     const verify = steps(release.jobs.windows).find((step) => step.name === "Verify the packaged tree and start the packaged server")!.run!;
     expect(verify).toContain("grep -Eq '^owner: waelboussaa$'");
     expect(verify).toContain("grep -Eq '^repo: IntelliAI$'");
-    expect(verify).toContain('grep -q "publisherName"');
     const builder = readFileSync(new URL("../electron-builder.yml", import.meta.url), "utf8");
     expect(builder).toMatch(/owner: waelboussaa/);
     expect(builder).toMatch(/repo: IntelliAI/);
@@ -243,10 +287,10 @@ describe("Release", () => {
   });
 
   it("builds the installer exactly as the Defender check and the package workflow do", () => {
-    const toolchainToInstaller = (list: Step[]) => list.slice(1, list.findIndex((step) => step.run === "pnpm package:win") + 1)
+    const toolchainToInstaller = (list: Step[]) => list.slice(1, list.findIndex((step) => step.run === "pnpm package:win:build") + 1)
       .map(({ uses, with: inputs, run, shell }) => ({ uses, with: inputs, run, shell }));
     const windows = toolchainToInstaller(steps(release.jobs.windows));
-    expect(windows.at(-1)?.run).toBe("pnpm package:win");
+    expect(windows.at(-1)?.run).toBe("pnpm package:win:build");
     expect(toolchainToInstaller(steps(load("windows-defender-check.yml").jobs.check))).toEqual(windows);
     expect(toolchainToInstaller(steps(load("package-win.yml").jobs.package))).toEqual(windows);
     expect(load("windows-defender-check.yml").jobs.check["runs-on"]).toBe(release.jobs.windows["runs-on"]);
