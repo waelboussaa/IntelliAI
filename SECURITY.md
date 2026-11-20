@@ -9,8 +9,8 @@ Please **do not open a public issue** for security problems.
   <https://github.com/waelboussaa/IntelliAI/security/advisories/new>. The report stays visible
   only to you and the maintainers until a fix is published.
 <!-- TODO(Wael, before launch): enable private vulnerability reporting in the repository settings. -->
-- A vulnerability that is also present in OpenMausBot should be reported upstream as well, following
-  OpenMausBot's own security policy.
+- If the vulnerability is also in a project listed in NOTICE, please report it to that project
+  as well, following its own security policy.
 
 You'll get a response as soon as possible, normally within a few days.
 
