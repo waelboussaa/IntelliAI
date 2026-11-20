@@ -27,6 +27,8 @@
 The installer is not code-signed yet, so Windows SmartScreen may show "Windows protected your PC" and "Unknown publisher". This warning appears for apps without a paid signing certificate; it does not mean a virus was found.
 To continue: click **More info**, then **Run anyway**.
 
+**Smart App Control (Windows 11):** if it's turned on, it blocks unsigned apps completely, with no "Run anyway" option. In that case, wait for the signed version, which is coming soon, and watch the [releases page](https://github.com/waelboussaa/IntelliAI/releases). Please don't turn security features off to install IntelliAI.
+
 ### Check your download (recommended)
 Each release page has a `SHA256SUMS.txt` file. To check that your file is the one we published, open PowerShell in your Downloads folder and run:
 
