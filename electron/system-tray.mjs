@@ -1,9 +1,14 @@
 import nativeText from "./native-text.cjs";
 
-// Retain the Windows notification-area identity across app restarts.
+/** IntelliAI's own Windows notification-area identity, kept across restarts. Windows ties the GUID of an unsigned
+ * executable to that executable's path, so a GUID another path already holds (another build, a moved install) makes
+ * the icon fail to appear: then the tray is created without one. */
+export const TRAY_GUID = "72aeb23a-76c9-47ac-926a-0738400730bd";
+
 export function createSystemTray({ Tray, Menu, nativeImage, iconPath, getWindow, onQuit, t = nativeText.englishText.t }) {
-  const tray = new Tray(nativeImage.createFromPath(iconPath).resize({ width: 20, height: 20 }),
-    "889af657-21b5-4ec9-b5d0-cb798cbdfd30");
+  const icon = nativeImage.createFromPath(iconPath).resize({ width: 20, height: 20 });
+  let tray;
+  try { tray = new Tray(icon, TRAY_GUID); } catch { tray = new Tray(icon); }
   let hidden = false;
   const show = () => {
     const win = getWindow();

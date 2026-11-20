@@ -42,10 +42,10 @@ async function doctorOnce(ctx: VerbContext): Promise<VerbOutcome> {
   if (tooOld) problems.push(`IntelliAI ${server!.version ?? "(unknown version)"} is too old for the headless commands: it cannot report a conversation's job`);
   if (isOmb && !availableCount) problems.push("no engine is available: set one up with `openmausbot engine set KIND --key-env VAR`");
   if (session?.kind === "session" && typeof session.expiresAt === "number" && session.expiresAt - Date.now() < 14 * DAY) {
-    warnings.push(`this session expires in ${Math.max(0, Math.floor((session.expiresAt - Date.now()) / DAY))} days: sign in again with openmausbot login (a script: openmausbot token create)`);
+    warnings.push(`this session expires in ${Math.max(0, Math.floor((session.expiresAt - Date.now()) / DAY))} days: sign in again with intelliai login (a script: openmausbot token create)`);
   }
   const browser = config?.browserEngine ?? null;
-  if (browser && browser.kind !== "engine") warnings.push(`bots have no built-in browser here: ${browser.reason ?? "not installed"}${browser.installable ? " (install it with `openmausbot browser install`)" : ""}`);
+  if (browser && browser.kind !== "engine") warnings.push(`bots have no built-in browser here: ${browser.reason ?? "not installed"}${browser.installable ? " (install it with `intelliai browser install`)" : ""}`);
   const ok = isOmb && !tooOld && availableCount > 0;
   const who = !session ? "unknown" : session.kind === "loopback"
     ? `this computer${session.trust === "service" ? " (as a local service, not the owner)" : " (the owner)"}`
@@ -168,14 +168,14 @@ function modelArgs(ctx: VerbContext, required: boolean): Rec {
   const instance = flag(ctx.flags, "instance")?.trim();
   const effort = flag(ctx.flags, "effort")?.trim();
   if (!model) {
-    if (instance || effort || required) throw usageError("--model is required (INSTANCE/MODEL, such as claude/claude-sonnet-5-5)", "openmausbot models lists them");
+    if (instance || effort || required) throw usageError("--model is required (INSTANCE/MODEL, such as claude/claude-sonnet-5-5)", "intelliai models lists them");
     return {};
   }
   let instanceId = instance;
   let modelId = model;
   if (!instanceId) {
     const slash = model.indexOf("/");
-    if (slash <= 0 || slash === model.length - 1) throw usageError("--model must be INSTANCE/MODEL, such as claude/claude-sonnet-5-5", "openmausbot models lists them");
+    if (slash <= 0 || slash === model.length - 1) throw usageError("--model must be INSTANCE/MODEL, such as claude/claude-sonnet-5-5", "intelliai models lists them");
     instanceId = model.slice(0, slash);
     modelId = model.slice(slash + 1);
   }
@@ -201,7 +201,7 @@ export async function newChannel(ctx: VerbContext): Promise<VerbOutcome> {
   const memberIds = wanted.map((member) => {
     const found = bots.filter((bot) => bot.id === member);
     const byName = found.length ? found : bots.filter((bot) => String(bot.name).trim().toLowerCase() === member.toLowerCase());
-    if (byName.length !== 1) throw usageError(byName.length ? `"${member}" names ${byName.length} bots: use their ids` : `no bot named "${member}"`, "openmausbot bots lists them");
+    if (byName.length !== 1) throw usageError(byName.length ? `"${member}" names ${byName.length} bots: use their ids` : `no bot named "${member}"`, "intelliai bots lists them");
     return byName[0]!.id as string;
   });
   const team = (flag(ctx.flags, "team") ?? flag(ctx.flags, "section"))?.trim();

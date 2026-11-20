@@ -38,6 +38,7 @@ import { windowBackground, windowChromeOptions } from "./window-chrome.mjs";
 import { createAllWindowsClosedQuit } from "./window-all-closed.mjs";
 import { createStartupScreen } from "./startup-screen.mjs";
 import { createSystemTray } from "./system-tray.mjs";
+import { WINDOWS_APP_USER_MODEL_ID } from "./app-identity.mjs";
 import { createLendingIndicator } from "./lending-indicator.mjs";
 import { createLendingDialogs } from "./lending-dialogs.mjs";
 import { createActivityWindow } from "./lending-activity-window.mjs";
@@ -185,6 +186,8 @@ function applyUnreadBadge(win = mainWindow) {
 const linuxSoftwareRendering = process.platform === "linux" && (linuxDisablesGpu() || app.commandLine.hasSwitch("disable-gpu"));
 if (linuxSoftwareRendering) app.disableHardwareAcceleration();
 if (process.platform === "linux") app.setDesktopName("com.openmausbot.app.desktop");
+// Windows groups windows, taskbar pins and notifications by this id; electron-builder gives the shortcut the appId.
+if (process.platform === "win32") app.setAppUserModelId(WINDOWS_APP_USER_MODEL_ID);
 
 if (!app.requestSingleInstanceLock()) {
   console.log("[desktop] IntelliAI is already running — focusing that window");

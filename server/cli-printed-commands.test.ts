@@ -15,7 +15,7 @@ const PLACEHOLDERS: Record<string, string> = {
 function printedCommands(text: string): string[][] {
   const found: string[][] = [];
   for (const line of text.split("\n")) {
-    for (const match of line.matchAll(/(?:npx )?openmausbot((?: (?!openmausbot)[^\s,;()`'"]+)*)/g)) {
+    for (const match of line.matchAll(/(?:npx )?(?:openmausbot|intelliai)((?: (?!openmausbot|intelliai)[^\s,;()`'"]+)*)/g)) {
       const words = match[1]!.trim().split(/\s+/).filter(Boolean).map((word) => PLACEHOLDERS[word] ?? word.replace(/[.:]$/, "")).filter(Boolean);
       if (words.length && !/[[\]|]/.test(words.join(" "))) found.push(words);
     }
@@ -52,9 +52,9 @@ describe("printed commands", () => {
     let command: string | null = null;
     const checked: string[] = [];
     for (const line of usage().split("\n")) {
-      const head = /^ {2}openmausbot ([a-z][a-z-]*)/.exec(line);
+      const head = /^ {2}intelliai ([a-z][a-z-]*)/.exec(line);
       if (head) command = head[1]!;
-      else if (!/^ {10,}/.test(line) || /^ {2}openmausbot -/.test(line)) command = null;
+      else if (!/^ {10,}/.test(line) || /^ {2}intelliai -/.test(line)) command = null;
       if (!command || HEADLESS_VERB_NAMES.has(command) || command === "fleet" || command === "sentinel") continue;
       for (const [flag] of line.matchAll(/--[a-z][a-z-]*/g)) {
         const bare = accepted([command, flag]);
