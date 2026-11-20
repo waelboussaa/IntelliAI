@@ -15,6 +15,8 @@ This branch (`intelliai`) changes only the brand layer, so upstream updates merg
 | Icons | `public/app-icon*.png`, `public/app-icon.svg`, `public/apple-touch-icon.png`, `build/icon.*`, `build/icon.iconset/` |
 | App identity | `index.html`, `public/manifest.webmanifest`, `electron-builder.yml` (appId `tn.intelliai.app`, product name, installers) |
 | Removed | `enterprise/` (source-available, not Apache): the server runs as the open-source edition |
+| Local-only edition | `shared/edition.ts`, `electron/edition.mjs` (`LOCAL_ONLY`, the blocked upstream hosts); the code that would reach OpenMausBot's cloud services or analytics checks them |
+| Project files | `LICENSING.md` (Apache 2.0 only), `NOTICE`, `CONTRIBUTING.md` (no CLA), `SECURITY.md` and `CODE_OF_CONDUCT.md` (IntelliAI contacts); removed upstream `CLA.md`, `.github/FUNDING.yml`, `.github/CODEOWNERS`, `.well-known/funding-manifest-urls`, `.oss-scanner/`, `docs/superpowers/`, the upstream release skills and temporary files |
 
 Internal names (file names, `~/.openmausbot`, env vars `OMB_*`, URL scheme) are unchanged on purpose.
 
