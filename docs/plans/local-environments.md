@@ -1,8 +1,6 @@
 # Plan: Local environments
 
-Status: implemented (Oct 2026, `feat/local-environments`). Full design:
-[2026-10-07 local environments design](../superpowers/specs/2026-10-07-local-environments-design.md).
-Manual checks: [verification recipe](../verification/local-environments.md).
+Status: implemented (Oct 2026, `feat/local-environments`). Manual checks: [verification recipe](../verification/local-environments.md).
 
 ## Problem
 
