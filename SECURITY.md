@@ -4,10 +4,11 @@
 
 Please **do not open a public issue** for security problems.
 
-- Use GitHub's private vulnerability reporting:
+- **Email** **wael@intelliaihq.com** with the details.
+- **Or** use GitHub's private vulnerability reporting:
   <https://github.com/waelboussaa/IntelliAI/security/advisories/new>. The report stays visible
   only to you and the maintainers until a fix is published.
-<!-- TODO(Wael, before launch): add the IntelliAI security email here and enable private vulnerability reporting in the repository settings. -->
+<!-- TODO(Wael, before launch): enable private vulnerability reporting in the repository settings. -->
 - A vulnerability that is also present in OpenMausBot should be reported upstream as well, following
   OpenMausBot's own security policy.
 
