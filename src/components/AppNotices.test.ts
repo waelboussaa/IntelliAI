@@ -15,7 +15,7 @@ import { createUpdatesConsent, registerUpdatesConsent } from "../../electron/upd
 
 const f = vi.hoisted(() => ({ values: [] as unknown[], index: 0, effects: [] as EffectCallback[], state: {} as any, updater: null as any, dispatch: null as any, brand: "default",
   viewerEmail: undefined as string | null | undefined }));
-vi.mock("@/lib/notices", async original => ({ ...await original<typeof import("@/lib/notices")>(), TEAMS_ENABLED: true }));
+vi.mock("@/lib/notices", async original => ({ ...await original<typeof import("@/lib/notices")>(), TEAMS_ENABLED: true, GROK_POPUP_ENABLED: true }));
 vi.mock("./Layer", () => ({ Layer: ({ children }: { children: ReactNode }) => children, useIsTopLayer: () => () => true }));
 vi.mock("react", async original => ({ ...await original<typeof import("react")>(),
   useId: () => "test-id",
