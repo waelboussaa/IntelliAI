@@ -21,7 +21,7 @@ import { Layer, useIsTopLayer } from "./Layer";
 import { SwatchRadios } from "./SwatchRadios";
 import { BusyOrb } from "@/components/WorkingIndicator";
 
-const PAIR_COMMAND = "npx openmausbot pair";
+const PAIR_COMMAND = "intelliai pair";
 
 /** A command to run on the server, with its own Copy button. */
 function CommandLine({ command }: { command: string }) {
