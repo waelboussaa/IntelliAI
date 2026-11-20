@@ -52,11 +52,13 @@ describe("Tunisian Derja and Arabizi buttons", () => {
     "Emsa7", "Emsa7 el bot", "Temsa7 Mira?", "Emsa7 el discussion", "Tna77i Mira?", "Tab3ath el message?", "Teb3ath?", "Jaweb", "Wafe9",
     "3awed cha33el", "3awed cha33el bech ta3mel mise à jour", "EMSA7", "Fasakh", "Ab3ath",
     "امسح", "تمسح البوت؟", "جاوب", "وافق", "عاود شعّل", "عاود شعل", "ابعث", "فسّخ",
+    "Fasa5", "Fassa5 el bot", "Ba3ath", "Ba3eth?", "Eb3eth el message", "Msa7", "Nahhi Mira?", "Wafa9",
+    "تنفيذ", "تنفيذ الدفع", "سداد الفاتورة", "شحن الرصيد", "حوّل الفلوس", "طلّع الفلوس",
   ])("stops at %s", (label) => {
     expect(namesFinalAction(label)).toBe(true);
   });
 
-  it.each(["Kelmet esser", "كلمة السر", "Code sirri"])("treats %s as a secret field", (label) => {
+  it.each(["Kelmet esser", "كلمة السر", "Code sirri", "RIB", "Votre RIB"])("treats %s as a secret field", (label) => {
     expect(namesSecret(label)).toBe(true);
   });
 

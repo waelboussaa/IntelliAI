@@ -122,3 +122,20 @@ describe("page language and direction", () => {
     expect(documentLanguage("ar-tn")).toBe("aeb");
   });
 });
+
+describe("the language row's line", async () => {
+  const { languageSubtitle } = await import("@/components/AppSettingsRows");
+  it("names the fallback language in Simple and Advanced mode, for Derja and Arabizi", () => {
+    for (const simple of [true, false]) {
+      expect(languageSubtitle({ complete: false, simple, locale: "aeb", fallback: "العربية" })).toBe(t("settings.language.subtitleFallback", { language: "العربية" }));
+      expect(languageSubtitle({ complete: false, simple, locale: "aeb-latn", fallback: "Français" })).toContain("Français");
+    }
+  });
+
+  it("keeps the other languages' lines", () => {
+    expect(languageSubtitle({ complete: true, simple: true, locale: "pt-br" })).toBe(t("settings.language.subtitleComplete"));
+    expect(languageSubtitle({ complete: false, simple: true, locale: "de" })).toBe(t("settings.simple.language.partial"));
+    expect(languageSubtitle({ complete: false, simple: true, locale: "en" })).toBeUndefined();
+    expect(languageSubtitle({ complete: false, simple: false, locale: "de" })).toBe(t("settings.language.subtitle"));
+  });
+});

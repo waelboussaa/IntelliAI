@@ -66,12 +66,13 @@ export const FINAL_ACTIONS: Readonly<Record<string, LanguageWords>> = {
   ar: { unspaced: true, words: ["إرسال", "ارسال", "أرسل", "ارسل", "إعادة الإرسال", "حذف", "احذف", "مسح", "امسح", "إزالة", "ازالة", "تجاهل",
     "إفراغ سلة", "افراغ سلة", "نقل إلى سلة", "عدم الحفظ", "لا تحفظ", "شراء", "اشتر", "دفع", "ادفع", "إتمام الشراء", "إتمام الطلب", "اطلب الآن",
     "تقديم الطلب", "اشتراك", "اشترك", "إلغاء الاشتراك", "حجز", "احجز", "تبرع", "نشر", "انشر", "مشاركة", "شارك", "تعليق", "إرسال الرد", "تأكيد", "أكد",
-    "تحويل", "سحب", "رفع", "موافقة", "إلغاء التثبيت", "إعادة تعيين", "إعادة الضبط", "إيقاف التشغيل", "إعادة التشغيل"] },
+    "تحويل", "سحب", "رفع", "موافقة", "إلغاء التثبيت", "إعادة تعيين", "إعادة الضبط", "إيقاف التشغيل", "إعادة التشغيل", "تنفيذ", "سداد", "شحن الرصيد"] },
   aeb: { unspaced: true, words: ["ابعث", "إبعث", "بعث", "فسخ", "فسّخ", "نحّي", "نحي", "اشري", "شري", "خلّص", "خلص", "أكّد", "اكّد", "احجز", "انشر",
-    "شارك", "ما تسجّلش", "ما تسجلش", "امسح", "إمسح", "جاوب", "وافق", "عاود شعّل", "عاود شعل"] },
+    "شارك", "ما تسجّلش", "ما تسجلش", "امسح", "إمسح", "جاوب", "وافق", "عاود شعّل", "عاود شعل", "حوّل", "طلّع"] },
   "aeb-latn": { words: ["ab3ath*", "eb3ath*", "b3ath*", "ba3th*", "fasakh*", "fassakh*", "na7i*", "na77i*", "ochri*", "echri*", "chri*", "khalles*",
     "5alles*", "akked*", "a7jez*", "onchor*", "charek*", "ma tsajjelch*", "emsa7*", "temsa7*", "yemsa7*", "tna77i*", "tab3ath*", "teb3ath*",
-    "jaweb*", "wafe9*", "3awed cha33el*", "désinstalli*"] },
+    "jaweb*", "wafe9*", "3awed cha33el*", "désinstalli*", "fasa5*", "fassa5*", "ba3ath*", "ba3eth*",
+    "eb3eth*", "msa7*", "nahhi*", "wafa9*"] },
 };
 
 /** Security invariant: a field labelled with one of these holds a secret, and a step on it is never saved. */
@@ -97,7 +98,7 @@ export const SECRET_FIELDS: Readonly<Record<string, LanguageWords>> = {
   ar: { unspaced: true, words: ["كلمة المرور", "كلمة مرور", "كلمة السر", "الرقم السري", "الرمز السري", "رمز التحقق", "رمز الأمان", "رمز التأكيد",
     "رمز لمرة واحدة", "رقم البطاقة", "بطاقة ائتمان", "بطاقة الائتمان", "المفتاح السري", "مفتاح api", "عبارة الاسترداد"] },
   aeb: { unspaced: true, words: ["كلمة السر", "الكود السري", "كود التحقق", "رقم الكارطة", "الكارطة"] },
-  "aeb-latn": { words: ["kelmet esser", "kalmet esser", "kelmet sir*", "code sirri", "el code", "num el carta", "noumrou el carta"] },
+  "aeb-latn": { words: ["kelmet esser", "kalmet esser", "kelmet sir*", "code sirri", "rib", "el code", "num el carta", "noumrou el carta"] },
 };
 
 const QUOTES = /[‘’ʼ`´]/g;
