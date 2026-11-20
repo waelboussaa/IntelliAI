@@ -9,7 +9,7 @@ import { formatElapsed } from "@/lib/working-time";
 export function WorkingOrb({ size = 16, className }: { size?: number; className?: string }) {
   const tone = useSkinTone();
   return (
-    <span className={cn("flex shrink-0 items-center", className)} aria-hidden="true">
+    <span data-working-orb="" className={cn("flex shrink-0 items-center", className)} aria-hidden="true">
       <ThinkingOrb state="working" size={20} theme={tone} style={{ width: size, height: size }} />
     </span>
   );

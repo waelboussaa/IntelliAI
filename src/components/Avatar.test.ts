@@ -58,11 +58,13 @@ describe("mascot facial feature colors", () => {
     }
   });
 
-  it("draws the character's eyes in the chosen ink, on a pale visor for black", () => {
-    expect(renderBot({ mascotFaceColor: "white" })).toContain('stroke="#ffffff"');
+  it("names the visor with the face colour: black is a dark visor with white eyes, white a pale visor with black eyes", () => {
     const black = renderBot({ mascotFaceColor: "black" });
-    expect(black).toContain('stroke="#000000"');
-    expect(black).toMatch(/fill="url\(#[^)]*-pale\)"/);
+    expect(black).toContain('stroke="#ffffff"');
+    expect(black).not.toMatch(/fill="url\(#[^)]*-pale\)"/);
+    const white = renderBot({ mascotFaceColor: "white" });
+    expect(white).toContain('stroke="#000000"');
+    expect(white).toMatch(/fill="url\(#[^)]*-pale\)"/);
   });
 
   it("lights the character's eyes in the bot's own colour when no face colour is set", () => {

@@ -50,6 +50,8 @@ export function colorway(color: MausColor): Colorway {
   if (color === "orange" || color === "chrome") return BRAND;
   if (color === "silver") return { filter: "grayscale(1) brightness(1.04)", glow: "#DCE6F2", core: "#FFFFFF" };
   const fill = MAUS_COLORS[color];
+  // A colour this build doesn't know (an older or newer bot, a missing field) wears the brand's own, never crashes the page.
+  if (!fill) return BRAND;
   const turn = ((hueOf(fill) - FUR_HUE + 540) % 360) - 180;
   return { filter: `hue-rotate(${turn}deg) saturate(1.15)`, glow: mix(fill, "#ffffff", 0.25), core: mix(fill, "#ffffff", 0.82) };
 }
@@ -133,3 +135,19 @@ export function jobForBot(bot: { name?: string; title?: string | null; descripti
 export const DOING_STATES: ReadonlySet<CursorState> = new Set<CursorState>([
   "working", "thinking", "searching", "writing", "progress", "orbit", "radar", "loading", "uploading", "sending", "humming",
 ]);
+
+/** The faces an idle character drifts through on its own, so it reads as alive between turns. */
+export const IDLE_MOODS: readonly CharacterFace[] = ["wink", "curious", "love", "relaxed", "laughing", "idea", "excited"];
+
+export type IdleBeat =
+  | { kind: "glance"; gaze: { x: number; y: number }; after: number; holdMs: number }
+  | { kind: "mood"; face: CharacterFace; after: number; holdMs: number };
+
+/** The next thing an idle character does by itself: look somewhere, or wear a passing mood. `after` is ms from now. */
+export function nextIdleBeat(random: () => number = Math.random): IdleBeat {
+  const after = 3500 + Math.round(random() * 6000);
+  if (random() < 0.55) {
+    return { kind: "glance", gaze: { x: random() * 2 - 1, y: random() * 1.2 - 0.6 }, after, holdMs: 1400 };
+  }
+  return { kind: "mood", face: IDLE_MOODS[Math.floor(random() * IDLE_MOODS.length) % IDLE_MOODS.length]!, after, holdMs: 1800 };
+}

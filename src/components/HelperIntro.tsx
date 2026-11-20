@@ -11,6 +11,12 @@ export const HELPER_ASK_KEYS: readonly LocaleKey[] = [
   "helperIntro.ask.overview", "helperIntro.ask.inbox", "helperIntro.ask.routine", "helperIntro.ask.howto",
 ];
 
+/** With no bots of their own yet, "what are my bots up to" has no answer and "how do I connect my email" repeats the
+ * Connect apps step shown just above, so a new install gets only the asks that start something. */
+export function helperAsks(ownBots: number): readonly LocaleKey[] {
+  return ownBots > 0 ? HELPER_ASK_KEYS : ["helperIntro.ask.inbox", "helperIntro.ask.routine"];
+}
+
 interface IntroProps {
   botId: string;
   threadId: string;
@@ -33,6 +39,7 @@ function AdvancedHelperIntro({ botId, threadId, message, answered }: IntroProps)
   const bot = state.bots.find((candidate) => candidate.id === botId);
   const name = bot?.name ?? "IntelliAI";
   const team = bot?.defaultBot?.person ? state.config?.team?.name : undefined;
+  const asks = helperAsks(state.bots.filter((candidate) => !candidate.hidden && !candidate.defaultBot).length);
   const ask = (key: LocaleKey) => dispatch({ type: "answerCard", botId, threadId, messageId: message.id, answer: t(key) });
   return (
     <div data-helper-intro={message.id} className="flex w-full flex-col items-start gap-2">
@@ -46,7 +53,7 @@ function AdvancedHelperIntro({ botId, threadId, message, answered }: IntroProps)
       {!answered && <HelperSetup />}
       {!answered && (
         <div role="group" aria-label={t("helperIntro.asks")} className="flex max-w-full flex-wrap items-center gap-1.5">
-          {HELPER_ASK_KEYS.map((key) => (
+          {asks.map((key) => (
             <button
               key={key}
               type="button"

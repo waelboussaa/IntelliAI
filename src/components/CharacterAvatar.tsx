@@ -1,10 +1,10 @@
-import { forwardRef, useId, useImperativeHandle, useRef, useState, type ReactNode } from "react";
+import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState, type ReactNode } from "react";
 import {
   Blocks, BookOpen, ChartNoAxesColumnIncreasing, ClipboardList, CodeXml, Cog, Laptop, MessageCircleMore, Palette, Rocket,
   Search, Users, type LucideIcon,
 } from "lucide-react";
 import { mascotFaceInk, type MascotFaceColor } from "../../shared/bot-avatar";
-import { characterImage, colorway, CHARACTER_FACES, DOING_STATES, FACE_FOR_STATE, type CharacterFace, type CharacterJob } from "@/lib/character";
+import { characterImage, colorway, CHARACTER_FACES, DOING_STATES, FACE_FOR_STATE, nextIdleBeat, type CharacterFace, type CharacterJob } from "@/lib/character";
 import type { MausColor, MausState } from "@/lib/mascot";
 import type { CursorAvatarHandle } from "./CursorAvatar";
 
@@ -146,6 +146,51 @@ export const CharacterAvatar = forwardRef<CursorAvatarHandle, CharacterAvatarPro
   const [picked, setPicked] = useState<CharacterFace | null>(null);
   const still = () => !animated || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches
     || document.documentElement.dataset.reducedMotion === "true";
+  // Life between turns: a passing mood or a glance now and then, and a reaction when someone hovers or pokes it.
+  const [mood, setMood] = useState<CharacterFace | null>(null);
+  const [glance, setGlance] = useState<{ x: number; y: number } | null>(null);
+  const idle = state === "idle" && expression === undefined && picked === null;
+  useEffect(() => {
+    if (!idle || still()) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      const beat = nextIdleBeat();
+      timer = setTimeout(() => {
+        if (beat.kind === "glance") setGlance(beat.gaze);
+        else setMood(beat.face);
+        timer = setTimeout(() => {
+          setGlance(null);
+          setMood(null);
+          schedule();
+        }, beat.holdMs);
+      }, beat.after);
+    };
+    schedule();
+    return () => {
+      clearTimeout(timer);
+      setGlance(null);
+      setMood(null);
+    };
+  }, [idle, animated]);
+  const reactTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(reactTimer.current), []);
+  const react = (face: CharacterFace, hop: Keyframe[], duration: number) => {
+    if (still()) return;
+    if (idle) {
+      setMood(face);
+      clearTimeout(reactTimer.current);
+      reactTimer.current = setTimeout(() => setMood(null), 1200);
+    }
+    root.current?.querySelector(".character-body")?.animate(hop, { duration, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" });
+  };
+  const onPointerEnter = () => react("excited", [
+    { transform: "translateY(0) scale(1, 1)" }, { transform: "translateY(-8%) scale(0.96, 1.05)" }, { transform: "translateY(0) scale(1, 1)" },
+  ], 420);
+  const onPointerDown = () => react("laughing", [
+    { transform: "scale(1, 1)" }, { transform: "scale(1.1, 0.88)" }, { transform: "translateY(-14%) scale(0.94, 1.08) rotate(-6deg)" },
+    { transform: "translateY(0) scale(1, 1) rotate(0deg)" },
+  ], 560);
+
   useImperativeHandle(ref, () => ({
     blink: () => {
       if (still()) return;
@@ -159,17 +204,18 @@ export const CharacterAvatar = forwardRef<CursorAvatarHandle, CharacterAvatarPro
     setExpression: (index: number) => setPicked(CHARACTER_FACES[Math.abs(index) % CHARACTER_FACES.length]!),
   }));
 
-  const face = picked ?? (expression !== undefined ? CHARACTER_FACES[Math.abs(expression) % CHARACTER_FACES.length]! : FACE_FOR_STATE[state]);
+  const face = picked ?? (expression !== undefined ? CHARACTER_FACES[Math.abs(expression) % CHARACTER_FACES.length]! : mood ?? FACE_FOR_STATE[state]);
   const tint = colorway(color);
-  const lightVisor = faceColor === "black";
-  const chosenInk = mascotFaceInk(faceColor);
+  // The colour picked names the visor: a black face is a dark visor with white eyes, a white face the reverse.
+  const lightVisor = faceColor === "white";
+  const chosenInk = mascotFaceInk(faceColor === "white" ? "black" : faceColor === "black" ? "white" : faceColor);
   const ink = chosenInk ?? tint.core;
   const glow = lightVisor ? null : chosenInk ?? tint.glow;
   const picture = characterImage(size, globalThis.devicePixelRatio ?? 1);
   const doing = DOING_STATES.has(state);
   const Prop = job && doing && size >= PROP_MIN_PX ? PROPS[job] : null;
   const prop = Math.round(Math.min(64, Math.max(14, size * 0.4)));
-  const look = { x: Math.max(-1, Math.min(1, gaze?.x ?? 0)) * 2.4, y: Math.max(-1, Math.min(1, gaze?.y ?? 0)) * 1.6 };
+  const look = { x: Math.max(-1, Math.min(1, (gaze?.x ?? 0) + (glance?.x ?? 0))) * 2.4, y: Math.max(-1, Math.min(1, (gaze?.y ?? 0) + (glance?.y ?? 0))) * 1.6 };
   const drawn = marks(face);
 
   return (
@@ -181,6 +227,8 @@ export const CharacterAvatar = forwardRef<CursorAvatarHandle, CharacterAvatarPro
       data-character={face}
       data-doing={doing || undefined}
       data-still={animated ? undefined : ""}
+      onPointerEnter={animated ? onPointerEnter : undefined}
+      onPointerDown={animated ? onPointerDown : undefined}
       className="character relative inline-block shrink-0 select-none"
       style={{ width: size, height: size }}
     >
@@ -202,7 +250,7 @@ export const CharacterAvatar = forwardRef<CursorAvatarHandle, CharacterAvatarPro
           {picture && <image href={picture} x={0} y={0} width={100} height={100} preserveAspectRatio="none" style={{ filter: tint.filter }} />}
           {lightVisor && <path d={VISOR} fill={`url(#${id}-pale)`} />}
           <path d={VISOR} fill={`url(#${id}-gloss)`} />
-          <g transform={`translate(${FACE.x + look.x} ${FACE.y + look.y}) rotate(${FACE.tilt})`}>
+          <g className="character-face" style={{ transform: `translate(${FACE.x + look.x}px, ${FACE.y + look.y}px) rotate(${FACE.tilt}deg)` }}>
             {glow && (
               <g filter={`url(#${id}-glow)`} opacity={0.9}>
                 <g className="character-eyes" stroke={glow} strokeWidth={4.8} strokeLinecap="round" strokeLinejoin="round" fill="none">

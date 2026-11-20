@@ -44,10 +44,12 @@ describe("with Simple the only mode", () => {
     expect(local.getItem("omb-advanced-mode")).toBe("1");
   });
 
-  it("ships with the switch off: Advanced mode can be turned on, and stays on", async () => {
+  it("ships with the switch off: Advanced mode is on by default, can be turned off and back on, and stays on", async () => {
     vi.resetModules();
     expect((await vi.importActual<typeof import("./simple-only")>("./simple-only")).SIMPLE_ONLY).toBe(false);
     const { readAdvancedMode, setAdvancedMode } = await import("./interface-mode");
+    expect(readAdvancedMode()).toBe(true);
+    setAdvancedMode(false);
     expect(readAdvancedMode()).toBe(false);
     setAdvancedMode(true);
     expect(readAdvancedMode()).toBe(true);

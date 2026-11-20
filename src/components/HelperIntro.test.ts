@@ -282,6 +282,8 @@ describe("as a first run lands in the chat", () => {
   });
 });
 
+const asked = () => [...host.querySelectorAll<HTMLElement>("[data-helper-ask]")].map((el) => el.dataset.helperAsk);
+
 describe("in Advanced mode", () => {
   beforeEach(() => { f.advanced = true; });
 
@@ -289,10 +291,16 @@ describe("in Advanced mode", () => {
     await show();
     expect(host.textContent).toContain(t("helperIntro.title", { name: "IntelliAI" }));
     expect(host.textContent).toContain(t("helperIntro.chief"));
-    expect(host.querySelector('[data-helper-ask="helperIntro.ask.overview"]')).not.toBeNull();
+    expect(asked()).toEqual(["helperIntro.ask.inbox", "helperIntro.ask.routine"]);
     expect(chips()).toEqual(["bots", "apps", "phone", "cloud"]);
     expect(host.querySelector("[data-helper-line]"), "no Simple bubbles").toBeNull();
     expect(f.followups).toEqual([]);
+  });
+
+  it("offers every ask once the person has a bot of their own", async () => {
+    f.state = { ...f.state, bots: [maus(), { ...maus(), id: "b2", defaultBot: undefined, chiefOfStaff: false }] };
+    await show();
+    expect(asked()).toEqual(["helperIntro.ask.overview", "helperIntro.ask.inbox", "helperIntro.ask.routine", "helperIntro.ask.howto"]);
   });
 
   it("drops the asks and setup once they were answered or dismissed, keeping what it said", async () => {

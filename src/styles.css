@@ -2006,6 +2006,11 @@ body {
   0% { --settings-fade-top: 0px; }
   6%, 100% { --settings-fade-top: 12px; }
 }
+/* The page pane fades out across the close button's row, so scrolled cards never sit cut off under it. */
+@keyframes settings-fade-under-close {
+  0% { --settings-fade-top: 0px; }
+  6%, 100% { --settings-fade-top: 52px; }
+}
 @supports (animation-timeline: scroll()) {
   .settings-scroll {
     mask-image: linear-gradient(to bottom, transparent, #000 var(--settings-fade-top), #000 calc(100% - var(--settings-fade)), transparent);
@@ -2013,9 +2018,8 @@ body {
     animation-timeline: scroll(self), scroll(self);
   }
   .settings-scroll[data-settings-content] {
-    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--settings-fade)), transparent);
-    animation: settings-fade linear both;
-    animation-timeline: scroll(self);
+    animation: settings-fade linear both, settings-fade-under-close linear both;
+    animation-timeline: scroll(self), scroll(self);
   }
 }
 /* Over a light scrim the sheet needs its own lift. */
@@ -3797,6 +3801,10 @@ button:disabled.bg-danger {
   to { opacity: 1; transform: translateX(0); }
 }
 
+.character-body {
+  transform-origin: 50% 92%;
+}
+
 .character-eyes,
 .character-float {
   transform-box: fill-box;
@@ -3806,6 +3814,12 @@ button:disabled.bg-danger {
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-reduced-motion="true"]) .character:not([data-still]) .character-eyes {
     animation: character-blink 5.6s ease-in-out infinite;
+  }
+  :root:not([data-reduced-motion="true"]) .character:not([data-doing]):not([data-still]) .character-body {
+    animation: character-breathe 3.6s ease-in-out infinite;
+  }
+  :root:not([data-reduced-motion="true"]) .character:not([data-still]) .character-face {
+    transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   :root:not([data-reduced-motion="true"]) .character[data-doing]:not([data-still]) .character-body {
     animation: character-bob 2.4s ease-in-out infinite;
@@ -3830,6 +3844,11 @@ button:disabled.bg-danger {
 @keyframes character-blink {
   0%, 93%, 100% { transform: scaleY(1); }
   96% { transform: scaleY(0.12); }
+}
+
+@keyframes character-breathe {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-1.5%) scale(1.015, 0.985) rotate(-1.2deg); }
 }
 
 @keyframes character-bob {
