@@ -26,8 +26,12 @@ const listed = (name) => {
 const KEEP = `A Cloud or server page on ${contract.releases.join(" or ")} still calls it once this desktop updates ahead of that Cloud. `
   + "Keep it, as a stub if need be, for two releases after the last page that calls it; only then take it out of electron/bridge-contract.json.";
 
+// The local-only edition takes the upstream services' bridges out on purpose (electron/local-only-bridge.node-test.mjs).
+const switchedOff = new Set(listed("UPSTREAM_BRIDGES"));
+const kept = (path) => !switchedOff.has(path.split(".")[0]);
+
 test("the bridge keeps every function a page of the last two releases calls", () => {
-  for (const path of contract.paths) {
+  for (const path of contract.paths.filter(kept)) {
     const value = path.split(".").reduce((at, key) => at?.[key], exposed.api);
     assert.notEqual(value, undefined, `window.ogb.${path} is gone. ${KEEP}`);
   }
@@ -35,6 +39,6 @@ test("the bridge keeps every function a page of the last two releases calls", ()
 
 test("a Cloud or server page keeps the bridge keys it had, and the home page its own", () => {
   const remote = new Set(listed("REMOTE_SAFE")), home = new Set([...remote, ...listed("HOME_PAGE")]);
-  for (const key of contract.remoteSafe) assert.ok(remote.has(key), `${key} left REMOTE_SAFE. ${KEEP}`);
-  for (const key of contract.homePage) assert.ok(home.has(key), `${key} left the home page's bridge. ${KEEP}`);
+  for (const key of contract.remoteSafe.filter(kept)) assert.ok(remote.has(key), `${key} left REMOTE_SAFE. ${KEEP}`);
+  for (const key of contract.homePage.filter(kept)) assert.ok(home.has(key), `${key} left the home page's bridge. ${KEEP}`);
 });

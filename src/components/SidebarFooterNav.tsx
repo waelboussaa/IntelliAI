@@ -13,6 +13,7 @@ import { useStore } from "@/state/store";
 
 import { SidebarSectionHeader } from "./SidebarSectionHeader";
 import { UpdateIndicator } from "./UpdateIndicator";
+import { upstreamOff } from "@/lib/upstream";
 
 
 function NavRow({
@@ -173,14 +174,14 @@ export function SidebarFooterNav({
         />
       )}
       {filesRow}
-      <NavRow
+      {!upstreamOff("publishedPages", state.config) && <NavRow
         id="published-apps"
         label={t("sidebar.nav.publishedApps")}
         iconsOnly={iconsOnly || toolbar}
         active={state.activeView === "published-apps"}
         icon={(active) => <Rocket size={iconSize} className={tone(active)} />}
         onClick={() => dispatch({ type: "showPublishedApps" })}
-      />
+      />}
       {state.config?.team && (
         <NavRow
           id="team-files"

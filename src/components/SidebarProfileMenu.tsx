@@ -42,6 +42,7 @@ import {
   type CloudPhoneDestination,
   type PhoneDestination,
 } from "@/lib/phone-pairing";
+import { upstreamOff } from "@/lib/upstream";
 
 export function profileInitials(profile?: { name?: string; email?: string }): string {
   const name = profile?.name?.trim();
@@ -582,7 +583,7 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
         onAutomations: () => dispatch({ type: "showRoutines", view: "list" }),
         onTeamMap: () => dispatch({ type: "showTeamMap" }),
         onFiles: filesReady ? () => dispatch({ type: "showFiles" }) : undefined,
-        onPublishedApps: () => dispatch({ type: "showPublishedApps" }),
+        onPublishedApps: upstreamOff("publishedPages", state.config) ? undefined : () => dispatch({ type: "showPublishedApps" }),
         onTeamFiles: state.config?.team ? () => dispatch({ type: "showTeamFiles" }) : undefined,
         archived: account?.archived,
       }),

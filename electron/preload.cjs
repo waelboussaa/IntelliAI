@@ -773,7 +773,17 @@ const bridge = {
   },
 };
 
+// The IntelliAI local-only edition (shared/edition.ts LOCAL_ONLY; a sandboxed preload cannot import it, so
+// electron/local-only-bridge.node-test.mjs checks the two agree): the bridges of the upstream services it switches off
+// are not exposed, so every page hides those features as a browser page does.
+const LOCAL_ONLY = true;
+/** Tests of the full edition's Cloud, plan and pairing flows pass this; main never does, and its IPC refuses them anyway. */
+const FULL_EDITION_TESTS = process.argv.includes("--omb-full-edition-tests");
+const UPSTREAM_BRIDGES = new Set(["cloudAdd", "cloudAccount", "cloudPlan", "cloudSendPage", "placesTogether", "twoPlaces", "accounts", "accountSheet",
+  "organization", "companyBackups", "companion", "companionAccount", "updatesConsent"]);
+const edition = Object.fromEntries(Object.entries(bridge).filter(([key]) => !(LOCAL_ONLY && !FULL_EDITION_TESTS && UPSTREAM_BRIDGES.has(key))));
+
 contextBridge.exposeInMainWorld(
   "ogb",
-  isLocalPage ? bridge : Object.fromEntries(Object.entries(bridge).filter(([key]) => remoteKeys.has(key))),
+  isLocalPage ? edition : Object.fromEntries(Object.entries(edition).filter(([key]) => remoteKeys.has(key))),
 );

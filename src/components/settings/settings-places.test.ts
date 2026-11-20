@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { en } from "@/locales";
 import { SETTINGS_PLACES, type SettingsPlace } from "../../../shared/settings-places";
 import { SETTINGS_INDEX, SETTINGS_PAGES } from "./settings-index";
 import { buildSettingsPlaces, settingsPlacesFile } from "./settings-places";
+// The full edition: these cases cover the Cloud, phone and pages flows the local-only edition switches off (src/lib/upstream.test.ts).
+vi.mock("../../../shared/edition", async (original) => ({ ...await original<typeof import("../../../shared/edition")>(), LOCAL_ONLY: false }));
 
 describe("the places bots cite", () => {
   it("are written out as Settings' own index reads in English (node --experimental-strip-types scripts/gen-settings-places.ts)", () => {
