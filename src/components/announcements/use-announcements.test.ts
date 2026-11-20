@@ -17,7 +17,6 @@ vi.mock("@/state/store", () => ({
   }),
 }));
 vi.mock("@/lib/notices", async original => ({ ...await original<typeof import("@/lib/notices")>(), TEAMS_ENABLED: true }));
-vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 const { useAnnouncements } = await import("./use-announcements");
 const { forgetAnnouncementCards } = await import("@/lib/announcements");
 const { api } = await import("@/state/store");
