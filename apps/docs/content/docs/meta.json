@@ -1,5 +1,5 @@
 {
-  "title": "MausBot",
+  "title": "IntelliAI",
   "root": true,
   "pages": [
     "index",
@@ -8,8 +8,6 @@
     "providers",
     "computers",
     "connected-apps",
-    "mobile",
-    "self-hosting",
     "security",
     "troubleshooting",
     "changelog",
