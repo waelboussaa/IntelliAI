@@ -1,3 +1,11 @@
+# Opens the version-bump pull request for the next IntelliAI release (docs/releasing.md). On a release/vX.Y.Z branch it
+# sets package.json's version and records what the next release is held against: the ratchets
+# (scripts/tighten-ratchets.mjs), the data format the released app reads (scripts/record-data-format.mjs,
+# server/data-format.test.ts) and the English each translation was made from (scripts/generate-locale.mjs
+# --record-hashes). After the pull request is merged, run the Release workflow by hand.
+#
+# It uses only the run's own GITHUB_TOKEN. Opening the pull request with that token needs the repository setting
+# "Allow GitHub Actions to create and approve pull requests" (Settings -> Actions -> General).
 name: Prepare next release
 
 on:
@@ -18,9 +26,7 @@ on:
         type: string
 
 permissions:
-  actions: write
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: prepare-release
@@ -31,6 +37,13 @@ jobs:
     name: Open the version-bump PR
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      # start CI on the release branch
+      actions: write
+      # push the release branch
+      contents: write
+      # open the pull request
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,10 +90,6 @@ jobs:
             echo "::error::v$VERSION already exists in $GITHUB_REPOSITORY"
             exit 1
           fi
-          if gh release view "v$VERSION" --repo milind-soni/openmausbot-releases > /dev/null 2>&1; then
-            echo "::error::v$VERSION already exists in the legacy updater mirror"
-            exit 1
-          fi
           if git ls-remote --exit-code --heads origin "release/v$VERSION" > /dev/null 2>&1; then
             echo "::error::release/v$VERSION already exists — use its existing PR"
             exit 1
@@ -113,7 +122,7 @@ jobs:
             --base main \
             --head "release/v$VERSION" \
             --title "chore(release): bump version to $VERSION" \
-            --body "Bumps OpenMausBot to \`$VERSION\`. Merging this PR automatically starts the existing release workflow and assembles a draft release from the exact merge commit.")
+            --body "Bumps IntelliAI to \`$VERSION\`. After merging, run the Release workflow by hand on main (docs/releasing.md).")
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "### Release PR" >> "$GITHUB_STEP_SUMMARY"
           echo "$url" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,96 @@
+# gitleaks configuration for IntelliAI (gitleaks 8.30.x; the CI job in .github/workflows/ci.yml uses this file).
+# It keeps gitleaks' default rules and allows only what was checked by hand on 2026-11-20:
+#   1. test fixtures: fake keys that the redaction and secret-handling tests need. Each file is listed by its exact path, so a
+#      new file with a key-shaped string fails the scan until someone checks it and adds it here.
+#   2. src/locales/source-hashes.json: content hashes of the English strings, not secrets.
+#   3. two regular expressions that match the *shape* of a PEM key in cloudflare/control-plane/src (no key material).
+#   4. two single false positives: a speech model name in docs/meeting-notes.md and an aria-keyshortcuts value.
+# Not allowed on purpose: the upstream PostHog project token in src/lib/analytics.ts and electron/launch-analytics.mjs.
+# Analytics are being removed (launch plan M1); until then a scan of those files reports it.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test fixtures with fake keys (checked by hand, 2026-11-20)"
+paths = [
+  '''^cloudflare/control-plane/test/push-activity.test.ts$''',
+  '''^cloudflare/control-plane/test/push-fcm.test.ts$''',
+  '''^companion/src/e2e/vectors/v1.json$''',
+  '''^electron/companion-e2e.test.mjs$''',
+  '''^electron/device-chrome.node-test.mjs$''',
+  '''^electron/diagnostics.test.mjs$''',
+  '''^relay/test/vectors/e2e-v1.json$''',
+  '''^scripts/testing/included-hosting-ui.e2e.test.ts$''',
+  '''^server/admin-activity.e2e.test.ts$''',
+  '''^server/admin-activity.test.ts$''',
+  '''^server/app-settings.e2e.test.ts$''',
+  '''^server/app-settings/host.test.ts$''',
+  '''^server/bot-box/broker-mcp.test.ts$''',
+  '''^server/bot-box/broker-probe.test.ts$''',
+  '''^server/bot-link/link.test.ts$''',
+  '''^server/cloud-computer-once.test.ts$''',
+  '''^server/cloud-home.test.ts$''',
+  '''^server/cloud-lending-chrome.e2e.test.ts$''',
+  '''^server/cloud-send-verify.test.ts$''',
+  '''^server/cloud-team-mausbot-reach.e2e.test.ts$''',
+  '''^server/comms.test.ts$''',
+  '''^server/decider/helper-backends.test.ts$''',
+  '''^server/decision-log.test.ts$''',
+  '''^server/devs-report.test.ts$''',
+  '''^server/drivers/acp/exit-report.test.ts$''',
+  '''^server/drivers/openai-chat-protocol.test.ts$''',
+  '''^server/drivers/openai-responses.test.ts$''',
+  '''^server/host/app-publisher.test.ts$''',
+  '''^server/host/shared-vm-control.test.ts$''',
+  '''^server/index.test.ts$''',
+  '''^server/mcp-bot-rules.test.ts$''',
+  '''^server/mcp-strict-handshake.test.ts$''',
+  '''^server/memory-fact-checks.test.ts$''',
+  '''^server/package-export.test.ts$''',
+  '''^server/phone-secret.test.ts$''',
+  '''^server/phone-shared-vm.e2e.test.ts$''',
+  '''^server/redact.test.ts$''',
+  '''^server/remote-sessions.test.ts$''',
+  '''^server/request-auth.e2e.test.ts$''',
+  '''^server/routes/browser-viewers.test.ts$''',
+  '''^server/routes/desktop-viewer.test.ts$''',
+  '''^server/routes/internal-mcp.test.ts$''',
+  '''^server/routes/mcp-servers.test.ts$''',
+  '''^server/routes/openai-compat-endpoints.test.ts$''',
+  '''^server/routes/phone-screen.test.ts$''',
+  '''^server/safety-floor-gate.test.ts$''',
+  '''^server/safety-floor.test.ts$''',
+  '''^server/step-summary.test.ts$''',
+  '''^server/team-setup-requests.test.ts$''',
+  '''^server/team-small-fixes.e2e.test.ts$''',
+  '''^shared/package-format.test.ts$''',
+  '''^src/components/McpServersPanel.add.test.ts$''',
+  '''^src/components/OpenAiCompatServers.test.ts$''',
+  '''^src/components/SecretRequestCard.test.ts$''',
+  '''^src/components/XCard.test.ts$''',
+  '''^src/components/keys/KeysPage.dom.test.ts$''',
+  '''^src/lib/analytics.wire.test.ts$''',
+]
+
+[[allowlists]]
+description = "Hashes of the English source strings"
+paths = ['''^src/locales/source-hashes\.json$''']
+
+[[allowlists]]
+description = "PEM-shaped validation regexes, no key material"
+targetRules = ["private-key"]
+paths = [
+  '''^cloudflare/control-plane/src/push\.ts$''',
+  '''^cloudflare/control-plane/src/push-fcm\.ts$''',
+]
+
+[[allowlists]]
+description = "Speech model names (whisper-...) are not keys"
+regexTarget = "secret"
+regexes = ['''^whisper-[a-z0-9.-]+$''']
+
+[[allowlists]]
+description = "aria-keyshortcuts attribute values are keyboard shortcuts, not keys"
+regexTarget = "match"
+regexes = ['''^aria-keyshortcuts="[^"]*"$''']
