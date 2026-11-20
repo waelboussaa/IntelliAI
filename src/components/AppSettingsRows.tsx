@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api, useStore, type ConfigStatus } from "@/state/store";
 import { builtInBrowserEnabled, showToolCallsEnabled, skillAuthoringEnabled } from "@/lib/feature-flags";
 import { localeChoices } from "@/locales";
-import { activeLocale, activePackComplete, t } from "@/lib/i18n";
+import { activeFallbacks, activeLocale, activePackComplete, t } from "@/lib/i18n";
 import { withTourReset } from "@/lib/guided-tour";
 import { completionPatch } from "@/lib/onboarding";
 import { updaterMessage, useUpdaterState } from "@/lib/updater";
@@ -204,14 +204,25 @@ export function ReplayTourRow() {
   </>;
 }
 
+/** The language row's line: complete packs say nothing about translation; a pack with a fallback language names it (in
+ * Simple mode too, where most people see it); otherwise Simple says only part is translated and Advanced that the rest
+ * stays in English. */
+export function languageSubtitle({ complete, simple, locale, fallback }: { complete: boolean; simple: boolean; locale: string; fallback?: string }): string | undefined {
+  if (complete) return t("settings.language.subtitleComplete");
+  if (fallback) return t("settings.language.subtitleFallback", { language: fallback });
+  if (simple) return locale === "en" ? undefined : t("settings.simple.language.partial");
+  return t("settings.language.subtitle");
+}
+
 export function LanguageRow({ simple = false }: { simple?: boolean }) {
   const { state } = useStore();
   const current = effectiveLanguage(useLanguageChoice(), state.config?.language);
+  const fallback = localeChoices.find(({ code }) => code === activeFallbacks()[0])?.label;
 
   return (
     <SettingRow
       title={t("settings.language.title")}
-      subtitle={activePackComplete() ? t("settings.language.subtitleComplete") : simple ? activeLocale() === "en" ? undefined : t("settings.simple.language.partial") : t("settings.language.subtitle")}
+      subtitle={languageSubtitle({ complete: activePackComplete(), simple, locale: activeLocale(), fallback })}
     >
       <Select size="sm" variant={simple ? "ghost" : "field"} className={simple ? undefined : "w-full max-w-[240px]"}
         value={current}

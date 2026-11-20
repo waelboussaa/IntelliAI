@@ -1454,6 +1454,7 @@
   "settings.mcpCalls.range": "Inserisci un numero intero da 1 a 60.",
   "settings.language.title": "Lingua",
   "settings.language.subtitle": "L'app segue la lingua del sistema, a meno che tu non ne scelga una qui. Per ora è tradotta solo una parte dell'interfaccia: il testo non tradotto resta in inglese.",
+  "settings.language.subtitleFallback": "L'app segue la lingua del sistema, a meno che tu non ne scelga una qui. Per ora è tradotta solo una parte dell'interfaccia: il testo non tradotto appare in {language}, altrimenti in inglese.",
   "settings.language.system": "Sistema",
   "settings.language.aria": "Lingua dell'app",
   "settings.language.error": "Impossibile salvare la lingua.",

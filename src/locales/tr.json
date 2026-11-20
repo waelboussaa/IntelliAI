@@ -1034,6 +1034,7 @@
   "settings.mcpCalls.range": "1 ile 60 arasında bir tam sayı girin.",
   "settings.language.title": "Dil",
   "settings.language.subtitle": "Buradan bir dil seçmediğiniz sürece uygulama sistem dilinizi takip eder. Arayüzün şu ana kadar yalnızca bir kısmı çevrilmiştir — çevrilmemiş metinler İngilizce kalır.",
+  "settings.language.subtitleFallback": "Buradan bir dil seçmediğiniz sürece uygulama sistem dilinizi takip eder. Arayüzün şu ana kadar yalnızca bir kısmı çevrilmiştir — çevrilmemiş metinler {language} dilinde, o da yoksa İngilizce gösterilir.",
   "settings.language.system": "Sistem",
   "settings.language.aria": "Uygulama dili",
   "settings.language.error": "Dil kaydedilemedi.",

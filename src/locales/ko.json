@@ -1550,6 +1550,7 @@
   "settings.mcpCalls.range": "1에서 60 사이의 정수를 입력하세요.",
   "settings.language.title": "언어",
   "settings.language.subtitle": "여기서 고르지 않으면 앱은 시스템 언어를 따라요. 아직 인터페이스 일부만 번역되어 있으며, 번역되지 않은 텍스트는 영어로 표시돼요.",
+  "settings.language.subtitleFallback": "여기서 고르지 않으면 앱은 시스템 언어를 따라요. 아직 인터페이스 일부만 번역되어 있으며, 번역되지 않은 텍스트는 {language}로, 그것도 없으면 영어로 표시돼요.",
   "settings.language.system": "시스템",
   "settings.language.aria": "앱 언어",
   "settings.language.error": "언어를 저장하지 못했어요.",

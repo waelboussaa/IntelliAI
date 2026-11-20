@@ -1477,6 +1477,7 @@
   "settings.mcpCalls.range": "Wpisz liczbę całkowitą od 1 do 60.",
   "settings.language.title": "Język",
   "settings.language.subtitle": "Aplikacja używa języka systemu, chyba że wybierzesz tu inny. Na razie przetłumaczono tylko część interfejsu — nieprzetłumaczony tekst pozostaje po angielsku.",
+  "settings.language.subtitleFallback": "Aplikacja używa języka systemu, chyba że wybierzesz tu inny. Na razie przetłumaczono tylko część interfejsu — nieprzetłumaczony tekst pojawia się w języku: {language}, a w ostateczności po angielsku.",
   "settings.language.system": "Systemowy",
   "settings.language.aria": "Język aplikacji",
   "settings.language.error": "Nie udało się zapisać języka.",

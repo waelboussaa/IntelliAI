@@ -8432,6 +8432,7 @@
   "brief.row.unfenced": "I didn't sort email or prepare meetings",
   "brief.row.unfencedNote": "That needs a Claude model as {name}'s AI. Your day, reminders and clashes still show here.",
   "settings.language.subtitleComplete": "The app follows your system language unless you pick one here.",
+  "settings.language.subtitleFallback": "The app follows your system language unless you pick one here. Only part of the interface is translated so far. Untranslated text is shown in {language}, or else in English.",
   "update.error.tls": "The update connection could not be verified. Check your clock, VPN or proxy; do not disable certificate checks.",
   "update.error.integrity": "The update failed verification. Download a fresh installer from the official release page.",
   "update.error.disk": "Not enough disk space to prepare the update. Free some space, then try again.",

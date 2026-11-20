@@ -8391,6 +8391,7 @@
   "brief.row.unfenced": "Não organizei os e-mails nem preparei as reuniões",
   "brief.row.unfencedNote": "Para isso, a IA de {name} precisa ser um modelo Claude. Seu dia, os lembretes e os conflitos de horário continuam aparecendo aqui.",
   "settings.language.subtitleComplete": "O app segue o idioma do sistema, a menos que você escolha um aqui.",
+  "settings.language.subtitleFallback": "O app segue o idioma do sistema, a menos que você escolha um aqui. Só parte da interface está traduzida até agora. O texto sem tradução aparece em {language} ou, se não houver, em inglês.",
   "update.error.tls": "Não foi possível verificar a conexão da atualização. Confira o relógio, a VPN ou o proxy; não desative a verificação de certificados.",
   "update.error.integrity": "A atualização não passou na verificação. Baixe um instalador novo na página oficial de versões.",
   "update.error.disk": "Não há espaço em disco suficiente para preparar a atualização. Libere espaço e tente novamente.",

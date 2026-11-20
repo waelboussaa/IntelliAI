@@ -1,5 +1,5 @@
 import { productName } from "@/lib/brand";
-import { en, loadLocalePack, localeChoices, localePacks, locales, type LocaleKey, type LocalePack } from "@/locales";
+import { en, loadLocalePack, localeChoices, localePacks, locales, packChain, RTL_PACKS, type LocaleKey, type LocalePack } from "@/locales";
 
 export function resolveLocale(tag: string | undefined, available: ReadonlySet<string>): string {
   if (!tag) return "en";
@@ -14,6 +14,22 @@ export function resolveLocale(tag: string | undefined, available: ReadonlySet<st
 }
 
 const RTL_LANGUAGES = new Set(["ar", "fa", "he", "ur"]);
+
+/** "rtl" or "ltr" for a locale code: an app pack decides by pack (Arabic and Derja in Arabic script are right to left,
+ * Derja in Latin script is not); any other tag by its language, unless it names the Latin script. */
+export function localeDirection(code: string): "rtl" | "ltr" {
+  const tag = code.toLowerCase(), pack = localePacks[tag];
+  if (pack) return RTL_PACKS.has(pack) ? "rtl" : "ltr";
+  const [language, ...rest] = tag.split("-");
+  return RTL_LANGUAGES.has(language!) && !rest.includes("latn") ? "rtl" : "ltr";
+}
+
+/** The loaded packs `resolved` shows, in lookup order, ending with English. */
+function chainFor(resolved: string): LocalePack[] {
+  const name = localePacks[resolved];
+  const names = name ? packChain(name) : [resolved, "en"];
+  return [...new Set(names.map((shown) => (shown === "en" ? en : locales[shown])).filter((pack): pack is LocalePack => Boolean(pack)))];
+}
 
 /** Every tag a pack is shown for, loaded or not. */
 export function knownLocales(): Set<string> {
@@ -36,12 +52,13 @@ export async function loadLocale(tag: string | undefined): Promise<string> {
 
 function show(resolved: string): string {
   activePack = locales[resolved] ?? en;
+  activeChain = chainFor(resolved);
   active = resolved;
   // Screen readers choose pronunciation from <html lang>, and index.html ships "en".
   const root = typeof document === "undefined" ? undefined : document?.documentElement;
   if (root) {
     root.lang = documentLanguage(resolved);
-    root.dir = RTL_LANGUAGES.has(root.lang.split("-")[0]!) ? "rtl" : "ltr";
+    root.dir = localeDirection(resolved);
   }
   return resolved;
 }
@@ -78,13 +95,14 @@ export function intlLocale(system: string | undefined = globalThis.navigator?.la
 
 let active = "en";
 let activePack: LocalePack = en;
+let activeChain: LocalePack[] = [en];
 let switches = 0;
 
 export function tFromServer(key: string | undefined, fallback: string, params?: Record<string, string | number>): string;
 export function tFromServer(key: string | undefined, fallback: string | undefined, params?: Record<string, string | number>): string | undefined;
 export function tFromServer(key: string | undefined, fallback: string | undefined, params?: Record<string, string | number>): string | undefined {
   if (!key || !Object.hasOwn(en, key)) return fallback;
-  const template = activePack[key as LocaleKey] ?? en[key as LocaleKey];
+  const template = lookup(key as LocaleKey);
   const unfilled = [...template.matchAll(/\{(\w+)\}/g)].some(([, name]) => !params || !Object.hasOwn(params, name!));
   return unfilled ? fallback : t(key as LocaleKey, params);
 }
@@ -93,9 +111,23 @@ export function activePackComplete(): boolean {
   return activePack !== en && Object.keys(en).every((key) => Object.hasOwn(activePack, key));
 }
 
+function lookup(key: LocaleKey): string {
+  for (const pack of activeChain) {
+    const found = pack[key];
+    if (found !== undefined) return found;
+  }
+  return en[key];
+}
+
+/** The packs a missing key falls back to before English, as locale codes: [] for most languages. */
+export function activeFallbacks(): string[] {
+  const name = localePacks[active];
+  return name ? packChain(name).slice(1, -1) : [];
+}
+
 /** `{app}` is the product's name as a person reads it (productName) unless `params` names it. */
 export function t(key: LocaleKey, params?: Record<string, string | number>): string {
-  const template = activePack[key] ?? en[key];
+  const template = lookup(key);
   if (!params && !template.includes("{app}")) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
     params && name in params ? String(params[name]) : name === "app" ? productName() : match,

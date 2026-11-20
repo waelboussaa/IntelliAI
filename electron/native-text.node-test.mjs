@@ -131,3 +131,24 @@ test("the native team confirm reuses the renderer's teamMove keys without retain
   assert.equal(text.t("teamMove.title", { bot: "Atlas", team: "Acme" }), "Mover Atlas para Acme?");
   assert.equal(text.t("chat.other"), "chat.other");
 });
+
+test("menus and dialogs fall back as the pages do: Derja to Arabic, Arabizi to French, then English", (t) => {
+  const dir = packs(t, {
+    "en.json": { "native.own": "Own", "native.ar": "Arabic key", "native.fr": "French key", "native.en": "English only" },
+    "ar.json": { "native.ar": "عربي", "native.fr": "عربي فقط" },
+    "fr.json": { "native.fr": "Français", "native.ar": "Français seulement" },
+    "aeb.json": { "native.own": "تونسي" },
+    "aeb-latn.json": { "native.own": "Tounsi" },
+  });
+  const derja = createNativeText({ dir, saved: "aeb" });
+  assert.equal(derja.language(), "aeb");
+  assert.deepEqual(["native.own", "native.ar", "native.fr", "native.en"].map((key) => derja.t(key)), ["تونسي", "عربي", "عربي فقط", "English only"]);
+  assert.equal(createNativeText({ dir, saved: "ar-TN" }).language(), "aeb", "Tunisia's Arabic is Derja");
+  const arabizi = createNativeText({ dir, saved: "aeb-Latn" });
+  assert.equal(arabizi.language(), "aeb-latn");
+  assert.deepEqual(["native.own", "native.fr", "native.ar", "native.en"].map((key) => arabizi.t(key)), ["Tounsi", "Français", "Français seulement", "English only"]);
+  const arabic = createNativeText({ dir, saved: "ar-SA" });
+  assert.deepEqual(["native.ar", "native.own"].map((key) => arabic.t(key)), ["عربي", "Own"], "Arabic falls back straight to English");
+  const missing = packs(t, { "en.json": { "native.own": "Own" }, "aeb.json": {} });
+  assert.equal(createNativeText({ dir: missing, saved: "aeb" }).t("native.own"), "Own", "a fallback pack that is not shipped is skipped");
+});

@@ -1871,6 +1871,7 @@
   "settings.mcpCalls.range": "请输入 1 到 60 之间的整数。",
   "settings.language.title": "语言",
   "settings.language.subtitle": "除非你在这里选择，应用会跟随系统语言。目前界面只翻译了一部分——未翻译的文字仍为英文。",
+  "settings.language.subtitleFallback": "除非你在这里选择，应用会跟随系统语言。目前界面只翻译了一部分——未翻译的文字以{language}显示，没有则为英文。",
   "settings.language.system": "跟随系统",
   "settings.language.aria": "应用语言",
   "settings.language.error": "无法保存语言。",
