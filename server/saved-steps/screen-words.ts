@@ -68,9 +68,10 @@ export const FINAL_ACTIONS: Readonly<Record<string, LanguageWords>> = {
     "تقديم الطلب", "اشتراك", "اشترك", "إلغاء الاشتراك", "حجز", "احجز", "تبرع", "نشر", "انشر", "مشاركة", "شارك", "تعليق", "إرسال الرد", "تأكيد", "أكد",
     "تحويل", "سحب", "رفع", "موافقة", "إلغاء التثبيت", "إعادة تعيين", "إعادة الضبط", "إيقاف التشغيل", "إعادة التشغيل"] },
   aeb: { unspaced: true, words: ["ابعث", "إبعث", "بعث", "فسخ", "فسّخ", "نحّي", "نحي", "اشري", "شري", "خلّص", "خلص", "أكّد", "اكّد", "احجز", "انشر",
-    "شارك", "ما تسجّلش", "ما تسجلش"] },
+    "شارك", "ما تسجّلش", "ما تسجلش", "امسح", "إمسح", "جاوب", "وافق", "عاود شعّل", "عاود شعل"] },
   "aeb-latn": { words: ["ab3ath*", "eb3ath*", "b3ath*", "ba3th*", "fasakh*", "fassakh*", "na7i*", "na77i*", "ochri*", "echri*", "chri*", "khalles*",
-    "5alles*", "akked*", "a7jez*", "onchor*", "charek*", "ma tsajjelch*"] },
+    "5alles*", "akked*", "a7jez*", "onchor*", "charek*", "ma tsajjelch*", "emsa7*", "temsa7*", "yemsa7*", "tna77i*", "tab3ath*", "teb3ath*",
+    "jaweb*", "wafe9*", "3awed cha33el*", "désinstalli*"] },
 };
 
 /** Security invariant: a field labelled with one of these holds a secret, and a step on it is never saved. */
