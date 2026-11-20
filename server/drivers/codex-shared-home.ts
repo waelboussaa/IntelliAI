@@ -107,10 +107,10 @@ export function linkSharedCodexHome(sharedHome: string | null, mausHome: string,
     try {
       if (!linkEntry(join(shared, name), join(own, name), name)) kept.push(name);
     } catch (error) {
-      note(join(own, name), `could not link ${JSON.stringify(name)} of your Codex home into MausBot's: ${(error as Error).message}`);
+      note(join(own, name), `could not link ${JSON.stringify(name)} of your Codex home into IntelliAI's: ${(error as Error).message}`);
     }
   }
-  if (kept.length) note(own, `MausBot's Codex home keeps its own ${kept.join(", ")} from earlier turns; the rest of your Codex home is shared`);
+  if (kept.length) note(own, `IntelliAI's Codex home keeps its own ${kept.join(", ")} from earlier turns; the rest of your Codex home is shared`);
   return login === "own" || personLogin(shared, own);
 }
 
