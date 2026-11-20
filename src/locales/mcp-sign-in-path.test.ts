@@ -3,6 +3,8 @@ import { join } from "node:path";
 
 import { expect, it } from "vitest";
 
+import { RTL_PACKS, type PackName } from "./index";
+
 // Some providers allow only loopback redirects, so their sign-in is completed by paste-back under Apps → MCP servers.
 const DIR = __dirname;
 const pack = (file: string) => JSON.parse(readFileSync(join(DIR, file), "utf8")) as Record<string, string | undefined>;
@@ -16,6 +18,8 @@ it("sends the person to Apps → MCP servers, where the paste-back sign-in is", 
     if (sentence === undefined) continue;
     const apps = words["sidebar.nav.apps"] ?? en["sidebar.nav.apps"];
     const servers = words["connectors.tab.mcp"] ?? en["connectors.tab.mcp"];
-    expect(sentence, file).toContain(`${apps} → ${servers}`);
+    // Right-to-left packs point the path arrow in their reading direction (style guide: ← for →).
+    const arrow = RTL_PACKS.has(file.slice(0, -".json".length) as PackName) ? "←" : "→";
+    expect(sentence, file).toContain(`${apps} ${arrow} ${servers}`);
   }
 });
