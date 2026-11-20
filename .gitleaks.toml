@@ -5,8 +5,8 @@
 #   2. src/locales/source-hashes.json: content hashes of the English strings, not secrets.
 #   3. two regular expressions that match the *shape* of a PEM key in cloudflare/control-plane/src (no key material).
 #   4. two single false positives: a speech model name in docs/meeting-notes.md and an aria-keyshortcuts value.
-# Not allowed on purpose: the upstream PostHog project token in src/lib/analytics.ts and electron/launch-analytics.mjs.
-# Analytics are being removed (launch plan M1); until then a scan of those files reports it.
+# Analytics were removed (launch plan M1). The upstream PostHog token only remains in old commits of the
+# history; a full-history scan reports it until the history is replaced at launch.
 
 [extend]
 useDefault = true
@@ -70,7 +70,6 @@ paths = [
   '''^src/components/SecretRequestCard.test.ts$''',
   '''^src/components/XCard.test.ts$''',
   '''^src/components/keys/KeysPage.dom.test.ts$''',
-  '''^src/lib/analytics.wire.test.ts$''',
 ]
 
 [[allowlists]]
