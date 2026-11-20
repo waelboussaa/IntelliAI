@@ -19830,7 +19830,7 @@
       "botIdentity.useOrgIcon": "5c4b22b5d5602a963736143f9a9b54777685f7908ac6419e2a6729d6441e38b9",
       "botIdentity.uploadUnusable": "39882c35d7df570c68a5c9827423fbef8808ecc01ba47b4046f44e315f79b542",
       "app.openBotList": "73f12d06c657ada3740c66c10d058bb0deb5b6abf57eda3d8c1360dcfecd92e3",
-      "about.tagline": "620c7353bb4fbdb7cfe1c66e25300c091ea0189b5f97f7f52dfc8d37b4a8e7d2",
+      "about.tagline": "d179f57cc2f78fdd3b2e7e1ef03b201410e550fe4b633de4e1236415deaaac30",
       "about.docs": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
       "about.releases": "1a6f7cae06cc1fc970e8cf6853f2fca490446395409e26d830eae6b7e6581b38",
       "about.license": "c011d6097bfbc8e936280addcf2e3e7d06ea2223ffd596973191b800a7035c32",
@@ -21719,7 +21719,8 @@
       "insights.other": "f97e9da0e3b879f0a9df979ae260a5f7e1371edb127c1862d4f861981166cdc1",
       "insights.breakdown": "3ffe201a20342a4c5f1eaa13c43325221a2d52f9703bedabd926c5912f33f32b",
       "insights.byHour": "f620a58f87d848e19eaa504399e8e75436f753c003c85dd07726339b0231b3d1",
-      "insights.share": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223"
+      "insights.share": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223",
+      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6"
     },
     "hi": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -42087,7 +42088,7 @@
       "botIdentity.useOrgIcon": "5c4b22b5d5602a963736143f9a9b54777685f7908ac6419e2a6729d6441e38b9",
       "botIdentity.uploadUnusable": "39882c35d7df570c68a5c9827423fbef8808ecc01ba47b4046f44e315f79b542",
       "app.openBotList": "73f12d06c657ada3740c66c10d058bb0deb5b6abf57eda3d8c1360dcfecd92e3",
-      "about.tagline": "620c7353bb4fbdb7cfe1c66e25300c091ea0189b5f97f7f52dfc8d37b4a8e7d2",
+      "about.tagline": "d179f57cc2f78fdd3b2e7e1ef03b201410e550fe4b633de4e1236415deaaac30",
       "about.docs": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
       "about.releases": "1a6f7cae06cc1fc970e8cf6853f2fca490446395409e26d830eae6b7e6581b38",
       "about.license": "c011d6097bfbc8e936280addcf2e3e7d06ea2223ffd596973191b800a7035c32",
@@ -44616,8 +44617,7 @@
       "insights.byHour": "f620a58f87d848e19eaa504399e8e75436f753c003c85dd07726339b0231b3d1",
       "insights.share": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223",
       "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
-      "skins.tagline.intelliai": "d2645304bcea3d60e5e180954cb94d45cf5761837e63447b5c4399d153afd1b9",
-      "skins.tagline.intellinight": "bfebe87d8af1fee2b145853c35cad126a7dc931f45153c02d909cedd71295e96"
+      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6"
     },
     "zh": {
       "hostedMcp.otherAppsSetup": "b1dbc7573965f26789d835d7476b43d982daa02816580baf60e11da042e0d071",
@@ -54353,7 +54353,7 @@
       "botIdentity.useOrgIcon": "5c4b22b5d5602a963736143f9a9b54777685f7908ac6419e2a6729d6441e38b9",
       "botIdentity.uploadUnusable": "39882c35d7df570c68a5c9827423fbef8808ecc01ba47b4046f44e315f79b542",
       "app.openBotList": "73f12d06c657ada3740c66c10d058bb0deb5b6abf57eda3d8c1360dcfecd92e3",
-      "about.tagline": "620c7353bb4fbdb7cfe1c66e25300c091ea0189b5f97f7f52dfc8d37b4a8e7d2",
+      "about.tagline": "d179f57cc2f78fdd3b2e7e1ef03b201410e550fe4b633de4e1236415deaaac30",
       "about.docs": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
       "about.releases": "1a6f7cae06cc1fc970e8cf6853f2fca490446395409e26d830eae6b7e6581b38",
       "about.license": "c011d6097bfbc8e936280addcf2e3e7d06ea2223ffd596973191b800a7035c32",
@@ -54699,7 +54699,8 @@
       "imageGen.higgsfield.notConnected": "b9b16664fbbfb13d7f3872057cd0caacf4eb602c1a8e63d3c6369cc515bac9a5",
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
-      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5"
+      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
+      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6"
     },
     "zh-tw": {
       "connectedWorkspaces.localTitle": "7d6deafeab011d734c3fdd1bfd6f69544fbb746a004019269bdb48544b01164b",
@@ -62633,7 +62634,7 @@
       "botIdentity.useOrgIcon": "5c4b22b5d5602a963736143f9a9b54777685f7908ac6419e2a6729d6441e38b9",
       "botIdentity.uploadUnusable": "39882c35d7df570c68a5c9827423fbef8808ecc01ba47b4046f44e315f79b542",
       "app.openBotList": "73f12d06c657ada3740c66c10d058bb0deb5b6abf57eda3d8c1360dcfecd92e3",
-      "about.tagline": "620c7353bb4fbdb7cfe1c66e25300c091ea0189b5f97f7f52dfc8d37b4a8e7d2",
+      "about.tagline": "d179f57cc2f78fdd3b2e7e1ef03b201410e550fe4b633de4e1236415deaaac30",
       "about.docs": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
       "about.releases": "1a6f7cae06cc1fc970e8cf6853f2fca490446395409e26d830eae6b7e6581b38",
       "about.license": "c011d6097bfbc8e936280addcf2e3e7d06ea2223ffd596973191b800a7035c32",
@@ -64880,7 +64881,8 @@
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
       "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
-      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5"
+      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
+      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6"
     },
     "uk": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -121865,7 +121867,7 @@
       "botIdentity.useOrgIcon": "5c4b22b5d5602a963736143f9a9b54777685f7908ac6419e2a6729d6441e38b9",
       "botIdentity.uploadUnusable": "39882c35d7df570c68a5c9827423fbef8808ecc01ba47b4046f44e315f79b542",
       "app.openBotList": "73f12d06c657ada3740c66c10d058bb0deb5b6abf57eda3d8c1360dcfecd92e3",
-      "about.tagline": "620c7353bb4fbdb7cfe1c66e25300c091ea0189b5f97f7f52dfc8d37b4a8e7d2",
+      "about.tagline": "d179f57cc2f78fdd3b2e7e1ef03b201410e550fe4b633de4e1236415deaaac30",
       "about.docs": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
       "about.releases": "1a6f7cae06cc1fc970e8cf6853f2fca490446395409e26d830eae6b7e6581b38",
       "about.license": "c011d6097bfbc8e936280addcf2e3e7d06ea2223ffd596973191b800a7035c32",
@@ -124321,7 +124323,8 @@
       "insights.other": "f97e9da0e3b879f0a9df979ae260a5f7e1371edb127c1862d4f861981166cdc1",
       "insights.breakdown": "3ffe201a20342a4c5f1eaa13c43325221a2d52f9703bedabd926c5912f33f32b",
       "insights.byHour": "f620a58f87d848e19eaa504399e8e75436f753c003c85dd07726339b0231b3d1",
-      "insights.share": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223"
+      "insights.share": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223",
+      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6"
     }
   }
 }

@@ -10,6 +10,7 @@ import { preloadConnectedApps } from "@/lib/connected-apps";
 import type { ToolkitCard } from "./ServiceIcon";
 import { ELEVATED_CONTROL, ELEVATED_HOVER } from "./elevated";
 import { SIMPLE_TOP_BUTTON } from "./SidebarSimpleTop";
+import { LOCAL_ONLY } from "../../shared/edition";
 
 export type AppFace = Pick<ToolkitCard, "slug" | "label" | "logo" | "domain">;
 
@@ -50,7 +51,8 @@ function useSidebarApps(): SidebarApps {
 }
 
 function AppFaceIcon({ face, className }: { face: AppFace; className?: string }) {
-  const sources = [face.logo, face.domain ? `https://www.google.com/s2/favicons?domain=${face.domain}&sz=64` : null].filter((src): src is string => Boolean(src));
+  // Security: the local-only edition never asks Google for a favicon, which would tell it which apps are connected.
+  const sources = [face.logo, face.domain && !LOCAL_ONLY ? `https://www.google.com/s2/favicons?domain=${face.domain}&sz=64` : null].filter((src): src is string => Boolean(src));
   const [failed, setFailed] = useState(0);
   const src = sources[failed];
   return (

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/cn";
+import { LOCAL_ONLY } from "../../shared/edition";
 
 /** One connectable app as the Apps catalog lists it. */
 export interface ToolkitCard {
@@ -12,9 +13,10 @@ export interface ToolkitCard {
   categories?: string[];
 }
 
-/** An app's logo, then its site's favicon, then its initial. */
+/** An app's logo, then its site's favicon, then its initial. Security: the local-only edition never asks Google for a
+ * favicon, which would tell it which apps this person uses. */
 export function ServiceIcon({ card, className = "size-11" }: { card: Pick<ToolkitCard, "logo" | "domain" | "label">; className?: string }) {
-  const [stage, setStage] = useState(card.logo ? 0 : card.domain ? 1 : 2);
+  const [stage, setStage] = useState(card.logo ? 0 : card.domain && !LOCAL_ONLY ? 1 : 2);
   if (stage === 0 && card.logo) {
     return (
       <img
@@ -22,11 +24,11 @@ export function ServiceIcon({ card, className = "size-11" }: { card: Pick<Toolki
         alt=""
         loading="lazy"
         className={cn("rounded-xl object-contain", className)}
-        onError={() => setStage(1)}
+        onError={() => setStage(LOCAL_ONLY ? 2 : 1)}
       />
     );
   }
-  if (stage === 1 && card.domain) {
+  if (stage === 1 && card.domain && !LOCAL_ONLY) {
     return (
       <img
         src={`https://www.google.com/s2/favicons?domain=${card.domain}&sz=64`}
