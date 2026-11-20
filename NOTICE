@@ -3,8 +3,11 @@ Copyright 2026 IntelliAI
 
 IntelliAI is a modified version of OpenMausBot, used under the Apache License,
 Version 2.0. Changes by IntelliAI: product name, logo, app icons, mascot
-artwork, the default mascot outline and the IntelliAI colour themes. The
-source-available enterprise/ directory of OpenMausBot is not included.
+artwork, the default mascot outline and the IntelliAI colour themes, a
+local-only edition (OpenMausBot's cloud services and analytics are switched
+off) and the removal of upstream project files (funding, code owners, CLA).
+The modified files are listed in INTELLIAI.md. The source-available
+enterprise/ directory of OpenMausBot is not included.
 "OpenMausBot", "MausBot" and the MausBot mascot are trademarks of their owner;
 IntelliAI is not affiliated with or endorsed by them.
 

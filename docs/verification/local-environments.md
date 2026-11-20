@@ -1,7 +1,6 @@
 # Local environments (switchable setups)
 
-Design: [local environments design](../superpowers/specs/2026-10-07-local-environments-design.md);
-summary: [plan](../plans/local-environments.md).
+Summary: [plan](../plans/local-environments.md).
 
 Creating and switching named local environments is packaged-desktop
 behavior: the control surface cannot drive it, and an unpackaged dev run

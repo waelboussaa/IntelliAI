@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BaseSequencer, type TestSequencerConstructor, type TestSpecification, type Vitest } from "vitest/node";
 import viteConfig from "../../vite.config.ts";
-import { VITEST_SHARDS } from "../ci-scope.mjs";
+import { VITEST_SHARDS } from "../ci-matrix.mjs";
 import { DurationSequencer, SHARD_WEIGHTS_FILE, loadPlatformShardWeights, loadShardWeights, planShards, weightKey } from "./duration-sequencer.ts";
 import { isPortableE2e } from "./host-e2e.ts";
 import { buildWeights, mergePlatformWeights, parseVitestLog, RUNNER_PLATFORMS } from "./update-shard-weights.mjs";
@@ -25,7 +25,7 @@ function context(index: number, count: number, log: (line: string) => void = () 
   return { config: { root: ROOT, shard: { index, count } }, logger: { log } } as unknown as Vitest;
 }
 
-/** Each CI platform's files, weights and shard count, as ci-scope.mjs and ci.yml run them. */
+/** Each CI platform's files, weights and shard count, as ci-matrix.mjs and ci.yml run them. */
 const CI_PLATFORMS = Object.entries(VITEST_SHARDS).map(([os, count]) => {
   const platform = RUNNER_PLATFORMS[os as keyof typeof RUNNER_PLATFORMS] as NodeJS.Platform;
   return { os, platform, count, files: os === "ubuntu-latest" ? FILES : FILES.filter((file) => !isPortableE2e(file)) };
@@ -107,7 +107,7 @@ describe("vitest shard balance", () => {
 
   it("logs its split, and annotates a CI run whose weights match no files", async () => {
     vi.stubEnv("GITHUB_ACTIONS", "true");
-    // The Windows and macOS CI shards run this file with OMB_VITEST_E2E=host.
+    // The Windows CI shards run this file with OMB_VITEST_E2E=host.
     vi.stubEnv("OMB_VITEST_E2E", "");
     const lines: string[] = [];
     await new DurationSequencer(context(2, 4, (line) => lines.push(line))).shard(specs(FILES));

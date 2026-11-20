@@ -1,4 +1,4 @@
-# Contributing to OpenMausBot
+# Contributing to IntelliAI
 
 Thanks for wanting to help — community PRs have already shipped in this repo, and more are welcome.
 This file tells you how to get a working dev setup, what the codebase expects from a change, and what
@@ -23,7 +23,7 @@ and logged in. macOS is the primary release platform and Ubuntu 24.04 x64 is the
 the harness server itself is portable Node and the test suite runs on macOS, Linux, and Windows.
 
 ```sh
-git clone https://github.com/milind-soni/OpenMausBot && cd OpenMausBot
+git clone https://github.com/waelboussaa/IntelliAI && cd IntelliAI
 pnpm install
 
 pnpm dev:server    # harness server → 127.0.0.1:8799
@@ -40,8 +40,8 @@ pnpm package:linux # Ubuntu x64 .deb + AppImage; no Swift required
 ```
 
 To reproduce a failing CI test job, follow [Vitest shards](docs/ci.md#vitest-shards).
-Use the job's checkout revision, OS, file filters, shard fraction, and
-`OMB_VITEST_E2E` value; the same shard number alone does not select the same files.
+Use the job's checkout revision, OS, shard fraction, and `OMB_VITEST_E2E` value;
+the same shard number alone does not select the same files.
 
 `pnpm dev:desktop` downloads and verifies the pinned Cloudflare Tunnel connector for the current
 platform and architecture before Electron starts. Later launches re-verify and reuse the staged
@@ -53,21 +53,8 @@ For Ubuntu installation and real desktop checks, see [`docs/linux-desktop.md`](d
 
 ## Ubuntu release checklist
 
-Ubuntu release packages must come from the manual **Package Ubuntu** workflow on an exact release commit or tag,
-not from a developer workstation. The Ubuntu 24.04 runner builds and verifies both formats, launches the unpacked
-app and AppImage, routes `click` and `type_text` through the overlay-free bundled Cua runtime on Xorg, runs the
-fail-closed Wayland CUA smoke,
-and produces one release artifact containing:
-
-- the versioned `.deb` and AppImage;
-- stable `OpenMausBot-amd64.deb` and `OpenMausBot.AppImage` copies used by the latest-download links;
-- `SHA256SUMS-ubuntu-x64.txt` covering both versioned and stable names.
-
-Before publishing, confirm that `package.json` has the release version and dispatch the workflow against the same
-commit used for the other platforms. Attach all five Ubuntu files to the matching release in the separate
-[OpenMausBot releases](https://github.com/milind-soni/OpenMausBot/releases). Then verify the checksum
-file and install the `.deb` plus launch the AppImage in a clean Ubuntu 24.04 x86_64 GNOME environment. Never combine
-packages built from different commits under one version.
+IntelliAI v1 ships for Windows only. Releases are built by the manual **Release** workflow from one exact
+commit; see [docs/releasing.md](docs/releasing.md). Never combine packages built from different commits under one version.
 
 ## Repo map
 
@@ -346,7 +333,7 @@ commit used as the comparison base, the head branch, and the checks run after th
 Fork maintainers own the binaries and update channels they publish. Before distributing a fork,
 review the application name and identifiers, signing configuration, update metadata, and every
 `electron-builder` publish target. Never upload fork artifacts or update metadata to the official
-OpenMausBot release repository, and never change the upstream publish target in a feature PR unless
+IntelliAI release repository (`waelboussaa/IntelliAI`), and never change the publish target in a feature PR unless
 that release migration was explicitly agreed with the maintainer.
 
 An upstream PR should contain only the portable product change. Keep local build paths, account
@@ -357,30 +344,21 @@ out of its commits and screenshots.
 
 - No DCO sign-off is required. Submit only code you wrote or have the right
   to contribute under the applicable project license.
-- Changes under `enterprise/` (source-available, see [LICENSING.md](LICENSING.md))
-  need the [CLA](CLA.md), signed once by commenting on the pull request
-  when the bot asks. Changes outside `enterprise/` do not require a CLA.
-- `enterprise/`, the cloud seam and the licensing files have code owners; a
-  maintainer review is required there.
+- Everything in this repository is under the Apache License 2.0 (see
+  [LICENSING.md](LICENSING.md)); no CLA is required.
+- Changes to the licensing files, `NOTICE` and `INTELLIAI.md` need a
+  maintainer review.
 
 ## CI, in one glance
 
-Every PR runs locale validation (`pnpm i18n:check`), lint, CI-selection tests,
-verification-documentation checks, and the required `CI` gate. The changed files
-select the remaining checks; see [CI job selection](docs/ci.md). Documentation-only
-PRs run the docs tests, while translation-only PRs run the locale subset. Runtime
-changes select broader tests and smokes.
-
-- **preflight** — the static job always runs the checks above, in under a minute, before the dependent jobs.
-- **typecheck + build** — when selected, typecheck, Electron syntax checks and a production UI build, beside the shards.
-- **vitest (os, part)** — full platform suites use eight Linux or Windows shards and four macOS shards; subset jobs have their own file lists and shard counts. Windows jobs run on PRs whose changes can affect Windows or carry the `windows` label. macOS Vitest shards run in the nightly/manual full lane. Files run serially within each shard, balanced by recorded platform time. Use the [reproduction steps](docs/ci.md#vitest-shards) for the failing job.
-- **packaged server smoke (os)** — when selected, the server bundle is copied out of the repo and started with no `node_modules` in reach.
-- **Windows CUA host smoke**, **macOS smokes (packaged server + Electron)** — when selected, real Electron utility processes run against disposable homes; never the live app.
-- **CI** — the required aggregate gate checks that selected jobs passed and unselected jobs were skipped. Its log names any failing dependency.
-
-For eligible owner runs on Boat, the static job also runs the selected Linux
-test lanes; their logs appear in groups named for each lane. Fork PRs use
-GitHub-hosted jobs. See [Linux on Boat](docs/ci.md#linux-on-boat).
+Every pull request runs the Linux checks in [CI](docs/ci.md): **preflight** (the workflow test,
+`pnpm i18n:check`, the model-manifest and announcements checks, contrast, `pnpm lint`, the source
+guards), a **secrets scan** (gitleaks with `.gitleaks.toml`), **typecheck + build**, **vitest** in
+four Linux shards, the offline **behavior evals**, the **packaged server smoke** and the
+**open-source edition** check. The Windows jobs (vitest in four Windows shards, the packaged server
+and CUA host on Windows) run on pushes to `main`, on releases, and on a pull request with the
+`windows` label. **CI** is the one required check. To reproduce a failing shard, see
+[Vitest shards](docs/ci.md#vitest-shards).
 
 A `pre-push` hook installed by `pnpm install` checks the files a push changes, in seconds: lint, the locale check when a catalog changed, and the size and vocabulary guards when a source they read changed. Typecheck and the suite stay in CI. A checkout without dependencies checks nothing and lets the push go. `git push --no-verify` skips it once; `OMB_SKIP_HOOKS=1` skips it for a session.
 
