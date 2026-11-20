@@ -26,10 +26,15 @@ or the updater is given a token.
    `vX.Y.Z` is already published.
 2. **CI on the release commit**: the whole `ci.yml`, Windows jobs included. A red check stops the
    release before any draft exists.
-3. **Windows x64**: `pnpm package:win` on a Windows runner, then gates. The bundled browser starts
-   with an empty home; the packaged server finds its browser and serves `/api/health`; the server
-   files load as ES modules; `cloudflared` has the pinned hash and version; and `app-update.yml`
-   points at `waelboussaa/IntelliAI` with no `publisherName`.
+3. **Windows x64**: `pnpm package:win:stage` builds the app with no signing secret in reach, then
+   `pnpm package:win:build` makes the installer (signed when signing is on, see below). Then gates.
+   The signature gate (`scripts/win-signing.mjs verify`) checks the publisher names in
+   `app-update.yml`: none on an unsigned build. On a signed build it also runs `signtool verify /pa`,
+   checks the timestamp, and runs electron-updater's own check. The bundled browser starts with an
+   empty home; the packaged server finds its browser and serves `/api/health`; the server files load
+   as ES modules; `cloudflared` has the pinned hash and version; and `app-update.yml` points at
+   `waelboussaa/IntelliAI`. Last, "installed apps will accept this update" reads the newest
+   published release's own `app-update.yml` and runs electron-updater's check on the new installer.
 4. **Assemble** the draft:
    - the asset set is exactly `IntelliAI-X.Y.Z-setup.exe`, its `.blockmap`, `latest.yml` and the
      stable-named copy `IntelliAI-setup.exe` (for the README's `/releases/latest/download/` link);
@@ -41,21 +46,75 @@ or the updater is given a token.
    - after the upload, every asset's digest on GitHub must match the staged bytes;
    - the release is published only when **publish** was ticked.
 
-## No code signing (v1)
+## Code signing
 
-The installer is **unsigned**. Windows SmartScreen shows "Windows protected your PC / unknown
-publisher" on first run, and users choose **More info → Run anyway**. electron-builder has no
-signing configuration and **no `publisherName`**. Don't add `publisherName` without actually
-signing: electron-updater would then reject every update as untrusted. If signing is added later,
-keep the certificate subject stable, or list both the old and new subjects in `publisherName`.
+Signing is **off by default**. With the repository variable `WIN_SIGNING` unset, the installer is
+unsigned exactly as before and no secret is needed. Windows SmartScreen then shows "Windows protected
+your PC / unknown publisher" on first run, and users choose **More info → Run anyway**.
 
-Users can check a download against the release's `SHA256SUMS.txt` in PowerShell:
+Users can check a download against the release's `SHA256SUMS.txt` in PowerShell, signed or not:
 
 ```powershell
-Get-FileHash .\IntelliAI-setup.exe -Algorithm SHA256
+Get-FileHash .IntelliAI-setup.exe -Algorithm SHA256
 ```
+
+### How to switch signing on
+
+Settings → Secrets and variables → Actions. Add the secrets and variables of **one** path, then set
+the variable `WIN_SIGNING`. A path with anything missing stops the build; it never falls back to
+unsigned by accident. `release.yml` and `package-win.yml` both sign; the Defender check does not.
+
+| Path | `WIN_SIGNING` | Secrets | Variables |
+|---|---|---|---|
+| **SSL.com eSigner** (planned: IV certificate, cloud key) | `esigner` | `ES_USERNAME`, `ES_PASSWORD`, `ES_CREDENTIAL_ID`, `ES_TOTP_SECRET` | `WIN_PUBLISHER_NAME` |
+| Azure Trusted Signing (optional) | `azure` | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` | `AZURE_TRUSTED_SIGNING_ENDPOINT`, `AZURE_TRUSTED_SIGNING_ACCOUNT`, `AZURE_TRUSTED_SIGNING_PROFILE`, `WIN_PUBLISHER_NAME` |
+| Any other signer (another CA's cloud HSM or KMS tool) | `hook` | `WIN_SIGN_CREDENTIALS` (optional, read by your command) | `WIN_SIGN_COMMAND` (must contain `{file}` and timestamp), `WIN_PUBLISHER_NAME` |
+
+- **eSigner**: the four values come from SSL.com after the certificate is issued and enrolled in
+  eSigner. `ES_TOTP_SECRET` is the TOTP *secret* shown when you enroll, not a 6-digit code.
+  CodeSignTool v1.3.2 (SSL.com's own tool, with its own Java) is downloaded during the build and
+  checked against the SHA-256 pinned in `scripts/win-signing.mjs`. It signs each file in place
+  (`scripts/win-sign-hook.cjs`), before electron-builder hashes the installer for `latest.yml`.
+  Every signed file uses one eSigner signing (about 3 per release: the app, the uninstaller and
+  the installer). The plan's signing quota applies.
+- **There is no `.pfx` path.** Since June 2023 CAs keep code-signing keys on a hardware token or a
+  cloud HSM, so no key file is issued. A token on your own PC needs a self-hosted runner and `hook`
+  with `signtool`.
+- `WIN_PUBLISHER_NAME` is the certificate subject's **CN**, exactly as the certificate shows it
+  (for example `Wael Boussaa` on an individual certificate). Better, give the full subject DN
+  (`CN=…, O=…, C=TN`): electron-updater then compares every part.
+
+### Updates for installed apps (read before switching on)
+
+A signed build writes `WIN_PUBLISHER_NAME` into the app's `app-update.yml` as `publisherName`.
+electron-updater (6.8.9, `NsisUpdater.verifySignature`) then installs an update only if it is
+validly signed by one of those names. An app with no `publisherName` checks nothing.
+
+| Installed | Update | Works? |
+|---|---|---|
+| unsigned | signed | yes: the unsigned app checks nothing |
+| unsigned | unsigned | yes |
+| signed (name A) | signed by A | yes |
+| signed (name A) | signed by B, or unsigned | **no**: the update is refused, and users must reinstall by hand |
+
+So:
+1. Switch on **once** and keep it on. A signed release followed by an unsigned one strands every
+   signed install.
+2. Renew with the **same subject** (same CN, and same DN if you gave the full DN). Certificates last
+   ~460 days at most, so this comes up every year. An app installed with name A refuses any update
+   not signed as A; nothing in a later release can change that, and those users must reinstall
+   by hand. A new subject therefore needs a plan before the release.
+   `WIN_PUBLISHER_NAME` takes several names, one per line, but extra names only help apps
+   installed **after** that release.
+3. Release enforces this: "installed apps will accept this update" runs electron-updater's own check
+   with the newest published release's `publisherName` against the new installer, and stops the
+   release if it would be refused.
+
+Tested in `scripts/win-signing.test.ts` on Windows with real signed and unsigned files and
+electron-updater's real check. Not tested: a real eSigner or Azure signing run (no account yet).
 
 ## Secrets
 
-None. The workflows use only the run's own `GITHUB_TOKEN`. The release job alone gets
+None while signing is off; the workflows then use only the run's own `GITHUB_TOKEN`. The signing
+secrets above reach only the installer step, never the app build. The release job alone gets
 `contents: write`, to create the draft and upload its assets.

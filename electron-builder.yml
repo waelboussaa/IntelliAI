@@ -184,15 +184,11 @@ win:
       to: cua-driver-background.exe
     - from: dist-native/cua-win32-x64/cua-sdk
       to: cua-sdk
-  # No signing config yet (would go under win.signtoolOptions or
-  # win.azureSignOptions — eb 26 nests it, there is no top-level
-  # win.certificateFile). The installer is unsigned, so SmartScreen shows
-  # "unknown publisher" on first run (README says so). verifyUpdateCodeSignature
-  # defaults true, but electron-updater skips the check when app-update.yml
-  # carries no publisherName — so auto-update still works today. Do NOT set
-  # publisherName without actually signing, or every update is rejected as
-  # untrusted; and once signed, keep the cert subject stable (or list both old
-  # and new in publisherName) or you strand already-installed users.
+  # No signing config here, on purpose: this file builds the UNSIGNED installer, and must carry no publisherName.
+  # Signing is switched on in CI by the repository variable WIN_SIGNING (scripts/win-signing.mjs, docs/releasing.md
+  # "Code signing"), which lays signtoolOptions/azureSignOptions and publish.publisherName over this file. A signed
+  # build writes publisherName into app-update.yml, and from then on installed apps accept only updates signed by that
+  # publisher: never go back to unsigned, and keep the certificate subject stable.
 
 nsis:
   oneClick: true

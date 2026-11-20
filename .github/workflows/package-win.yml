@@ -1,6 +1,6 @@
 # Windows installer, built on a real Windows runner and kept as a workflow artifact (14 days). Use it to try a build
-# before a release; it never creates a GitHub release (only release.yml does). The installer is unsigned (no code
-# signing for v1), so Windows SmartScreen shows "unknown publisher" on first run.
+# before a release; it never creates a GitHub release (only release.yml does). It signs exactly as release.yml does:
+# unsigned unless the repository variable WIN_SIGNING picks a path (docs/releasing.md, "Code signing").
 name: Package Windows
 
 on:
@@ -36,7 +36,32 @@ jobs:
       - name: Clean generated output
         shell: bash
         run: rm -rf dist dist-server release
-      - run: pnpm package:win
+      # The app is built without any signing secret in reach; only the installer step below gets them.
+      - run: pnpm package:win:stage
+      - name: Installer (signed when WIN_SIGNING is set)
+        env:
+          # Signing is off unless the repository variable WIN_SIGNING picks a path (docs/releasing.md, "Code signing").
+          WIN_SIGNING: ${{ vars.WIN_SIGNING }}
+          WIN_PUBLISHER_NAME: ${{ vars.WIN_PUBLISHER_NAME }}
+          ES_USERNAME: ${{ secrets.ES_USERNAME }}
+          ES_PASSWORD: ${{ secrets.ES_PASSWORD }}
+          ES_CREDENTIAL_ID: ${{ secrets.ES_CREDENTIAL_ID }}
+          ES_TOTP_SECRET: ${{ secrets.ES_TOTP_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TRUSTED_SIGNING_ENDPOINT: ${{ vars.AZURE_TRUSTED_SIGNING_ENDPOINT }}
+          AZURE_TRUSTED_SIGNING_ACCOUNT: ${{ vars.AZURE_TRUSTED_SIGNING_ACCOUNT }}
+          AZURE_TRUSTED_SIGNING_PROFILE: ${{ vars.AZURE_TRUSTED_SIGNING_PROFILE }}
+          WIN_SIGN_COMMAND: ${{ vars.WIN_SIGN_COMMAND }}
+          WIN_SIGN_CREDENTIALS: ${{ secrets.WIN_SIGN_CREDENTIALS }}
+        run: pnpm package:win:build
+      - name: "Gate: signature, timestamp and app-update.yml publisherName"
+        shell: bash
+        env:
+          WIN_SIGNING: ${{ vars.WIN_SIGNING }}
+          WIN_PUBLISHER_NAME: ${{ vars.WIN_PUBLISHER_NAME }}
+        run: node scripts/win-signing.mjs verify "release/IntelliAI-$(node -p "require('./package.json').version")-setup.exe" release/win-unpacked
       - name: Verify the bundled browser with an empty home
         run: node scripts/smoke-browser-bundle.mjs --resources "${{ github.workspace }}/release/win-unpacked/resources"
       - name: Verify the packaged server discovers its browser
@@ -76,10 +101,6 @@ jobs:
           if [ -f "$res/app-update.yml" ]; then
             grep -Eq '^owner: waelboussaa$' "$res/app-update.yml" || { echo "::error::app-update.yml does not point at waelboussaa"; fail=1; }
             grep -Eq '^repo: IntelliAI$' "$res/app-update.yml" || { echo "::error::app-update.yml does not point at IntelliAI"; fail=1; }
-            # while the build is unsigned, a publisherName makes electron-updater reject every update as untrusted
-            if grep -q "publisherName" "$res/app-update.yml"; then
-              echo "::error::app-update.yml carries publisherName on an unsigned build"; fail=1
-            fi
           fi
           echo "--- app-update.yml ---"; cat "$res/app-update.yml" 2>/dev/null || true
           exit $fail

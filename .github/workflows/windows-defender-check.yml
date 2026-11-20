@@ -39,7 +39,9 @@ jobs:
       - name: Clean generated output
         shell: bash
         run: rm -rf dist dist-server release
-      - run: pnpm package:win
+      - run: pnpm package:win:stage
+      # unsigned, like a release with WIN_SIGNING unset
+      - run: pnpm package:win:build
       - name: Install it like a download and watch Windows Security
         timeout-minutes: 45
         shell: bash
