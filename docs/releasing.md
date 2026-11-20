@@ -54,8 +54,8 @@ Signing is **off by default**. With the repository variable `WIN_SIGNING` unset,
 unsigned exactly as before and no secret is needed. Windows SmartScreen then shows "Windows protected
 your PC / unknown publisher" on first run, and users choose **More info → Run anyway**. On a PC with
 **Smart App Control** on (Windows 11, set on some new installs), an unsigned app is blocked with no
-"Run anyway"; those users must turn Smart App Control off (it cannot be turned back on without
-reinstalling Windows) or wait for a signed release.
+"Run anyway"; those users wait for a signed release. Never ask users to turn Smart App Control off
+(it cannot be turned back on without reinstalling Windows); the README says the same.
 
 Users can check a download against the release's `SHA256SUMS.txt` in PowerShell, signed or not:
 
