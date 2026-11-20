@@ -10,3 +10,7 @@ export function requestHost(input: unknown): string | null;
 export function isBlockedRequestTarget(input: unknown): boolean;
 /** Refuses every request to a blocked upstream host in this process; logs one line per refused host. */
 export function installUpstreamGuard(options?: { log?: (line: string) => void; target?: { fetch?: typeof fetch } }): { refused(): number };
+/** Refuses blocked hosts in an Electron session: its fetch rejects, and its webRequest cancels them. */
+export function guardElectronSession(target: unknown, options?: { log?: (line: string) => void }): void;
+/** net.fetch rejects and net.request throws for blocked hosts. */
+export function guardElectronNet(net: unknown, options?: { log?: (line: string) => void }): void;

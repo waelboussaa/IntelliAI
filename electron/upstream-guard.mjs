@@ -88,9 +88,9 @@ export function installUpstreamGuard({ log = (line) => console.warn(line), targe
         const options = { ...(typeof args[1] === "object" && args[1] !== null ? args[1] : {}), agent: undefined,
           host: "127.0.0.1", hostname: "127.0.0.1", port: 9,
           createConnection: (_opts, oncreate) => { process.nextTick(() => oncreate(error)); } };
-        const req = original.call(this, options, callback);
-        req.on("error", () => {});
-        return req;
+        // The refusal arrives as the request's own "error" event on the next tick, like any failed connection: a caller
+        // that listens hears it, and one that doesn't fails loudly instead of waiting forever.
+        return original.call(this, options, callback);
       };
     }
   }
@@ -120,4 +120,52 @@ export function installUpstreamGuard({ log = (line) => console.warn(line), targe
   const guard = { refused: () => refused };
   target[PATCHED] = guard;
   return guard;
+}
+
+/**
+ * Electron's own network stack (net.fetch, net.request, session.fetch, and every page in a session) does not go
+ * through Node's sockets. This refuses blocked hosts there: each session's fetch, and its webRequest cancels them.
+ * Call it for the default session as soon as the app is ready, and for every session it creates.
+ */
+export function guardElectronSession(target, { log = (line) => console.warn(line) } = {}) {
+  if (!LOCAL_ONLY || !target || target[PATCHED]) return;
+  target[PATCHED] = true;
+  const refused = (url) => {
+    const host = requestHost(url) ?? "";
+    try { log(`[local-only] refused request to ${host}: IntelliAI does not contact upstream services`); } catch {}
+    return new UpstreamBlockedError(host);
+  };
+  if (typeof target.fetch === "function") {
+    const original = target.fetch;
+    target.fetch = function guardedSessionFetch(input, init) {
+      return isBlockedRequestTarget(input) ? Promise.reject(refused(input)) : original.call(this, input, init);
+    };
+  }
+  target.webRequest?.onBeforeRequest?.((details, callback) => {
+    const cancel = isBlockedRequestTarget(details.url);
+    if (cancel) refused(details.url);
+    callback({ cancel });
+  });
+}
+
+/** net.fetch and net.request in the main process refuse blocked hosts: fetch rejects, request throws at once. */
+export function guardElectronNet(net, { log = (line) => console.warn(line) } = {}) {
+  if (!LOCAL_ONLY || !net || net[PATCHED]) return;
+  net[PATCHED] = true;
+  const refused = (input) => {
+    const host = requestHost(input) ?? "";
+    try { log(`[local-only] refused request to ${host}: IntelliAI does not contact upstream services`); } catch {}
+    return new UpstreamBlockedError(host);
+  };
+  if (typeof net.fetch === "function") {
+    const original = net.fetch;
+    net.fetch = function guardedNetFetch(input, init) { return isBlockedRequestTarget(input) ? Promise.reject(refused(input)) : original.call(this, input, init); };
+  }
+  if (typeof net.request === "function") {
+    const original = net.request;
+    net.request = function guardedNetRequest(options, ...rest) {
+      if (isBlockedRequestTarget(options)) throw refused(options);
+      return original.call(this, options, ...rest);
+    };
+  }
 }

@@ -86,3 +86,34 @@ test("named ESM imports of the builtins see the guard too", async () => {
   const [socketError] = await once(connect({ host: "relay1.openmausbot.com", port: 443 }), "error");
   assert.equal(socketError.code, UPSTREAM_BLOCKED_CODE);
 });
+
+test("a refused http request leaves error handling to its caller: no hidden listener, and the error still arrives", async () => {
+  const req = https.request("https://cloud.openmausbot.com/x");
+  assert.equal(req.listenerCount("error"), 0, "nothing swallows the refusal");
+  const [error] = await once(req, "error");
+  assert.equal(error.code, UPSTREAM_BLOCKED_CODE);
+});
+
+test("Electron's own network: a session's fetch and webRequest, net.fetch and net.request refuse blocked hosts only", async () => {
+  const { guardElectronNet, guardElectronSession } = await import("./upstream-guard.mjs");
+  const fetched = [];
+  let onBeforeRequest = null;
+  const session = { fetch: async (url) => { fetched.push(String(url)); return new Response("ok"); }, webRequest: { onBeforeRequest: (handler) => { onBeforeRequest = handler; } } };
+  guardElectronSession(session, { log: () => {} });
+  guardElectronSession(session, { log: () => {} });
+  await assert.rejects(session.fetch("https://us.i.posthog.com/e/"), (error) => error.code === UPSTREAM_BLOCKED_CODE);
+  assert.equal(await (await session.fetch("https://api.github.com/x")).text(), "ok");
+  assert.deepEqual(fetched, ["https://api.github.com/x"]);
+  const cancel = (url) => new Promise((resolve) => onBeforeRequest({ url }, (result) => resolve(result.cancel)));
+  assert.equal(await cancel("https://cloud.openmausbot.com/api"), true);
+  assert.equal(await cancel("https://www.google.com/"), false);
+  const requested = [];
+  const net = { fetch: async (url) => { requested.push(String(url)); return new Response("ok"); }, request: (options) => { requested.push(options.url ?? options); return {}; } };
+  guardElectronNet(net, { log: () => {} });
+  await assert.rejects(net.fetch("https://accounts.openmausbot.com/x"), (error) => error.code === UPSTREAM_BLOCKED_CODE);
+  assert.throws(() => net.request("https://relay1.openmausbot.com/x"), (error) => error.code === UPSTREAM_BLOCKED_CODE);
+  assert.throws(() => net.request({ url: "https://x.mausbot.page/" }), (error) => error.code === UPSTREAM_BLOCKED_CODE);
+  await net.fetch("https://api.anthropic.com/v1");
+  net.request({ url: "https://example.com/" });
+  assert.deepEqual(requested, ["https://api.anthropic.com/v1", "https://example.com/"]);
+});
