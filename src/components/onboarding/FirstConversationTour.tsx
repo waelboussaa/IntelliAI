@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 import type { MausState } from "@/lib/mascot";
 import { api, useStore } from "@/state/store";
 import { Spotlight } from "./Spotlight";
+import { shortcutText } from "@/lib/keyboard-shortcuts";
 
 const COPY: Record<SpotlightId, { key: "onboarding.spot.composer" | "onboarding.spot.model" | "onboarding.spot.approval" | "onboarding.spot.connector"; mascot: MausState }> = {
   "spot.composer": { key: "onboarding.spot.composer", mascot: "happy" },
@@ -90,7 +91,7 @@ export function FirstConversationTour({ quiet = false }: { quiet?: boolean }) {
       primary={{ label: t("onboarding.spot.gotIt"), onClick: dismiss }}
       onDone={dismiss}
     >
-      {t(copy.key)}
+      {t(copy.key, { shortcut: shortcutText("command-palette") })}
     </Spotlight>
   );
 }
