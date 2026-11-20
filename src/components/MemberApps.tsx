@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Loader2, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { reserveConnectionPage } from "@/lib/connector-oauth";
 import { t } from "@/lib/i18n";
 import { api, useStore } from "@/state/store";
 import { AppsSection } from "./AppsSection";
 import { glassPopupFrameStyle } from "@/lib/glass-popup";
 import { ServiceIcon } from "./ServiceIcon";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 /** One app an admin made each person's own, as GET /api/team/my-connections lists it. */
 export interface OwnApp { slug: string; name: string; connected: boolean; reconnect?: boolean }
@@ -91,7 +92,7 @@ export function MemberApps() {
         </header>
         <div className="@container min-h-0 flex-1 overflow-y-auto px-5 pb-7 sm:px-7">
           {error && <div role="alert" className="mb-3 rounded-xl bg-danger/10 px-3 py-2 text-[12px] text-danger">{error}</div>}
-          {apps === null ? <div className="flex items-center justify-center py-16 text-ink-secondary"><Loader2 size={14} className="animate-spin" /></div>
+          {apps === null ? <div className="flex items-center justify-center py-16 text-ink-secondary"><BusyOrb size={14} /></div>
             : apps.length === 0 ? <p data-member-apps-none className="py-10 text-center text-[13px] text-ink-secondary">{t("memberApps.none", { team })}</p>
             : <AppsSection id="member-apps-yours" title={t("memberApps.yours")}>
                 {apps.map((app) => (
@@ -104,7 +105,7 @@ export function MemberApps() {
                       </div>
                       <button type="button" disabled={busy !== null} className={ACTION}
                         onClick={() => void (app.connected && !app.reconnect ? disconnect(app) : connect(app))}>
-                        {busy === app.slug ? <Loader2 size={14} className="animate-spin" />
+                        {busy === app.slug ? <BusyOrb size={14} />
                           : app.reconnect ? t("connectors.action.reconnect") : app.connected ? t("connectors.disconnect") : t("connectors.action.connect")}
                       </button>
                     </div>

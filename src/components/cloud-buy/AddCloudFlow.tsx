@@ -2,7 +2,7 @@
 // browser; the sheet follows the payment and the setup by itself and opens the new Cloud. Without an Admin that sells more
 // than one Cloud per account it says so calmly. Main keeps the checkout page and the account; the page sees only this.
 import { useEffect, useRef, useState } from "react";
-import { Copy, ExternalLink, Loader2 } from "lucide-react";
+import { Copy, ExternalLink } from "lucide-react";
 import type { CloudOfferPlan } from "../../../electron/cloud-home.mjs";
 import type { CloudSwatch } from "../../../electron/cloud-list.mjs";
 import type { AddCloudView } from "../../../electron/cloud-rail.mjs";
@@ -15,6 +15,7 @@ import { placeInitials } from "@/lib/places";
 import { SwatchRadios } from "../SwatchRadios";
 import { ChooseScreen } from "./ChooseScreen";
 import { BackLink, Checklist, FIELD, Heading, PRIMARY_WIDE, ProgressBar } from "./parts";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const POLL_MS = 3_000;
 const STOP_LINE: Record<Exclude<AddCloudStop, "one">, Parameters<typeof t>[0]> = {
@@ -46,7 +47,7 @@ function NameScreen({ plan, name, color, busy, suggested, onName, onColor, onBac
     </div>
     <p className="text-[13px] leading-relaxed text-ink-secondary">{t("cloudBuy.card.paid", { price: usd(plan.amount / 100) })}</p>
     <button type="submit" className={PRIMARY_WIDE} disabled={busy}>
-      {busy && <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}{t("cloudBuy.extra.continue")}
+      {busy && <BusyOrb size={15} />}{t("cloudBuy.extra.continue")}
     </button>
   </form>;
 }
@@ -130,7 +131,7 @@ export function AddCloudFlow({ onClose, onFirstCloud, onWide = () => {}, onBack 
     switch (screen.kind) {
       case "checking": case "first": return <div data-cloud-add="extra-checking" className="flex flex-col gap-4 px-[30px] pb-[26px] pt-7">
         <Heading title={t("cloudAdd.title")} />
-        <p role="status" className="flex items-center gap-2 text-[13px] text-ink-secondary"><Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />{t("cloudAdd.checking")}</p>
+        <p role="status" className="flex items-center gap-2 text-[13px] text-ink-secondary"><BusyOrb size={14} />{t("cloudAdd.checking")}</p>
       </div>;
       case "unreachable": case "error": return <div data-cloud-add={`extra-${screen.kind}`} className="flex flex-col gap-4 px-[30px] pb-[26px] pt-7">
         <Heading title={t("cloudAdd.title")} />

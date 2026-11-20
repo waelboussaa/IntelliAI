@@ -344,7 +344,7 @@ describe("pressing", () => {
     expect(card.getAttribute("aria-busy")).toBe("true");
     expect(card.getAttribute("data-widget-state")).toBe("sending");
     expect(button("Create routine")!.getAttribute("aria-busy")).toBe("true");
-    expect(button("Create routine")!.querySelector(".animate-spin")).not.toBeNull();
+    expect(button("Create routine")!.querySelector("[data-busy-orb]")).not.toBeNull();
     expect(button("Discard")!.disabled).toBe(true);
     expect(all<HTMLInputElement>("[data-widget-field]").every((control) => control.disabled)).toBe(true);
     await press(button("Discard")!);

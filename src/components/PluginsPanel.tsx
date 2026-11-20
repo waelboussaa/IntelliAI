@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, ChevronRight, Loader2, RefreshCw, Search, Server, TriangleAlert, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, RefreshCw, Search, Server, TriangleAlert, X } from "lucide-react";
 import { api, useStore, type Bot, type InstanceInfo } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { glassPopupFrameStyle } from "@/lib/glass-popup";
@@ -46,6 +46,7 @@ import { botAppScope } from "@/lib/bot-app-access";
 import { AppGrantPrompt, botsForApps, useAppGrants } from "./AppGrantPrompt";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { ServiceIcon, type ToolkitCard } from "./ServiceIcon"; import { AppsSection } from "./AppsSection";
+import { BusyOrb } from "@/components/WorkingIndicator";
 export { ServiceIcon, type ToolkitCard } from "./ServiceIcon";
 
 export { preloadConnectedApps, type ConnectorInventory } from "@/lib/connected-apps";
@@ -679,7 +680,7 @@ export function PluginsPanel() {
                   <>
                     {cards === null && (
                       <div className="flex items-center justify-center gap-2 py-24 text-[13px] text-ink-secondary">
-                        <Loader2 size={14} className="animate-spin" /> {t("connectors.loadingCatalog")}
+                        <BusyOrb size={14} /> {t("connectors.loadingCatalog")}
                       </div>
                     )}
                     {allCapped && (
@@ -854,7 +855,7 @@ export function PluginsPanel() {
             {unavailableReason ? (
               t("connectors.selfHostOnly")
             ) : busy ? (
-              <Loader2 size={14} className="animate-spin" />
+              <BusyOrb size={14} />
             ) : (
               connectorActionLabel(inventoryPhase, {
                 busy,

@@ -1,5 +1,5 @@
 import { useState, type RefObject } from "react";
-import { ImagePlus, Loader2, Sparkles, Trash2 } from "lucide-react";
+import { ImagePlus, Sparkles, Trash2 } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -11,6 +11,7 @@ import { MASCOT_BODY_IDS } from "../../shared/mascot-bodies";
 import { MausAvatar } from "./Avatar";
 import { AvatarImageGenerator } from "./AvatarImageGenerator";
 import type { AvatarPatch, useAvatarImage } from "./avatar-editing";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export const AVATAR_FILE_TYPES = "image/png,image/jpeg,image/gif,image/webp";
 const LABEL = "text-[12px] font-medium uppercase tracking-wide text-ink-secondary";
@@ -85,7 +86,7 @@ export function MausBotCustomize({ preview, name, nameRef, image, onName, onPatc
             onChange={(event) => void image.upload(event.target.files?.[0])} />
           <button type="button" data-mausbot-welcome-upload="" disabled={image.busy} onClick={() => image.fileRef.current?.click()}
             className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-ink-secondary hover:bg-ink/[0.05] hover:text-ink disabled:opacity-50">
-            {image.uploading ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <ImagePlus size={14} aria-hidden="true" />}
+            {image.uploading ? <BusyOrb size={14} /> : <ImagePlus size={14} aria-hidden="true" />}
             {t("mausbotWelcome.upload")}
           </button>
           <span aria-hidden="true" className="text-ink-tertiary">·</span>

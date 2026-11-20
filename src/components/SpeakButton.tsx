@@ -1,4 +1,4 @@
-import { Loader2, Square, Volume2 } from "lucide-react";
+import { Square, Volume2 } from "lucide-react";
 
 import { speaker } from "@/lib/tts";
 import { useSpeech } from "@/lib/tts/useSpeech";
@@ -6,6 +6,7 @@ import type { ConfigStatus } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { ACTION_ICON } from "@/components/MessageActions";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 type SpeakArgs = {
   text: string;
@@ -55,7 +56,7 @@ export function SpeakButton({ className, ...args }: SpeakArgs & { className?: st
         className,
       )}
     >
-      {preparing ? <Loader2 {...ACTION_ICON} className="animate-spin" /> : mine ? <Square {...ACTION_ICON} className="fill-current" /> : <Volume2 {...ACTION_ICON} />}
+      {preparing ? <BusyOrb size={ACTION_ICON.size} /> : mine ? <Square {...ACTION_ICON} className="fill-current" /> : <Volume2 {...ACTION_ICON} />}
     </button>
   );
 }

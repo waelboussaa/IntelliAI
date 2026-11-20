@@ -2,12 +2,13 @@
 // language. A suggestion, not an approval: Add key opens Settings on this device, Not now is kept and ends it. Labelled as
 // the app's own tip, with what the key and Jev are, so it never reads as an unattributed message from a stranger.
 import { useState } from "react";
-import { Lightbulb, Loader2 } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { api, useStore, type Message } from "@/state/store";
 import { ASK_PRIMARY_BUTTON, ASK_QUIET_BUTTON } from "./AskCard";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export function HelperKeySuggestion({ threadId, message }: { threadId?: string; message: Message }) {
   const { dispatch } = useStore();
@@ -49,7 +50,7 @@ export function HelperKeySuggestion({ threadId, message }: { threadId?: string; 
             {t("chat.helperSuggestion.addKey")}
           </button>
           <button type="button" data-testid="helper-suggestion-not-now" onClick={() => void notNow()} disabled={saving} className={cn(ASK_QUIET_BUTTON, "my-0")}>
-            {saving ? <Loader2 size={14} className="animate-spin" /> : t("chat.helperSuggestion.notNow")}
+            {saving ? <BusyOrb size={14} /> : t("chat.helperSuggestion.notNow")}
           </button>
         </div>
       )}

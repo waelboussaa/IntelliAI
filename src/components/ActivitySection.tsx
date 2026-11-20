@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useState } from "react";
-import { ChevronRight, Download, Loader2, RefreshCw } from "lucide-react";
+import { ChevronRight, Download, RefreshCw } from "lucide-react";
 
 import { api } from "@/state/store";
 import { routineLineText } from "@/lib/activity-text";
@@ -9,6 +9,7 @@ import { ACTIVITY_WHATS, activityQuery, describeEntry, formatValue, whoLabel, ty
 import type { LocaleKey } from "@/locales";
 import { Select } from "./Select";
 import { Card, SETTINGS_INLINE_INPUT, SettingRow, SettingsEmptyRow, SettingsFormFoot, SettingsGroup, SettingsLook, SettingsRows } from "./SettingsPrimitives";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const inputClass = "rounded-lg border border-hairline/40 bg-inset px-3 py-2 text-[13px] text-ink placeholder:text-ink-secondary focus:outline-none [color-scheme:dark]";
 
@@ -138,7 +139,7 @@ export function ActivitySection() {
           <input type="date" value={filters.to} min={filters.from || undefined} onChange={(e) => set({ to: e.target.value })} className={inputClass} />
         </label>
         <button type="button" onClick={() => void load()} disabled={loading} aria-label={t("activity.refresh")} title={t("activity.refresh")} className="cursor-pointer rounded-md p-2 text-ink-secondary hover:bg-control hover:text-ink disabled:opacity-50">
-          {loading ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+          {loading ? <BusyOrb size={14} /> : <RefreshCw size={14} />}
         </button>
         <a href={`/api/admin-activity.csv${query}`} download className="ui-button hover:bg-raised-hover">
           <Download size={13} aria-hidden="true" />{t("activity.export")}

@@ -2,7 +2,7 @@
 import { DEFAULT_OPENAI_VOICE, OPENAI_VOICES } from "../../shared/openai-voice";
 import { DEFAULT_DEEPSEEK_VOICE, DEEPSEEK_VOICES } from "../../shared/deepseek-voice";
 import { useEffect, useRef, useState } from "react";
-import { Check, Loader2, Volume2 } from "lucide-react";
+import { Check, Volume2 } from "lucide-react";
 
 import { api, useStore, type Bot, type ConfigStatus } from "@/state/store";
 import { useDesktopCapabilities } from "@/components/DesktopCapabilities";
@@ -24,6 +24,7 @@ import { VoicePicker, type PickerVoice } from "./VoicePicker";
 import { Select } from "./Select";
 import { Switch } from "./SettingsPrimitives";
 import { KeysLink } from "./keys/KeysLink";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const FISH_MODELS = [
   { value: "s2.1-pro", label: "voice.fish.modelPro" },
@@ -388,7 +389,7 @@ export function VoiceSettings({
             disabled={saving || !key.trim()}
             className="flex w-[72px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-control py-2 text-[13px] text-ink hover:bg-raised-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {saving ? <Loader2 size={13} className="animate-spin" /> : <><Check size={13} />{t("common.save")}</>}
+            {saving ? <BusyOrb size={13} /> : <><Check size={13} />{t("common.save")}</>}
           </button>
         </div>
         {!configured && (
@@ -468,7 +469,7 @@ export function VoiceSettings({
             disabled={savingServer || !serverUrl.trim()}
             className="flex w-[72px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-control py-2 text-[13px] text-ink hover:bg-raised-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {savingServer ? <Loader2 size={13} className="animate-spin" /> : <><Check size={13} />{t("common.save")}</>}
+            {savingServer ? <BusyOrb size={13} /> : <><Check size={13} />{t("common.save")}</>}
           </button>
         </div>
         <input
@@ -562,7 +563,7 @@ export function VoiceSettings({
               aria-label={t("voice.hear")}
               className="flex w-[72px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-control py-2 text-[13px] text-ink hover:bg-raised-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {preparingSample ? <Loader2 size={14} className="animate-spin" /> : <Volume2 size={14} />} {t("voice.try")}
+              {preparingSample ? <BusyOrb size={14} /> : <Volume2 size={14} />} {t("voice.try")}
             </button>
           </div>
           {addError && <div role="alert" className="mt-1.5 text-[12px] text-danger">{addError}</div>}

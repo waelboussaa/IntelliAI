@@ -1,6 +1,6 @@
 // Security: the invite link is convenience, not a second door; the one-time code still goes to the address itself.
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, ExternalLink, Link2, Loader2, Plus, RefreshCw, Users, X } from "lucide-react";
+import { Check, Copy, ExternalLink, Link2, Plus, RefreshCw, Users, X } from "lucide-react";
 import { api } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -12,6 +12,7 @@ import { canPairDevices } from "./ServerPairingCard";
 import { normalizeAccessEntry, withEntry, withoutEntry, type SignInLists } from "./SignInAccessCard";
 import { Card } from "./SettingsPrimitives";
 import { Select } from "./Select";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export type Role = "admin" | "member";
 
@@ -275,7 +276,7 @@ export function PeopleSection({ simple = false, startOpen = false }: { simple?: 
           <option value="admin">{t("people.roleAdmin")}</option>
         </Select>
         <button type="submit" disabled={busy || !draft.trim()} className="ui-button ui-button-primary">
-          {busy ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />}{t("people.invite")}
+          {busy ? <BusyOrb size={13} /> : <Plus size={13} />}{t("people.invite")}
         </button>
         <button type="button" onClick={() => void load()} disabled={loading || busy} aria-label={t("people.refresh")} title={t("people.refresh")} className="rounded-md p-1.5 text-ink-secondary hover:bg-control hover:text-ink disabled:opacity-50"><RefreshCw size={13} className={cn(loading && "animate-spin")} /></button>
       </form>

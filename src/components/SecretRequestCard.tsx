@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ExternalLink, KeyRound, Loader2, LockKeyhole, RefreshCw, X } from "lucide-react";
+import { ExternalLink, KeyRound, LockKeyhole, RefreshCw, X } from "lucide-react";
 
 import { CUSTOM_SECRET_TARGET, credentialResumeOutcome, credentialSaveRequest, desktopCredentialSlot, isConfigCredentialTarget, isProviderCredentialTarget } from "../../shared/credential-request";
 import { credentialProvider } from "@/lib/analytics-allowlist";
@@ -14,6 +14,7 @@ import type { EmailConnectRequest, EmailOutgoingFields } from "../../shared/emai
 import { productName } from "@/lib/brand";
 import { VaultChoices } from "./VaultChoices";
 import { desktopStore } from "./keys/key-save";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 // Security: the value goes straight to the host's settings, never into the chat.
 
@@ -208,7 +209,7 @@ export function SecretRequestCard({
   if (provided || declined) {
     const retry = !secret.resumed && !stopped && error ? (
       <button type="button" onClick={() => void retryResume()} disabled={saving} className={cn(ASK_QUIET_BUTTON, "text-accent-text")}>
-        {saving ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+        {saving ? <BusyOrb size={14} /> : <RefreshCw size={14} />}
         {t("common.tryAgain")}
       </button>
     ) : undefined;
@@ -221,7 +222,7 @@ export function SecretRequestCard({
             ? <X size={13} className="text-danger" />
             : error
               ? <KeyRound size={13} />
-              : <Loader2 size={13} className="animate-spin" />}
+              : <BusyOrb size={13} />}
         action={retry}
         detail={error && <p role="alert" className="ms-[19px] mt-1 text-[12px] text-danger">{error}</p>}
       >
@@ -283,7 +284,7 @@ export function SecretRequestCard({
               className={cn(ASK_FIELD, "min-w-[10rem] flex-1")}
             />
             <button type="submit" disabled={saving || (!value.trim() && !savedLocally)} {...askPrimary(color)}>
-              {saving ? <Loader2 size={14} className="animate-spin" /> : <LockKeyhole size={14} />}
+              {saving ? <BusyOrb size={14} /> : <LockKeyhole size={14} />}
               {t(savedLocally ? "chat.secret.continue" : "chat.secret.save")}
             </button>
           </div>

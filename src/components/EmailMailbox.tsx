@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Check, Loader2, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 
 import { api } from "@/state/store";
 import { cn } from "@/lib/cn";
@@ -8,6 +8,7 @@ import { reserveConnectionPage } from "@/lib/connector-oauth";
 import { mcpSignInLink } from "@/lib/mcp-sign-in";
 import { Select } from "./Select";
 import { outgoingFieldsOf, type EmailAccountView, type EmailOutgoingAnswer, type EmailOutgoingFields, type EmailSignInHint, type EmailTestAnswer } from "../../shared/email";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export const EMAIL_PILL = "inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink transition-colors hover:bg-raised-hover disabled:opacity-40";
 export const EMAIL_FIELD = "h-8 w-full min-w-0 rounded-lg bg-inset px-2.5 text-[13px] text-ink placeholder:text-ink-secondary focus:outline-none focus:ring-1 focus:ring-accent/50";
@@ -20,7 +21,7 @@ function CheckLine({ label, check }: { label: string; check: EmailCheck }) {
   return (
     <li data-email-check={check.state} className="flex min-w-0 items-start gap-1.5 text-[12px] leading-[18px]">
       <span aria-hidden="true" className="flex h-[18px] w-3.5 shrink-0 items-center justify-center">
-        {check.state === "waiting" ? <Loader2 size={12} className="animate-spin text-ink-tertiary" />
+        {check.state === "waiting" ? <BusyOrb size={12} className="text-ink-tertiary" />
           : check.state === "done" ? <Check size={13} strokeWidth={2.5} className="text-success" />
             : <X size={13} strokeWidth={2.5} className="text-warning" />}
       </span>
@@ -96,7 +97,7 @@ export function EmailSignInNote({ hint }: { hint: EmailSignInHint }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         {hint.app && (
           <button type="button" disabled={busy} onClick={() => void signIn(hint.app!)} className={EMAIL_PILL}>
-            {busy ? <Loader2 size={14} className="animate-spin" /> : t(hint.app === "gmail" ? "email.signInGoogle" : "email.signInMicrosoft")}
+            {busy ? <BusyOrb size={14} /> : t(hint.app === "gmail" ? "email.signInGoogle" : "email.signInMicrosoft")}
           </button>
         )}
         {hint.appPasswordUrl && <a href={hint.appPasswordUrl} target="_blank" rel="noopener noreferrer" className={EMAIL_LINK}>{t("email.makeAppPassword")}</a>}
@@ -161,7 +162,7 @@ export function EmailMailbox({ account, onChanged, compact = false, fieldClassNa
         <div className="flex flex-wrap items-center gap-2">
           {!failing && (
             <button type="button" disabled={busy !== null} onClick={() => void test()} className={EMAIL_PILL}>
-              {busy === "test" ? <Loader2 size={14} className="animate-spin" /> : t(compact ? "email.test" : "email.sendTestToMyself")}
+              {busy === "test" ? <BusyOrb size={14} /> : t(compact ? "email.test" : "email.sendTestToMyself")}
             </button>
           )}
           <button type="button" disabled={busy !== null} onClick={() => { setEditing(true); setError(null); setDone(null); }} className={failing ? EMAIL_PILL : EMAIL_LINK}>
@@ -174,7 +175,7 @@ export function EmailMailbox({ account, onChanged, compact = false, fieldClassNa
           <p className="text-[12px] font-medium text-ink">{t("email.outgoing")}</p>
           <OutgoingServerInputs value={fields} onChange={setFields} className={fieldClassName} disabled={busy !== null} />
           <div className="flex items-center gap-2">
-            <button type="submit" disabled={busy !== null} className={EMAIL_PILL}>{busy === "check" ? <Loader2 size={14} className="animate-spin" /> : t("common.tryAgain")}</button>
+            <button type="submit" disabled={busy !== null} className={EMAIL_PILL}>{busy === "check" ? <BusyOrb size={14} /> : t("common.tryAgain")}</button>
             {!failing && <button type="button" disabled={busy !== null} onClick={() => { setEditing(false); setFields(outgoingFieldsOf(account)); setError(null); }} className={EMAIL_LINK}>{t("common.cancel")}</button>}
           </div>
         </form>

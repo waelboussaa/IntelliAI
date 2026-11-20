@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { parseServerInput } from "../../electron/server-address.mjs";
 import { t } from "@/lib/i18n";
-import { Laptop, Loader2, Unplug } from "lucide-react";
+import { Laptop, Unplug } from "lucide-react";
 import { Select } from "./Select";
 import { Card } from "./SettingsPrimitives";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const inputClass =
   "w-full rounded-lg border border-hairline/40 bg-inset px-3 py-2 text-[14px] text-ink placeholder:text-ink-secondary focus:outline-none";
@@ -125,7 +126,7 @@ export function RemoteComputerSection({ hideWhenUnavailable = false, legacyOnly 
             onClick={() => void disconnect()}
             className="flex w-fit items-center gap-2 rounded-lg border border-danger/30 px-3 py-2 text-[13px] text-danger hover:bg-danger/10 disabled:opacity-50"
           >
-            {busy ? <Loader2 size={14} className="animate-spin" /> : <Unplug size={14} />}
+            {busy ? <BusyOrb size={14} /> : <Unplug size={14} />}
             {t("remote.client.disconnect")}
           </button>
         </div>
@@ -219,7 +220,7 @@ export function RemoteComputerSection({ hideWhenUnavailable = false, legacyOnly 
             disabled={busy || (serverMode ? !serverLink.trim() : endpoint.trim() === "" || code.length !== 6)}
             className="flex w-fit items-center gap-2 rounded-lg bg-accent px-3 py-2 text-[13px] font-medium text-white hover:brightness-110 disabled:opacity-50"
           >
-            {busy ? <Loader2 size={14} className="animate-spin" /> : <Laptop size={14} />}
+            {busy ? <BusyOrb size={14} /> : <Laptop size={14} />}
             {serverMode ? t("remote.client.server.connect") : t("remote.client.pair")}
           </button>
           <p className="text-[12px] leading-relaxed text-ink-secondary">

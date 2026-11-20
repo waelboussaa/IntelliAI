@@ -1,10 +1,11 @@
 // Screen 2: sign in inside the sheet with an emailed code; single sign-on and two-step accounts continue in the browser.
 import type { ClipboardEvent, FormEvent, KeyboardEvent } from "react";
-import { Check, ExternalLink, Loader2 } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { CloudSignInPhase, CloudSignInProblem } from "@/lib/cloud-plan";
 import { t } from "@/lib/i18n";
 import { ACTIONS, BackLink, FIELD, Heading, LINK, PRIMARY, PRIMARY_WIDE, QUIET, SCREEN } from "./parts";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const DIGITS = 8;
 const BROWSER_PROBLEMS: ReadonlySet<CloudSignInProblem> = new Set(["sso", "two-factor", "browser"]);
@@ -70,7 +71,7 @@ export function SignInScreen({ phase, email, code, profileEmail, busy, now, onBa
         aria-invalid={problem === "invalid-email" || undefined} aria-describedby={problem ? "cloud-add-problem" : undefined}
         onChange={event => onEmail(event.target.value)} className={FIELD} />
       <button type="submit" className={`${PRIMARY_WIDE} mt-2`} disabled={busy || !email.trim()}>
-        {busy && <Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}{t("cloudBuy.signIn.send")}
+        {busy && <BusyOrb size={16} />}{t("cloudBuy.signIn.send")}
       </button>
       {profileEmail && email.trim().toLowerCase() === profileEmail.trim().toLowerCase() && <p className="text-[13px] leading-[18px] text-ink-tertiary">{t("cloudBuy.signIn.fromProfile")}</p>}
     </form>}
@@ -89,7 +90,7 @@ export function SignInScreen({ phase, email, code, profileEmail, busy, now, onBa
       </div>
       {phase.signupOpen === false && <p data-cloud-signup-closed className="text-[13px] leading-[18px] text-ink-secondary">{t("cloudBuy.signIn.signupClosedNote")}</p>}
       <div className="flex min-h-6 items-center justify-between gap-3 text-[13px] text-ink-tertiary">
-        {busy ? <span role="status" className="inline-flex items-center gap-1.5"><Loader2 size={13} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />{t("cloudBuy.signIn.checking")}</span>
+        {busy ? <span role="status" className="inline-flex items-center gap-1.5"><BusyOrb size={13} />{t("cloudBuy.signIn.checking")}</span>
           : phase.resendAt > now ? <span>{t("cloudBuy.signIn.resendIn", { time: clock(phase.resendAt - now) })}</span>
             : <button type="button" className={LINK} onClick={onResend}>{t("cloudBuy.signIn.resend")}</button>}
       </div>
@@ -118,7 +119,7 @@ export function BrowserSignInScreen({ code, checkout, trial, busy, onReopen, onC
       <li>{t("cloudAdd.signInStep1")}</li>
       <li>{t("cloudAccount.codeCheck")}<code dir="ltr" className="mt-1.5 block w-fit select-all rounded-[8px] bg-ink/[0.05] px-3 py-1.5 font-mono text-[17px] font-medium tracking-[0.12em]">{code}</code></li>
       <li>{t(!checkout ? "cloudAdd.signInStep3Connect" : trial ? "cloudAdd.signInStep3Trial" : "cloudAdd.signInStep3")}</li>
-    </ol> : <p role="status" className="flex items-center gap-2 text-[13px] text-ink-secondary"><Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />{t("cloudAdd.opening")}</p>}
+    </ol> : <p role="status" className="flex items-center gap-2 text-[13px] text-ink-secondary"><BusyOrb size={14} />{t("cloudAdd.opening")}</p>}
     <div className={ACTIONS}>
       <button type="button" className={QUIET} disabled={busy} onClick={onCancel}>{t("cloudAdd.cancel")}</button>
       <button type="button" className={PRIMARY} disabled={busy || !code} onClick={onReopen}>{t("cloudAdd.reopenBrowser")}<ExternalLink size={14} aria-hidden="true" /></button>

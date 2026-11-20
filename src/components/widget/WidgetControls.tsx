@@ -1,11 +1,12 @@
 import { createContext, useContext, type Ref } from "react";
-import { Calendar, Check, ChevronsUpDown, LoaderCircle, X } from "lucide-react";
+import { Calendar, Check, ChevronsUpDown, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import {
   WIDGET_LIMITS, threadActionTarget, widgetNumber, widgetString, widgetTakesOther, type WidgetActionEntry, type WidgetField, type WidgetNode, type WidgetOther, type WidgetValues,
 } from "../../../shared/widget";
 import { isWidgetDot, widgetIcon, widgetIconFilled } from "./widget-icons";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export interface WidgetForm {
   uid: string;
@@ -111,7 +112,7 @@ export function WidgetButton({ actionRef, label, look, iconStart, iconEnd, block
       }}
       className={cn(BUTTON, BUTTON_LOOK[look] ?? BUTTON_LOOK.secondary, block && "flex w-full", !label && "w-9 px-0")}
     >
-      {pending ? <LoaderCircle aria-hidden="true" size={14} className="shrink-0 animate-spin" />
+      {pending ? <BusyOrb size={14} className="shrink-0" />
         : sent ? <Check aria-hidden="true" size={14} className="shrink-0" />
           : iconStart ? <WidgetGlyph name={iconStart} size={14} /> : null}
       {label && <span dir="auto" className="min-w-0 truncate">{label}</span>}

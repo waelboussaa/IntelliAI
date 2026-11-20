@@ -1,8 +1,9 @@
 // Screen 6 until more Clouds per account are sold: a calm word and the way to the one there is, never an error box.
-import { Loader2 } from "lucide-react";
+
 import type { CloudColor } from "../../../electron/cloud-buy.mjs";
 import { t } from "@/lib/i18n";
 import { ACTIONS, CloudTile, Heading, PRIMARY, QUIET, SCREEN } from "./parts";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export function OneCloudScreen({ name, color, busy, interest, openFailed, onInterest, onOpen }: {
   name: string; color: CloudColor; busy: boolean; interest: "sent" | "failed" | null; openFailed: boolean; onInterest: () => void; onOpen: () => void;
@@ -29,7 +30,7 @@ export function StatusScreen({ kind, line, onRetry, onClose }: { kind: string; l
   return <div data-cloud-add={kind} className={SCREEN}>
     <Heading title={t("cloudAdd.title")} />
     {line ? <p role="alert" className="text-[14px] leading-5 text-ink">{line}</p>
-      : <p role="status" className="flex items-center gap-2 text-[13px] leading-[18px] text-ink-secondary"><Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />{t("cloudAdd.checking")}</p>}
+      : <p role="status" className="flex items-center gap-2 text-[13px] leading-[18px] text-ink-secondary"><BusyOrb size={14} />{t("cloudAdd.checking")}</p>}
     <div className={ACTIONS}>
       <button type="button" className={QUIET} onClick={onClose}>{t("cloudAdd.close")}</button>
       {onRetry && <button type="button" className={PRIMARY} onClick={onRetry}>{t("cloudAdd.tryAgain")}</button>}

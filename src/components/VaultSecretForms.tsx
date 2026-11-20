@@ -1,11 +1,12 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Loader2, LockKeyhole } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 
 import type { LoginBots } from "../../shared/logins";
 import { VAULT_SECRET_NAME_MAX, type VaultSecret } from "../../shared/vault";
 import { t } from "@/lib/i18n";
 import { addSecret, changeSecret, importEnv, parseEnv } from "@/lib/vault";
 import { LoginBotPicker } from "./LoginForm";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 // Security: what was typed is dropped once saved, and a saved value is never shown: it can only be replaced.
 
@@ -33,7 +34,7 @@ function Shell({ onSubmit, onCancel, pending, error, submitLabel, children, form
       <div className="flex flex-wrap justify-end gap-2">
         <button type="button" onClick={onCancel} disabled={pending} className="ui-button ui-button-md">{t("logins.cancel")}</button>
         <button type="submit" disabled={pending} className="ui-button ui-button-md ui-button-primary inline-flex items-center gap-1.5">
-          {pending && <Loader2 size={13} className="animate-spin" />}{submitLabel}
+          {pending && <BusyOrb size={13} />}{submitLabel}
         </button>
       </div>
     </form>

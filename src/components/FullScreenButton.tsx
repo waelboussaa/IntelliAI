@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Hand, Loader2, Maximize2, Minimize2 } from "lucide-react";
+import { Hand, Maximize2, Minimize2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useModalDialog } from "@/hooks/use-modal-dialog";
 import { useCaptionChrome, useDesktopCapabilities } from "./DesktopCapabilities";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 /**
  * Full screen under the bot's screen. Without control it only watches: the bot keeps working and the picture fills
@@ -123,7 +124,7 @@ function WatchFullScreen({ frame, name, takeDisabled, error, onClose, onTakeCont
           <img src={frame} alt={label} className="h-full w-full object-contain" />
         ) : (
           <span role="status" className="flex items-center gap-2 text-[12px] text-ink-secondary">
-            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+            <BusyOrb size={16} />
             {t("computer.waitingFrame")}
           </span>
         )}

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { KeyRound, Loader2 } from "lucide-react";
+import { KeyRound } from "lucide-react";
 
 import type { VaultChoice } from "../../shared/vault";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { savedChoices, useSaved, type ChoiceKind } from "@/lib/vault";
 import { ASK_CHIP, ASK_CHIP_IDLE, returnFocusToComposer } from "./AskCard";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 // Security: names only. Picking one never brings its value here: the server hands it to the bot and answers the card.
 
@@ -48,7 +49,7 @@ export function VaultChoices({ kind, botId, botName, threadId, messageId }: {
         {choices.map((choice) => (
           <button key={choice.id} type="button" disabled={using !== null} onClick={() => void use(choice)} data-vault-choice={choice.id}
             className={cn(ASK_CHIP, ASK_CHIP_IDLE)}>
-            {using === choice.id ? <Loader2 size={13} className="animate-spin" /> : <KeyRound size={13} aria-hidden="true" />}
+            {using === choice.id ? <BusyOrb size={13} /> : <KeyRound size={13} aria-hidden="true" />}
             <bdi dir="auto" className="truncate">{choice.name}</bdi>
             {choice.provider === "1password" && <span className="text-ink-tertiary">· 1Password</span>}
           </button>

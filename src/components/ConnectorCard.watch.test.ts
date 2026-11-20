@@ -67,7 +67,7 @@ it("stops checking once the account is connected", async () => {
 it("does not spin Open again while it is only waiting for the sign-in", async () => {
   await render({});
   const button = Array.from(host.querySelectorAll("button")).find((candidate) => candidate.textContent?.includes(t("connectors.card.openAgain")))!;
-  expect(button.querySelector(".animate-spin")).toBeNull();
+  expect(button.querySelector("[data-busy-orb]")).toBeNull();
   expect(host.textContent).toContain(t("connectors.card.waiting"));
 });
 

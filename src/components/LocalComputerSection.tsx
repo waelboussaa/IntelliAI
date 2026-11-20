@@ -2,16 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
 import { waitForLocalVmReady } from "@/lib/local-vm-readiness";
 import type { LocaleKey } from "@/locales";
-import {
-  AlertTriangle,
-  Check,
-  Cloud,
-  Loader2,
-  Moon,
-  RotateCcw,
-  Square,
-  Trash2,
-} from "lucide-react";
+import { AlertTriangle, Check, Cloud, Moon, RotateCcw, Square, Trash2 } from "lucide-react";
 import { SettingsSkeletonRows } from "./settings/SettingsStates";
 import { Card, CommandLine, LearnMore, SETTINGS_INLINE_INPUT, Segmented, StatusDot } from "./SettingsPrimitives";
 import { MacLocalControl } from "./MacLocalControl";
@@ -21,6 +12,7 @@ import { localizeComputerProblem } from "@/lib/computer-messages";
 import { computerInventoryRequest, jsonPostRequest, type ComputerApiRequest } from "@/lib/computer-requests";
 import { useStore } from "@/state/store";
 import { VpsComputersCard } from "./VpsComputersCard"; import { KeysLink } from "./keys/KeysLink";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 type Action = "pull" | "run" | "start" | "stop" | "remove" | "recreate";
 
@@ -448,7 +440,7 @@ export function CloudComputersCard({
                   title={canSleep ? t("vm.cloud.sleepTitle") : t("vm.cloud.sleepBlocked", { state: state.toLowerCase() })}
                   className="flex items-center gap-1.5 rounded-lg border border-hairline/40 px-2.5 py-1.5 text-[12px] text-ink-secondary hover:bg-control hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {isPending && pending?.action === "sleep" ? <Loader2 size={12} className="animate-spin" /> : <Moon size={12} />}
+                  {isPending && pending?.action === "sleep" ? <BusyOrb size={12} /> : <Moon size={12} />}
                   {t("vm.cloud.sleep")}
                 </button>
                 <button
@@ -459,7 +451,7 @@ export function CloudComputersCard({
                   title={t("vm.cloud.deleteTitle")}
                   className="flex items-center gap-1.5 rounded-lg bg-danger/10 px-2.5 py-1.5 text-[12px] font-medium text-danger hover:bg-danger/15 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {isPending && pending?.action === "delete" ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}
+                  {isPending && pending?.action === "delete" ? <BusyOrb size={12} /> : <Trash2 size={12} />}
                   {t("common.delete")}
                 </button>
               </div>
@@ -596,7 +588,7 @@ export function LocalVmInventoryCard({
                 }
                 className="flex shrink-0 items-center gap-1.5 rounded-lg bg-danger/10 px-2.5 py-1.5 text-[12px] font-medium text-danger hover:bg-danger/15 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {deleting ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}
+                {deleting ? <BusyOrb size={12} /> : <Trash2 size={12} />}
                 {t("common.delete")}
               </button>}
             </div>
@@ -645,7 +637,7 @@ function ActionButton({
       data-danger={danger ? "" : undefined}
       className={cn(danger ? "settings-quiet flex cursor-pointer items-center gap-1.5" : "ui-button ui-button-md cursor-pointer rounded-full", "disabled:opacity-50")}
     >
-      {pending === action && <Loader2 size={13} className="animate-spin" />}
+      {pending === action && <BusyOrb size={13} />}
       {children}
     </button>
   );
@@ -1224,7 +1216,7 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
       >
         <div className="flex flex-wrap items-center gap-2">
           <span aria-live="polite" className="mr-auto flex items-center text-[13px] leading-[18px] text-ink-secondary">
-            {loading ? <Loader2 size={12} className="mr-1.5 animate-spin" /> : <StatusDot tone={headerReady ? "success" : null} />}
+            {loading ? <BusyOrb size={12} className="mr-1.5" /> : <StatusDot tone={headerReady ? "success" : null} />}
             {loading
               ? t("common.checking")
               : unavailable
@@ -1292,7 +1284,7 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
           disabled={!status || policyPending}
           onSave={saveIdleTimeout}
         />
-        {policyPending && <div className="mt-2 flex items-center gap-1.5 text-[12px] text-ink-secondary"><Loader2 size={12} className="animate-spin" /> {t("vm.saving")}</div>}
+        {policyPending && <div className="mt-2 flex items-center gap-1.5 text-[12px] text-ink-secondary"><BusyOrb size={12} /> {t("vm.saving")}</div>}
       </Card>
 
       <Card title={t("vm.setup.title")} subtitle={t("vm.setup.subtitle")}>
@@ -1370,7 +1362,7 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
                 <ActionButton action="start" pending={pending} onClick={() => void act("start")}>{t("vm.setup.start")}</ActionButton>
               </>
             ) : status?.container === "running" ? (
-              <div className="flex items-center gap-2 text-[13px] text-ink-secondary"><Loader2 size={13} className="animate-spin" /> {t("vm.setup.waiting")}</div>
+              <div className="flex items-center gap-2 text-[13px] text-ink-secondary"><BusyOrb size={13} /> {t("vm.setup.waiting")}</div>
             ) : status?.image ? (
               <>
                 <ActionButton action="run" pending={pending} onClick={() => void act("run")}>{t("vm.setup.start")}</ActionButton>

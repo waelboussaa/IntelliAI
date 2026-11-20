@@ -1,11 +1,12 @@
 import { useContext, useEffect, useState, useSyncExternalStore } from "react";
-import { AlertTriangle, Loader2, Shield } from "lucide-react";
+import { AlertTriangle, Shield } from "lucide-react";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
 import { macCuaPermissionMessage, missingMacCuaPermissions } from "@/lib/mac-cua-permissions";
 import { MacCuaRecoveryActions } from "./MacCuaRecoveryActions";
 import { NotNowButton } from "./NoticeCard";
 import { SettingsLook } from "./SettingsPrimitives";
 import { t } from "@/lib/i18n";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 let hiddenUntilRelaunch = false;
 const hiddenListeners = new Set<() => void>();
@@ -137,7 +138,7 @@ export function MacLocalControl() {
               disabled={pending}
               className="inline-flex items-center gap-1.5 rounded-lg border border-hairline/50 px-3 py-1.5 text-[13px] font-medium text-ink hover:bg-raised disabled:opacity-50"
             >
-              {pending && <Loader2 size={13} className="animate-spin" />}
+              {pending && <BusyOrb size={13} />}
               {t("commandAllowlist.retry")}
             </button>
             {!pending && <NotNowButton onClick={hideMacLocalControlUntilRelaunch} />}

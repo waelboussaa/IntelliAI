@@ -119,7 +119,7 @@ describe("threads waiting on a teammate", () => {
     const markup = render({ threadId: "dispatch", title: "Dispatch", waitingForTeammates: true, busy: true, activity: "working" });
     expect(markup).toContain('title="Dispatch · Waiting on teammate"');
     expect(markup).toContain('aria-label="Waiting on teammate"');
-    expect(markup).not.toContain("animate-spin");
+    expect(markup).not.toContain("data-busy-orb");
   });
   it("keeps an older waiting thread visible past the six recent rows", () => {
     const rows = Array.from({ length: 9 }, (_, index) => ({ threadId: String(index), title: `Thread ${index}` }));

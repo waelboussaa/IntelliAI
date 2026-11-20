@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Loader2 } from "lucide-react";
+
 
 import { BITWARDEN_SERVERS, type BitwardenStatus } from "../../shared/logins";
 import { t } from "@/lib/i18n";
@@ -7,6 +7,7 @@ import { connectBitwarden, disconnectBitwarden, refreshBitwarden } from "@/lib/l
 import { Select } from "./Select";
 import { SETTINGS_INPUT, SettingsField } from "./SettingsPrimitives";
 import { SettingsDialog } from "./settings/SettingsDialog";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 // Security: the API key and master password are typed here once and never come back; the form forgets them once sent.
 
@@ -67,7 +68,7 @@ export function BitwardenConnection({ status, disabled, team, onChange }: {
           footer={<>
             <button type="button" className="ui-button" onClick={() => { forget(); setOpen(false); }}>{t("common.cancel")}</button>
             <button type="submit" form="bitwarden-connect" className="ui-button ui-button-primary gap-1.5" disabled={disabled || busy !== null || !ready}>
-              {busy === "connect" && <Loader2 size={13} className="animate-spin" />}{t("settings.vault.bitwarden.connect")}
+              {busy === "connect" && <BusyOrb size={13} />}{t("settings.vault.bitwarden.connect")}
             </button>
           </>}>
           <form id="bitwarden-connect" className="flex flex-col gap-3" onSubmit={connect}>

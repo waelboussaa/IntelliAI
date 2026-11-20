@@ -1,5 +1,6 @@
 import { createContext, useContext, useId, useState, type ComponentProps, type ReactNode } from "react";
 import { ArrowUpRight, Check, ChevronRight, Copy, X } from "lucide-react";
+import { LiquidPill, useLiquidPill } from "@/components/LiquidPill";
 import { cn } from "@/lib/cn";
 import { useCopyFeedback } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
@@ -331,12 +332,14 @@ export const SETTINGS_INLINE_INPUT = `h-7 w-20 rounded-lg ${FIELD_EDGE} bg-app p
 export function Segmented<T extends string>({ value, options, onChange, label, disabled = false }: {
   value: T; options: Array<{ value: T; label: string }>; onChange: (value: T) => void; label: string; disabled?: boolean;
 }) {
+  const liquid = useLiquidPill();
   return (
-    <div role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} data-settings-segmented="" className={cn("inline-flex h-7 items-center rounded-full bg-ink/[0.05] p-0.5", disabled && "opacity-40")}>
+    <div role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} data-settings-segmented="" className={cn("relative inline-flex h-7 items-center rounded-full bg-ink/[0.05] p-0.5", disabled && "opacity-40")}>
+      {liquid && <LiquidPill index={options.findIndex((option) => option.value === value)} fill="var(--color-menu)" shadow="inset 0 0 0 0.5px var(--settings-edge)" />}
       {options.map((option) => (
         <button key={option.value} type="button" role="radio" aria-checked={value === option.value} disabled={disabled} onClick={() => onChange(option.value)}
-          className={cn("h-6 cursor-pointer rounded-full disabled:cursor-default px-3 text-[13px] leading-5 transition-colors focus-visible:outline-2 focus-visible:outline-focus",
-            value === option.value ? "bg-menu font-medium text-ink shadow-[inset_0_0_0_0.5px_var(--settings-edge)]" : "text-ink-secondary hover:text-ink")}>
+          className={cn("relative h-6 cursor-pointer rounded-full disabled:cursor-default px-3 text-[13px] leading-5 transition-colors focus-visible:outline-2 focus-visible:outline-focus",
+            value === option.value ? cn("font-medium text-ink", !liquid && "bg-menu shadow-[inset_0_0_0_0.5px_var(--settings-edge)]") : "text-ink-secondary hover:text-ink")}>
           {option.label}
         </button>
       ))}

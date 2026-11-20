@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { api, useStore } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { activeLocale, documentLanguage, t } from "@/lib/i18n";
@@ -7,6 +7,7 @@ import type { LocaleKey } from "@/locales";
 import { formatTokens, formatUsd } from "@/lib/usage";
 import { Select } from "./Select";
 import { Card } from "./SettingsPrimitives";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export type CapField = "dailyUsd" | "monthlyUsd" | "dailyTokens" | "monthlyTokens";
 export type CapLimits = Partial<Record<CapField, number>>;
@@ -203,7 +204,7 @@ function CapsForm({ view, onSaved }: { view: UsageCapView; onSaved?: () => void 
             </label>
           )}
           <button type="submit" disabled={saving} className="ml-auto flex items-center gap-1.5 rounded-lg bg-raised px-3 py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50">
-            {saving && <Loader2 size={13} className="animate-spin" />}{t("common.save")}
+            {saving && <BusyOrb size={13} />}{t("common.save")}
           </button>
         </div>
       </form>

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Loader2, Merge } from "lucide-react";
+import { Merge } from "lucide-react";
 import { ipcErrorText } from "@/lib/cloud-send";
 import { t } from "@/lib/i18n";
 import type { TwoPlacesSuggestion } from "@/lib/two-places";
 import { NoticeCard, NotNowButton, PRIMARY_BUTTON } from "./NoticeCard";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 /** Bots on this computer and on another place of the person's can't work together: the card offers to bring them
  * together there, and the one-time move starts only once the person confirms what it does; Cancel changes nothing.
@@ -30,7 +31,7 @@ export function TwoPlacesCard({ suggest, onBring, onDismiss }: { suggest: TwoPla
       {suggest.kind === "cloud" && <p className="mt-1 text-[13px] leading-relaxed text-ink-secondary">{t("twoPlaces.undo")}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="button" data-two-places-move className={PRIMARY_BUTTON} disabled={busy} aria-busy={busy || undefined} onClick={bring}>
-          {busy && <Loader2 aria-hidden="true" className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none" />}
+          {busy && <BusyOrb className="size-3.5 shrink-0" />}
           {t("twoPlaces.move")}
         </button>
         <button type="button" autoFocus className="ui-button min-h-9 px-3 py-1.5" disabled={busy} onClick={cancel}>{t("common.cancel")}</button>

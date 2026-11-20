@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, CircleAlert, LoaderCircle, RefreshCw } from "lucide-react";
+import { Check, CircleAlert, RefreshCw } from "lucide-react";
 import { engineReady } from "@/components/EngineLibrary";
 import { t } from "@/lib/i18n";
 import { api, type InstanceInfo } from "@/state/store";
 import { serverErrorText } from "@/lib/server-error";
 import type { ServerErrorBody } from "../../shared/server-text";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 /** `reason`: why it failed as a word from a fixed list, for usage analytics. */
 export type EngineLiveCheck = { state: "checking" } | { state: "working" } | ({ state: "failed"; reason?: string } & ServerErrorBody);
@@ -38,7 +39,7 @@ export function useEngineLiveCheck(engines: readonly InstanceInfo[]) {
 
 export function EngineCheckLine({ name, check, onRetry }: { name: string; check: EngineLiveCheck; onRetry: () => void }) {
   if (check.state === "checking") return <p role="status" data-engine-check="checking" className="mt-3 flex items-center gap-2 text-[13px] text-ink-secondary">
-    <LoaderCircle size={14} aria-hidden="true" className="shrink-0 animate-spin" />{t("engineCheck.checking", { name })}
+    <BusyOrb size={14} className="shrink-0" />{t("engineCheck.checking", { name })}
   </p>;
   if (check.state === "working") return <p role="status" data-engine-check="working" className="mt-3 flex items-center gap-2 text-[13px] font-medium text-success">
     <Check size={15} strokeWidth={2.5} aria-hidden="true" className="shrink-0" />{t("engineCheck.working", { name })}

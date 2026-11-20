@@ -4,7 +4,7 @@
 // first press takes the browser, Shift+Escape returns to the address bar, a larger frame cap is sent in place rather
 // than by reconnecting, so the person keeps the browser they hold, and the page's dropdown lists, cursor shape and HTTP
 // sign-in are drawn here.
-import { Download, FileUp, Loader2, X } from "lucide-react";
+import { Download, FileUp, X } from "lucide-react";
 import {
   type FormEvent,
   type KeyboardEvent,
@@ -40,6 +40,7 @@ import { serverErrorText } from "@/lib/server-error";
 import { AgentCursor } from "./AgentCursor";
 import { AuthPrompt } from "./AuthPrompt";
 import { SelectPopup, type SelectPopupOption } from "./SelectPopup";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export interface StreamSurfaceHandle {
   /** The canvas once it shows a frame, to seed picture in picture. */
@@ -675,7 +676,7 @@ export function StreamSurface(props: {
           }}
         />
         {connected && !painted && !hostSetup ? (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-ink-secondary" aria-hidden="true"><Loader2 size={22} className="animate-spin" /></div>
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-ink-secondary" aria-hidden="true"><BusyOrb size={22} /></div>
         ) : null}
         {select && selectAnchor && canvas ? (
           <SelectPopup

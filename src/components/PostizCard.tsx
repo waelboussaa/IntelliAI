@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, ExternalLink, Loader2, MoreHorizontal } from "lucide-react";
+import { Check, ExternalLink, MoreHorizontal } from "lucide-react";
 
 import { api, useStore, type ConfigStatus } from "@/state/store";
 import { t } from "@/lib/i18n";
@@ -11,6 +11,7 @@ import { POSTIZ_API, postizErrorText, postizHost, postizSaveErrorText } from "@/
 import { isPostizStatus, POSTIZ_CLOUD, POSTIZ_KEY_PAGE, POSTIZ_SERVER, type PostizStatus } from "../../shared/postiz";
 import { cleanKey, looksLikeKey, saveCredential } from "./keys/key-save";
 import { SidebarPopoverMenu } from "./SidebarPopoverMenu";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const pill = "inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink transition-colors hover:bg-raised-hover disabled:opacity-40";
 const field = "h-8 w-full min-w-0 rounded-lg bg-inset px-2.5 text-[13px] text-ink placeholder:text-ink-secondary focus:outline-none focus:ring-1 focus:ring-accent/50";
@@ -259,7 +260,7 @@ export function PostizCard({ refreshKey = 0, onConnection }: {
       items={[{ key: "disconnect", label: t("connectors.disconnect"), disabled: busy !== null, onSelect: () => void disconnect() }]}
       renderTrigger={() => (
         <span className="inline-flex size-7 items-center justify-center rounded-full bg-control/80 text-ink hover:bg-raised-hover">
-          {busy === "disconnect" ? <Loader2 size={14} className="animate-spin" /> : <MoreHorizontal size={15} aria-hidden="true" />}
+          {busy === "disconnect" ? <BusyOrb size={14} /> : <MoreHorizontal size={15} aria-hidden="true" />}
         </span>
       )}
     />
@@ -282,7 +283,7 @@ export function PostizCard({ refreshKey = 0, onConnection }: {
         ) : status === null ? (
           loadFailed
             ? <button type="button" onClick={() => void load()} className={pill}>{t("connectors.action.retry")}</button>
-            : <button type="button" disabled className={pill} aria-label={t("common.checking")}><Loader2 size={14} className="animate-spin" /></button>
+            : <button type="button" disabled className={pill} aria-label={t("common.checking")}><BusyOrb size={14} /></button>
         ) : connected ? menu : offerConnect && !keyMode ? (
           <div className="flex shrink-0 items-center gap-1.5">
             <button type="button" aria-label={t(needsSignIn || refused ? "postiz.reconnect" : "postiz.connect")} disabled={busy !== null}
@@ -297,7 +298,7 @@ export function PostizCard({ refreshKey = 0, onConnection }: {
         {waiting && (
           <div role="status" className="mt-1.5 flex flex-col gap-1.5 text-[12px] text-ink-secondary">
             <p className="flex items-center gap-2">
-              <Loader2 size={12} className="shrink-0 animate-spin" aria-hidden="true" />
+              <BusyOrb size={12} className="shrink-0" />
               <span>{t(loadingTools ? "postiz.loadingTools" : "postiz.finishInBrowser")}</span>
               {flow?.authorizationUrl && mcpSignInLink(flow.authorizationUrl) && (
                 <button type="button" onClick={() => void openExternalLink(flow.authorizationUrl!).catch(() => setError(t("mcp.auth.openFailed")))} className={link}>
@@ -333,7 +334,7 @@ export function PostizCard({ refreshKey = 0, onConnection }: {
             <p className="text-[12px] leading-relaxed text-ink-secondary">{t(person || onlyMe ? "postiz.keyHelp" : "postiz.keyAndAddressHelp")}</p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <button type="submit" disabled={busy !== null || !key.trim()} className={pill}>
-                {busy === "key" ? <Loader2 size={14} className="animate-spin" /> : t("connectors.action.connect")}
+                {busy === "key" ? <BusyOrb size={14} /> : t("connectors.action.connect")}
               </button>
               <a href={POSTIZ_KEY_PAGE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[12px] font-medium text-accent-text hover:underline">
                 {t("postiz.keyLink")}

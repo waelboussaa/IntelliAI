@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Hand, Loader2, Power } from "lucide-react";
+import { Hand, Power } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { createPhoneStreamClient, PHONE_STREAM_CLOSE, type PhoneStreamClient, type PhoneStreamView } from "@/lib/phone-stream-client";
 import { ANDROID_KEY_NAMES, AndroidKeyButton, AndroidNavButtons, fittedUnitPoint } from "./android-device-parts";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 type Press = { pointerId: number; x: number; y: number; moveFrame: number | null };
 
@@ -139,7 +140,7 @@ export function PhoneScreenPanel({ serial, name }: { serial: string; name: strin
         {status.kind !== "live" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center text-[12px] leading-relaxed text-white/80">
             {status.kind === "connecting" ? (
-              <Loader2 size={20} className="animate-spin" />
+              <BusyOrb size={20} />
             ) : status.kind === "closed" ? (
               <>
                 <span role="alert">{status.reason || t("computer.android.liveStopped")}</span>

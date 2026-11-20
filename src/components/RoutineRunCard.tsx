@@ -1,4 +1,4 @@
-import { ArrowRight, Loader2, Zap } from "lucide-react";
+import { ArrowRight, Zap } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { routineDateTime } from "@/lib/routine-display";
@@ -8,6 +8,7 @@ import { useShowThreads } from "@/lib/thread-preferences";
 import { liveCardKind } from "../../shared/live-approval";
 import type { AutomationLine, RoutineRunCardData } from "../../shared/routine-run";
 import { formatTime, openThread, useStore, type Message } from "@/state/store";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const DETAIL_LIMIT = 280;
 
@@ -90,7 +91,7 @@ export function RoutineRunCard({
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <h3 className="truncate text-[14px] font-semibold text-ink">{run.routineName}</h3>
             <span aria-live="polite" className={cn("inline-flex items-center gap-1 text-[12px] font-semibold", copy.tone)}>
-              {run.status === "running" && !run.goalStatus && <Loader2 aria-hidden="true" className="size-3 animate-spin" />}
+              {run.status === "running" && !run.goalStatus && <BusyOrb className="size-3" />}
               {t(copy.label)}
             </span>
           </div>

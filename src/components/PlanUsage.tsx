@@ -1,11 +1,12 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Loader2, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { api } from "@/state/store";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { Card, SIMPLE_CARD, SettingsEmptyRow, SettingsGroup, SettingsLook, SettingsRows } from "./SettingsPrimitives";
 import { UsageSummaryCard } from "./CloudUsageMeter";
 import { formatPlanSpend, type PlanSpend } from "@/lib/plan-spend";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 interface PlanWindow {
   available: boolean;
@@ -242,7 +243,7 @@ export function PlanUsage() {
     return (
       <SettingsGroup label={t("settings.spending.aiLimits")} block="plan-usage"
         actions={<button type="button" onClick={() => void load(true)} disabled={loading} className="settings-quiet flex cursor-pointer items-center gap-1.5">
-          {loading ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <RefreshCw size={14} aria-hidden="true" />}{t("planUsage.refresh")}
+          {loading ? <BusyOrb size={14} /> : <RefreshCw size={14} aria-hidden="true" />}{t("planUsage.refresh")}
         </button>}
         footnote={error ? <span role="alert" className="text-danger">{error}</span> : undefined}>
         <SettingsRows><SettingsEmptyRow>{loading && !report ? t("planUsage.loading") : t("planUsage.emptyShort")}</SettingsEmptyRow></SettingsRows>
@@ -261,7 +262,7 @@ export function PlanUsage() {
           title={t("planUsage.refresh")}
           className="rounded-md p-2 text-ink-secondary hover:bg-control hover:text-ink disabled:opacity-50"
         >
-          {loading ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+          {loading ? <BusyOrb size={14} /> : <RefreshCw size={14} />}
         </button>
       </div>
       {loading && !report && <p role="status" className="text-[13px] text-ink-secondary">{t("planUsage.loading")}</p>}

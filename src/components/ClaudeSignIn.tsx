@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Loader2, LogIn } from "lucide-react";
+import { ExternalLink, LogIn } from "lucide-react";
 import { api, ApiError, useStore } from "@/state/store";
 import { t } from "@/lib/i18n";
 import { openExternalLink } from "@/lib/app-links";
 import { engineSignedIn } from "@/lib/product-events";
 import { type DeviceSignInStatus } from "./DeviceSignIn";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const SIGN_IN_HOSTS = ["claude.com", "claude.ai", "console.anthropic.com", "platform.claude.com"];
 
@@ -157,7 +158,7 @@ export function ClaudeSignIn({ instanceId, autoStart = false, onDone, onStart }:
               className="min-w-0 flex-1 rounded-lg border border-hairline/40 bg-inset px-3 py-2 font-mono text-[13px] text-ink outline-none focus:border-accent-border"
             />
             <button type="submit" disabled={busy !== null || code.trim().length < 8} className="flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:brightness-110 disabled:opacity-50">
-              {busy === "finish" && <Loader2 size={13} className="animate-spin" />}
+              {busy === "finish" && <BusyOrb size={13} />}
               {busy === "finish" ? t("engineSetup.claude.finishing") : t("accounts.claude.finish")}
             </button>
           </div>
@@ -185,7 +186,7 @@ export function ClaudeSignIn({ instanceId, autoStart = false, onDone, onStart }:
           onClick={() => void start()}
           className="flex items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:brightness-110 disabled:opacity-50"
         >
-          {busy === "start" ? <Loader2 size={14} className="animate-spin" /> : <LogIn size={14} />}
+          {busy === "start" ? <BusyOrb size={14} /> : <LogIn size={14} />}
           {busy === "start" ? t("engineSetup.claude.starting") : auth || error ? t("engineSetup.device.tryAgain") : t("engineSetup.claude.start")}
         </button>
         {onDone && (auth || error) && busy === null && (

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Loader2 } from "lucide-react";
+
 import type { WorkspaceBackupSummary } from "../../shared/workspace-backup";
 import { api } from "@/state/store";
 import { intlLocale, t } from "@/lib/i18n";
 import { applyWorkspaceClientState, collectWorkspaceClientState, WORKSPACE_RESTORE_MARKER } from "@/lib/workspace-backup-client";
 import { LearnMore, SETTINGS_INPUT, SettingRow, SettingsField, SettingsRows } from "./SettingsPrimitives";
 import { SettingsDialog } from "./settings/SettingsDialog";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 type BackupStatus = { busy: boolean; pendingRestore?: boolean; restarts?: boolean; lastRestoreId?: string };
 const buttonClass = "cursor-pointer inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-[13px] font-medium text-accent-ink disabled:opacity-40";
@@ -38,7 +39,7 @@ export function WorkspaceBackupRestartNotice({ onRetry, serverRestarts = false }
     return () => { alive = false; clearTimeout(timer); clearTimeout(slowTimer); };
   }, [serverRestarts]);
   if (serverRestarts) return <div role="status" className="flex max-w-lg items-center gap-3 text-[14px]">
-    <Loader2 aria-hidden="true" size={15} className="shrink-0 animate-spin" />
+    <BusyOrb size={15} className="shrink-0" />
     <div className="flex flex-col gap-2"><p>{t("backup.serverRestarting")}</p>{slow && <p>{t("backup.serverRestartSlow")}</p>}</div>
   </div>;
   const relaunch = typeof window !== "undefined" && !window.ogb?.remoteClient?.active ? window.ogb?.relaunch : undefined;
@@ -217,7 +218,7 @@ export function WorkspaceBackupSettings({ layout = BOTH_ROWS }: { layout?: (rows
           <div className="flex items-center justify-end gap-2">
             <button type="button" className="ui-button" onClick={closeExport}>{t("common.cancel")}</button>
             <button type="submit" className="ui-button ui-button-primary gap-1.5" disabled={disabled || !validPassword(exportPassword) || exportPassword !== confirmPassword}>
-              {busy === "export" && <Loader2 aria-hidden="true" size={14} className="animate-spin" />}{busy === "export" ? t("backup.exporting") : t("backup.exportAction")}
+              {busy === "export" && <BusyOrb size={14} />}{busy === "export" ? t("backup.exporting") : t("backup.exportAction")}
             </button>
           </div>
         </form>
@@ -245,7 +246,7 @@ export function WorkspaceBackupSettings({ layout = BOTH_ROWS }: { layout?: (rows
             <div className="flex items-center justify-end gap-2">
               <button type="button" className="ui-button" onClick={closeImport}>{t("common.cancel")}</button>
               <button type="submit" disabled={disabled || !file || !importPassword} className="ui-button ui-button-primary gap-1.5">
-                {busy === "preview" && <Loader2 aria-hidden="true" size={14} className="animate-spin" />}{busy === "preview" ? t("backup.validating") : t("backup.validate")}
+                {busy === "preview" && <BusyOrb size={14} />}{busy === "preview" ? t("backup.validating") : t("backup.validate")}
               </button>
             </div>
           )}

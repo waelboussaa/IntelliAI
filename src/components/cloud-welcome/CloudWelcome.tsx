@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Loader2, Minus } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 import { useCloudSendNotice } from "@/components/CloudSendStrip";
 import { countedList } from "@/lib/cloud-send";
 import { WindowDragStrip } from "@/components/DesktopCapabilities";
@@ -22,6 +22,7 @@ import { useCloudName } from "./parts";
 import { useTeamPeople } from "@/state/team-people";
 import { WelcomeBring, type BringOutcome } from "./WelcomeBring";
 import { WelcomeDone, WelcomeEngine, WelcomeFiles } from "./WelcomeSteps";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const STEP_TEXT: Record<WelcomeStep, { title: LocaleKey; hint: LocaleKey }> = {
   bring: { title: "cloudWelcome.step.bring", hint: "cloudWelcome.step.bringHint" },
@@ -194,7 +195,7 @@ export function CloudWelcome() {
                     current ? "bg-raised py-1.5 pl-1.5 pr-3" : "p-1.5 hover:bg-raised/60")}>
                   <span aria-hidden="true" className={cn("flex size-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] text-[12px] font-semibold tabular-nums",
                     finished ? "check-in border-success bg-success" : current ? "border-accent text-accent-text" : "border-ink-secondary/40 text-ink-secondary")}>
-                    {finished ? <Check size={12} strokeWidth={3} /> : bringing ? <Loader2 size={12} strokeWidth={2.5} className="animate-spin" /> : skipped ? <Minus size={11} strokeWidth={3} /> : index + 1}
+                    {finished ? <Check size={12} strokeWidth={3} /> : bringing ? <BusyOrb size={12} /> : skipped ? <Minus size={11} strokeWidth={3} /> : index + 1}
                   </span>
                   <span className={cn("min-w-0", !current && "sr-only @2xl/welcome:not-sr-only")}>
                     <span className={cn("block truncate text-[13px] font-medium @2xl/welcome:whitespace-normal @2xl/welcome:text-[14px]", current ? "text-ink" : "text-ink-secondary")}>{t(STEP_TEXT[step].title)}</span>

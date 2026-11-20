@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Loader2, Moon, MonitorOff, TriangleAlert } from "lucide-react";
+import { Moon, MonitorOff, TriangleAlert } from "lucide-react";
 import type { Bot } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -7,6 +7,7 @@ import type { LocaleKey } from "@/locales";
 import { MONITOR_HEIGHT, MONITOR_WIDTH } from "@/lib/team-canvas-computers";
 import type { MapComputer, MapComputerState } from "../../shared/map-computer";
 import { BotAvatar } from "./Avatar";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const STATE_LABEL: Record<MapComputerState, LocaleKey> = {
   starting: "mapComputer.state.starting",
@@ -47,7 +48,7 @@ export const ComputerNode = memo(function ComputerNode({ computer, bots, frameUr
         {frameUrl
           ? <img src={frameUrl} alt="" draggable={false} decoding="async" className={cn("size-full object-cover", state === "asleep" || state === "off" ? "opacity-40 grayscale" : "")} />
           : <span className="flex size-full flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_50%_40%,#1b2030,#06070b_70%)] text-[11px] text-white/45">
-            {state === "starting" ? <Loader2 size={20} className="animate-spin" /> : state === "asleep" ? <Moon size={20} /> : state === "problem" ? <TriangleAlert size={20} /> : <MonitorOff size={20} />}
+            {state === "starting" ? <BusyOrb size={20} /> : state === "asleep" ? <Moon size={20} /> : state === "problem" ? <TriangleAlert size={20} /> : <MonitorOff size={20} />}
             {t(state === "starting" ? "mapComputer.empty.starting" : state === "asleep" ? "mapComputer.empty.asleep" : state === "problem" ? "mapComputer.empty.problem" : state === "off" ? "mapComputer.empty.off" : "mapComputer.empty.waiting")}
           </span>}
         <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-[2px]">

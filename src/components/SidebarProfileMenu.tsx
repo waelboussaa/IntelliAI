@@ -1,32 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  Archive,
-  ArrowDownToLine,
-  ArrowLeftRight,
-  Check,
-  CreditCard,
-  Cloud,
-  FolderOpen,
-  Info,
-  HelpCircle,
-  Keyboard,
-  Laptop,
-  LifeBuoy,
-  Loader2,
-  LogOut,
-  Megaphone,
-  MessageSquare,
-  Sparkles,
-  FolderTree,
-  RefreshCw,
-  Rocket,
-  Settings as SettingsIcon,
-  Smartphone,
-  UserRound,
-  UsersRound,
-  Zap,
-} from "lucide-react";
+import { ArrowUpRight, Archive, ArrowDownToLine, ArrowLeftRight, Check, CreditCard, Cloud, FolderOpen, Info, HelpCircle, Keyboard, Laptop, LifeBuoy, LogOut, Megaphone, MessageSquare, Sparkles, FolderTree, RefreshCw, Rocket, Settings as SettingsIcon, Smartphone, UserRound, UsersRound, Zap } from "lucide-react";
 
 import { accountMenuItems, AccountsSheet, useAccounts } from "./AccountMenu";
 import { accountLine, useAccountSummary } from "./settings/account-summary";
@@ -62,6 +35,7 @@ import { shortcutLabel } from "./ShortcutHint";
 import { useAnnouncements } from "./announcements/use-announcements";
 import { useOtherServerName } from "@/lib/other-server";
 import { isOwnerOrAdmin, profileForSession, readSessionState, type SessionState } from "@/lib/session";
+import { BusyOrb } from "@/components/WorkingIndicator";
 import {
   cloudPhoneDestination,
   phonePairingSettingsAction,
@@ -139,7 +113,7 @@ export function updateBusy(phase: UpdatePhase, pending = false): boolean {
 }
 
 function UpdateIcon({ phase, pending, size = 18 }: { phase: UpdatePhase; pending: boolean; size?: number }) {
-  if (updateBusy(phase, pending)) return <Loader2 size={size} className="animate-spin" />;
+  if (updateBusy(phase, pending)) return <BusyOrb size={size} />;
   if (phase === "up-to-date") return <Check size={size} />;
   if (phase === "downloaded") return <ArrowDownToLine size={size} />;
   return <RefreshCw size={size} />;

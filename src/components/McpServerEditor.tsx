@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -9,6 +9,7 @@ import { McpResultBudgetField, withResultBudget, type McpMessage } from "./McpRe
 import { McpSecretRows } from "./McpSecretRows";
 import { Select } from "./Select";
 import { draftBody, draftFor, draftFromPaste, emptyDraft, isRemoteMcpListing, soleKey, type McpDraft, type McpServerListing } from "./mcp-draft";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export interface McpServerSubmission {
   name: string;
@@ -226,7 +227,7 @@ export function McpServerEditor({ server, fixKeys = false, taken, team, busy, on
         <button type="button" onClick={onCancel} className="rounded-lg px-3 py-2 text-[13px] text-ink-secondary hover:bg-raised">{t("mcp.cancel")}</button>
         <button type="button" disabled={busy || !drafts.length} onClick={submit}
           className="flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-[13px] font-medium text-white disabled:opacity-50">
-          {busy && <Loader2 size={13} className="animate-spin" />} {t(adding ? "mcp.add" : "mcp.save")}
+          {busy && <BusyOrb size={13} />} {t(adding ? "mcp.add" : "mcp.save")}
         </button>
       </div>
     </div>

@@ -3,12 +3,13 @@
 // sidebar, which opens it in the team. Main runs the move (electron/team-move-main.mjs); the teams come from the
 // MausBot Cloud sign-in it verified, never from this page.
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRightLeft, Loader2, Users } from "lucide-react";
+import { ArrowRightLeft, Users } from "lucide-react";
 import type { TeamMoveView } from "../../electron/team-move.mjs";
 import type { Bot } from "@/state/store";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { ipcErrorText, MY_CLOUD_TEAM, teamMoveLine, teamMoveRefusalText } from "@/lib/cloud-send";
 import { t } from "@/lib/i18n";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 type Team = { id: string; name: string; ready: boolean };
 type MenuItem = (icon: ReactNode, label: string, onClick?: () => void, opts?: { disabled?: boolean; hint?: string }) => ReactNode;
@@ -108,7 +109,7 @@ export function TeamMoveLine({ move, onChange }: { move: TeamMoveView; onChange(
   const close = () => { void page?.dismiss("team-move").then(() => onChange(null)).catch(() => {}); };
   const link = "font-medium text-accent-text underline underline-offset-2 hover:text-ink";
   return <div role="status" data-cloud-send-strip={line.kind} data-team-move-line={move.phase} className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-hairline/40 bg-panel px-3 py-1.5 text-[13px] text-ink-secondary">
-    {line.kind === "sending" || busy ? <Loader2 size={14} aria-hidden="true" className="animate-spin" /> : <ArrowRightLeft size={14} aria-hidden="true" />}
+    {line.kind === "sending" || busy ? <BusyOrb size={14} /> : <ArrowRightLeft size={14} aria-hidden="true" />}
     <span dir="auto" data-cloud-send-strip-line>{line.text}</span>
     {line.kind === "done" && page?.openTeam && <>
       <button type="button" data-team-move-open className={link} onClick={() => { void page.openTeam!(move.team.id).catch(() => {}); }}>{t("teamMove.open", names)}</button>

@@ -1,7 +1,8 @@
-import { Building2, Check, Loader2 } from "lucide-react";
+import { Building2, Check } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { BusyOrb } from "@/components/WorkingIndicator";
 import {
   orgCardAction,
   orgCardNotes,
@@ -94,7 +95,7 @@ function OrgPackageCard({
             aria-label={t("orgLibrary.addAria", { name: entry.name })}
             className="flex min-w-[72px] items-center justify-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-[13px] font-medium text-white hover:bg-accent/90 disabled:opacity-40"
           >
-            {adding && <Loader2 size={13} className="animate-spin" />}
+            {adding && <BusyOrb size={13} />}
             {adding ? t("orgLibrary.adding") : t("orgLibrary.add")}
           </button>
         )}

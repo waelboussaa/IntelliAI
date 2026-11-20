@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Hand, KeyRound, Loader2, LockKeyhole, LogIn, RefreshCw, X } from "lucide-react";
+import { Check, Hand, KeyRound, LockKeyhole, LogIn, RefreshCw, X } from "lucide-react";
 
 import type { ComputerHelpRef } from "../../shared/wire";
 import { browserMatesOf } from "../../shared/logins";
@@ -12,6 +12,7 @@ import { useStore, type Bot, type Message } from "@/state/store";
 import { ASK_CHIP, ASK_CHIP_IDLE, askPrimary, ASK_QUIET_BUTTON, AskCard, AskSettledLine, returnFocusToComposer } from "./AskCard";
 import { LoginForm } from "./LoginForm";
 import { VaultChoices } from "./VaultChoices";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 // Security: a saved login is encrypted on the server and filled by fill_login; neither the bot nor any screen ever gets
 // it back.
@@ -98,14 +99,14 @@ export function SignInRequestCard({
     const retry = !card.resumed && !stopped && error ? (
       <button type="button" onClick={() => void answer(outcome === "done" ? "done" : "cancel")} disabled={pending !== null}
         className={cn(ASK_QUIET_BUTTON, "text-accent-text")}>
-        {pending ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+        {pending ? <BusyOrb size={14} /> : <RefreshCw size={14} />}
         {t("signIn.retry")}
       </button>
     ) : undefined;
     return (
       <AskSettledLine
         ariaLabel={t("signIn.title")}
-        icon={outcome === "cancelled" ? <X size={13} className="text-ink-tertiary" /> : card.resumed || stopped ? undefined : error ? <LogIn size={13} /> : <Loader2 size={13} className="animate-spin" />}
+        icon={outcome === "cancelled" ? <X size={13} className="text-ink-tertiary" /> : card.resumed || stopped ? undefined : error ? <LogIn size={13} /> : <BusyOrb size={13} />}
         action={retry}
         detail={error && <p role="alert" className="ms-[19px] mt-1 text-[12px] text-danger">{error}</p>}
       >
@@ -134,7 +135,7 @@ export function SignInRequestCard({
       stays
       footer={saving ? undefined : <>
         <button type="button" onClick={() => void answer("cancel")} disabled={pending !== null} className={cn(ASK_CHIP, ASK_CHIP_IDLE)}>
-          {pending === "cancel" ? <Loader2 size={14} className="animate-spin" /> : <X size={14} />}
+          {pending === "cancel" ? <BusyOrb size={14} /> : <X size={14} />}
           {t("signIn.cancel")}
         </button>
         <button type="button" onClick={open} disabled={pending !== null} className={cn(ASK_CHIP, ASK_CHIP_IDLE)}>
@@ -148,7 +149,7 @@ export function SignInRequestCard({
           </button>
         )}
         <button type="button" onClick={() => void answer("done")} disabled={pending !== null} {...askPrimary(color)}>
-          {pending === "done" ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+          {pending === "done" ? <BusyOrb size={14} /> : <Check size={14} />}
           {t("signIn.done")}
         </button>
       </>}
@@ -231,7 +232,7 @@ export function SignInBanner({
             disabled={takeControl.disabled}
             className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent py-2 text-[13px] font-medium text-accent-ink hover:brightness-110 disabled:opacity-50"
           >
-            {takeControl.pending ? <Loader2 size={14} className="animate-spin" /> : <Hand size={14} />}
+            {takeControl.pending ? <BusyOrb size={14} /> : <Hand size={14} />}
             {t("computer.takeControl")}
           </button>
         )}
@@ -242,7 +243,7 @@ export function SignInBanner({
           className={cn("flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium disabled:opacity-50",
             takeControl ? "bg-control text-ink hover:bg-raised-hover" : "flex-1 bg-accent text-accent-ink hover:brightness-110")}
         >
-          {pending === "done" ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+          {pending === "done" ? <BusyOrb size={14} /> : <Check size={14} />}
           {t("signIn.done")}
         </button>
         <button

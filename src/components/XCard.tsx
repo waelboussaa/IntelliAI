@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, ExternalLink, Loader2 } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 
 import { api, useStore, type ConfigStatus } from "@/state/store";
 import { activeLocale, t } from "@/lib/i18n";
@@ -8,6 +8,7 @@ import { keyRemoved, keySaved, keySaveFailure, keyTestResult } from "@/lib/produ
 import { isXConnectorStatus, type XConnectorStatus, type XIncludedUsage } from "../../shared/x-connector";
 import { looksLikeKey, saveCredential, tregVerdict } from "./keys/key-save";
 import { useCloudPlan } from "./ProIntroduction";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const TREG_URL = "https://treg.to";
 const pill = "inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink transition-colors hover:bg-raised-hover disabled:opacity-40";
@@ -166,10 +167,10 @@ export function XCard({ refreshKey = 0, onConnection }: {
         {status === null ? (
           loadFailed
             ? <button type="button" onClick={() => void load(true)} className={pill}>{t("connectors.action.retry")}</button>
-            : <button type="button" disabled className={pill} aria-label={t("common.checking")}><Loader2 size={14} className="animate-spin" /></button>
+            : <button type="button" disabled className={pill} aria-label={t("common.checking")}><BusyOrb size={14} /></button>
         ) : using === "own" ? (
           <button type="button" disabled={busy !== null} onClick={() => void test()} className={pill}>
-            {busy === "test" ? <Loader2 size={14} className="animate-spin" /> : t("keys.test")}
+            {busy === "test" ? <BusyOrb size={14} /> : t("keys.test")}
           </button>
         ) : null}
       </div>
@@ -184,7 +185,7 @@ export function XCard({ refreshKey = 0, onConnection }: {
         )}
         {using === "own" && (
           <button type="button" disabled={busy !== null} onClick={() => void remove()} className="mt-1.5 inline-flex items-center gap-1.5 text-[12px] text-danger underline underline-offset-2 disabled:opacity-50">
-            {busy === "remove" && <Loader2 size={12} className="animate-spin" aria-hidden="true" />}
+            {busy === "remove" && <BusyOrb size={12} />}
             {t("apps.x.remove")}
           </button>
         )}
@@ -210,7 +211,7 @@ export function XCard({ refreshKey = 0, onConnection }: {
                 className={field}
               />
               <button type="submit" disabled={busy !== null || !key.trim()} className={pill}>
-                {busy === "save" ? <Loader2 size={14} className="animate-spin" /> : t("common.save")}
+                {busy === "save" ? <BusyOrb size={14} /> : t("common.save")}
               </button>
             </div>
             <a href={TREG_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[12px] font-medium text-accent-text hover:underline">

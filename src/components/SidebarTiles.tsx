@@ -1,4 +1,4 @@
-import { Crown, Loader2, Phone } from "lucide-react";
+import { Crown, Phone } from "lucide-react";
 import { memo, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 
 import { cn } from "@/lib/cn";
@@ -18,6 +18,7 @@ import { openBotContextMenu, useVisibleMessages, type BotRowProps } from "./Side
 import { sidebarBotStatus } from "./SidebarBotActivity";
 import { SIMPLE_ROW_FOCUS } from "./SidebarSimpleTop";
 import { useBotUnread } from "./unread-notice";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const RING = "ring-2 ring-[var(--tile)]";
 
@@ -108,7 +109,7 @@ export const SidebarBotTile = memo(function SidebarBotTile({ primary = false, dr
           : null}
         {deleting && (
           <span className="absolute inset-0 flex items-center justify-center rounded-full bg-panel/60 text-ink-secondary">
-            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+            <BusyOrb size={16} />
           </span>
         )}
       </span>

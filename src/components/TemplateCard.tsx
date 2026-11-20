@@ -2,7 +2,7 @@
 // (the Details sheet, also Import's preview), and the card's actions.
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Check, ChevronDown, Copy, FolderDown, Github, Library, Loader2, MoreHorizontal, RefreshCw, Trash2, Upload } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Copy, FolderDown, Github, Library, MoreHorizontal, RefreshCw, Trash2, Upload } from "lucide-react";
 
 import { COMMUNITY_UPLOAD_URL, TEMPLATE_UPDATE_MESSAGE, type TemplateAvatar, type TemplateCard, type TemplateDetails, type TemplateRepoPublish } from "../../shared/share-card";
 import { botBodyId } from "../../shared/bot-body";
@@ -18,6 +18,7 @@ import { useStore, type Message } from "@/state/store";
 import { ASK_CHIP, ASK_CHIP_IDLE, ASK_PRIMARY_BUTTON } from "./AskCard";
 import { BotAvatar } from "./Avatar";
 import { SidebarPopoverMenu, type SidebarMenuItem } from "./SidebarPopoverMenu";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const FACES = 4;
 const STATUS_KEY = {
@@ -64,7 +65,7 @@ export function TemplateCardBody({ card }: { card: TemplateCard }) {
         <div className="flex min-w-0 items-center gap-2">
           <span dir="auto" className="min-w-0 truncate text-[13px] font-medium text-ink" title={card.name}>{card.name}</span>
           <span className={cn("ui-chip shrink-0 bg-ink/[0.06]", card.status === "failed" ? "text-danger" : "text-ink-secondary")}>
-            {card.status === "publishing" && <Loader2 size={11} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}
+            {card.status === "publishing" && <BusyOrb size={11} />}
             {t(STATUS_KEY[card.status])}
           </span>
         </div>
@@ -148,7 +149,7 @@ export function TemplateButtons({ actions, primary, view, extra }: {
   if (card.status === "gone") return null;
   const saveButton = (
     <button type="button" data-template-save onClick={() => void actions.save()} disabled={busy !== null} className={cn(card.fallback ? ASK_PRIMARY_BUTTON : cn(ASK_CHIP, ASK_CHIP_IDLE))}>
-      {busy === "save" ? <Loader2 size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <FolderDown size={14} aria-hidden="true" />}{t("template.saveFolder")}
+      {busy === "save" ? <BusyOrb size={14} /> : <FolderDown size={14} aria-hidden="true" />}{t("template.saveFolder")}
     </button>
   );
   return (
@@ -165,7 +166,7 @@ export function TemplateButtons({ actions, primary, view, extra }: {
         </button>}
       </> : (
         <button type="button" data-template-publish onClick={() => void actions.publish()} disabled={busy !== null || card.status === "publishing"} className={ASK_PRIMARY_BUTTON}>
-          {card.status === "publishing" ? <Loader2 size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <Upload size={14} aria-hidden="true" />}
+          {card.status === "publishing" ? <BusyOrb size={14} /> : <Upload size={14} aria-hidden="true" />}
           {card.status === "failed" ? t("common.tryAgain") : primary}
         </button>
       )}
@@ -333,7 +334,7 @@ export function TemplateDetailsSheet({ id, name, onClose }: { id: string; name: 
       footer={<button type="button" className="ui-button ui-button-md" onClick={onClose}>{t("common.close")}</button>}>
       {details ? <TemplateDetailsBody details={details} />
         : error ? <p role="alert" className="text-[13px] text-danger">{error}</p>
-        : <p role="status" className="flex items-center gap-2 text-[13px] text-ink-secondary"><Loader2 size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />{t("template.loading")}</p>}
+        : <p role="status" className="flex items-center gap-2 text-[13px] text-ink-secondary"><BusyOrb size={14} />{t("template.loading")}</p>}
     </TemplateModal>
   );
 }
@@ -345,7 +346,7 @@ export function TemplateDetailsSheet({ id, name, onClose }: { id: string; name: 
 type Connection = { state: "checking" } | { state: "connected" } | { state: "missing" } | { state: "refused"; error: string };
 
 const repoField = "h-8 w-full min-w-0 rounded-lg border border-hairline bg-inset px-2.5 text-[13px] text-ink focus:border-focus focus:outline-none";
-const repoSpinner = <Loader2 size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />;
+const repoSpinner = <BusyOrb size={14} />;
 
 export function TemplateRepoPublishDialog({ card, onClose }: { card: Pick<TemplateCard, "id" | "name">; onClose: () => void }) {
   const { dispatch } = useStore();

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUp, Check, Copy, LoaderCircle } from "lucide-react";
+import { ArrowUp, Check, Copy } from "lucide-react";
 import { claudeSignInLink } from "@/components/ClaudeSignIn";
 import { chatgptPlanLink, deviceSignInProvider, type DeviceSignInStatus } from "@/components/DeviceSignIn";
 import { engineReady } from "@/components/EngineLibrary";
@@ -13,6 +13,7 @@ import { plainSignIn } from "@/lib/onboarding";
 import { engineSignedIn } from "@/lib/product-events";
 import { api, ApiError, useStore, type InstanceInfo } from "@/state/store";
 import { deviceSignInLink, isDeviceSignInCode } from "../../../shared/device-sign-in";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const POLL_MS = 2_000;
 const POLL_MAX_MS = 30_000;
@@ -214,7 +215,7 @@ export function SignInPill({ pill, instance, name = instance?.displayName ?? "",
     return (
       <button type="button" data-sign-in="waiting" className={look} aria-disabled={!link}
         onClick={() => link && void openExternalLink(link).catch(() => {})}>
-        <LoaderCircle size={14} aria-hidden="true" className="shrink-0 animate-spin" />{t("onboarding.meet.waiting", { name })}
+        <BusyOrb size={14} className="shrink-0" />{t("onboarding.meet.waiting", { name })}
       </button>
     );
   }

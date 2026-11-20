@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Archive, Loader2, Trash2, X } from "lucide-react";
+import { Archive, Trash2, X } from "lucide-react";
 
 import { t } from "@/lib/i18n";
 import { useShowThreads } from "@/lib/thread-preferences";
@@ -9,6 +9,7 @@ import { api, openBot, useStore, type Bot } from "@/state/store";
 import { BotAvatar } from "./Avatar";
 import { archivableChief } from "./bot-archive";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export type BotConfirmKind = "archive" | "delete";
 
@@ -86,7 +87,7 @@ export function ArchivedBotRow({
           disabled={disabled || deleting}
           className="flex min-w-[78px] items-center justify-center gap-2 rounded-full bg-raised h-7 px-3.5 text-[13px] font-medium leading-4 text-ink hover:bg-raised-hover disabled:opacity-40"
         >
-          {restoring && <Loader2 size={13} className="animate-spin" />}
+          {restoring && <BusyOrb size={13} />}
           {t("sidebar.archived.restore")}
         </button>
         <button
@@ -96,7 +97,7 @@ export function ArchivedBotRow({
           aria-label={t("sidebar.archived.deleteAria", { name: bot.name })}
           className="flex items-center justify-center gap-2 rounded-full h-7 px-3.5 text-[13px] font-medium leading-4 text-danger hover:bg-danger/10 disabled:opacity-40"
         >
-          {deleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
+          {deleting ? <BusyOrb size={13} /> : <Trash2 size={13} />}
           {t("common.delete")}
         </button>
       </div>
@@ -208,7 +209,7 @@ export function ArchivedBotsPanel({
                 disabled={locked}
                 className="flex items-center gap-2 rounded-full bg-raised h-7 px-3.5 text-[13px] font-medium leading-4 text-ink hover:bg-raised-hover disabled:opacity-40"
               >
-                {restoringAll && <Loader2 size={13} className="animate-spin" />}
+                {restoringAll && <BusyOrb size={13} />}
                 {t("sidebar.archived.restoreAll")}
               </button>
             )}

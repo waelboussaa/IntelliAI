@@ -1,7 +1,7 @@
 // A bot's page in the chat, artifact-style: its version stepper, Point, Share, Open in new tab and Full screen.
 import { createContext, useCallback, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, Crosshair, Download, Globe, Loader2, Maximize2, Pin, PinOff, Share2, Trash2, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, Crosshair, Download, Globe, Maximize2, Pin, PinOff, Share2, Trash2, X } from "lucide-react";
 import { useStore } from "@/state/store";
 import { openExternalLink } from "@/lib/app-links";
 import { cn } from "@/lib/cn";
@@ -20,6 +20,7 @@ import { appDownloadPath, publishAppPage, unpublishPage } from "./app-api";
 import { AppFrame, type AppFrameHandle } from "./AppFrame";
 import type { AppSelection } from "./app-frame-host";
 import { ASK_CHIP, ASK_CHIP_IDLE, ASK_CHIP_PICKED, ASK_PRIMARY_BUTTON } from "../AskCard";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 /** A page starts at this height in the chat and grows to its content up to the cap, then scrolls inside. */
 export const PAGE_HEIGHT = { start: 520, cap: 560 } as const;
@@ -233,7 +234,7 @@ export function PageToolbar({ version, point, share, save, ready, fullScreen, ro
         </button>
         {!room && <>
           <button type="button" onClick={() => void share.run(version.rev)} disabled={busy} className={cn(ASK_CHIP, ASK_CHIP_IDLE)}>
-            {busy ? <Loader2 size={14} className="animate-spin" /> : <Share2 size={14} />}{t("chat.preview.share")}
+            {busy ? <BusyOrb size={14} /> : <Share2 size={14} />}{t("chat.preview.share")}
           </button>
           {pin?.show && (
             <button type="button" data-page-pin aria-pressed={pin.pinned} onClick={pin.toggle} disabled={pin.full}
@@ -245,7 +246,7 @@ export function PageToolbar({ version, point, share, save, ready, fullScreen, ro
         </>}
         <button type="button" className={TOOL} disabled={save.busy} onClick={() => void save.run(version.rev)}
           aria-label={t("chat.preview.save")} title={t("chat.preview.save")}>
-          {save.busy ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
+          {save.busy ? <BusyOrb size={15} /> : <Download size={15} />}
         </button>
         <button type="button" className={TOOL} disabled={!share.url} onClick={() => share.url && void openExternalLink(share.url)}
           aria-label={t("chat.preview.openTab")} title={share.url ? t("chat.preview.openTab") : t("chat.preview.openTabNeedsLink")}>
@@ -284,7 +285,7 @@ export function PageNotes({ version, point, share, save, room, className }: Pick
           </button>
         )}
         <button type="button" onClick={() => void share.unpublish()} disabled={state.kind === "unpublishing"} className={cn(ASK_CHIP, ASK_CHIP_IDLE)}>
-          {state.kind === "unpublishing" ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}{t("chat.page.unpublish")}
+          {state.kind === "unpublishing" ? <BusyOrb size={14} /> : <Trash2 size={14} />}{t("chat.page.unpublish")}
         </button>
       </div>,
     );

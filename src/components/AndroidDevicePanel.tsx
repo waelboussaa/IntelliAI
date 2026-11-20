@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, ShieldCheck, Smartphone, Usb } from "lucide-react";
+import { ShieldCheck, Smartphone, Usb } from "lucide-react";
 import { usePageVisible } from "@/lib/page-visible";
 import { t } from "@/lib/i18n";
 import { api, ApiError } from "@/state/api";
@@ -7,6 +7,7 @@ import { ANDROID_KEY_NAMES, AndroidNavButtons, fittedUnitPoint, type UnitPoint }
 import { PhoneScreenPanel } from "./PhoneScreenPanel";
 import { Select } from "./Select";
 import type { AndroidDeviceInput, AndroidDeviceStatus, AndroidUsbDevice } from "@/types/ogb";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const EMPTY_STATUS: AndroidDeviceStatus = { available: false, devices: [] };
 
@@ -299,7 +300,7 @@ export function AndroidDevicePanel({ status, serverPhones = false }: { status: A
                 className="pointer-events-none h-full w-full select-none object-contain"
               />
             ) : (
-              <Loader2 size={20} className="animate-spin text-ink-secondary" />
+              <BusyOrb size={20} className="text-ink-secondary" />
             )}
           </div>
           <div className="grid grid-cols-3 gap-2">

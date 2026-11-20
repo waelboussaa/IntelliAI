@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowUpRight, Loader2 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import type { CloudPlanBridge, CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
 import { usageBridge, useUpgrade, NoteLine, type UpgradeUi } from "./CloudUsageMeter";
@@ -9,6 +9,7 @@ import { t } from "@/lib/i18n";
 import { readRoomCardHidden, rememberRoomCardHidden, roomCardBusy, roomCardView, type RoomCardView } from "@/lib/room-card";
 import { readUsageCardDismissed, upgradePath, usageCardView } from "@/lib/usage-meter";
 import { useStore } from "@/state/store";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 type Restart = "asking" | "restarting" | "current" | "failed";
 const RESTART_NOTE: Record<Exclude<Restart, "asking">, string> = {
@@ -27,7 +28,7 @@ export function CloudRoomCardView({ view, upgrade, browser, upgraded, restart, o
         <p role="status" className="text-[12px] leading-relaxed text-ink">{restart && restart !== "asking" ? t(RESTART_NOTE[restart] as Parameters<typeof t>[0]) : t("roomCard.done", { plan: cloudPlanLabel(upgraded) })}</p>
         {(restart === null || restart === "asking") && <>
           <button type="button" className="ui-button mt-2.5 w-full justify-center gap-1.5" disabled={restart === "asking"} onClick={onRestart}>
-            {restart === "asking" && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
+            {restart === "asking" && <BusyOrb size={13} />}
             {t("roomCard.restartNow")}
           </button>
           <p className="mt-1.5 text-center text-[11px] leading-4 text-ink-secondary">{t("roomCard.restartHint")}</p>
@@ -46,7 +47,7 @@ export function CloudRoomCardView({ view, upgrade, browser, upgraded, restart, o
         <p className="mt-1.5 text-[12px] leading-relaxed text-ink-secondary">{view.offer.text} {view.offer.price}</p>
         <div className="mt-2.5 flex items-center gap-2">
           <button type="button" className="ui-button ui-button-primary min-w-0 flex-1 justify-center gap-1.5" disabled={upgrade.busy !== null} onClick={() => upgrade.onUpgrade(view.offer!.tier)}>
-            {upgrade.busy === "preview" && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
+            {upgrade.busy === "preview" && <BusyOrb size={13} />}
             {t("roomCard.upgrade")}
             {browser && <ArrowUpRight size={13} aria-hidden="true" />}
           </button>

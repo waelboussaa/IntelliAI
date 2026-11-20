@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ChevronDown, ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { ChevronDown, ImagePlus, Trash2 } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -16,6 +16,7 @@ import { AvatarImageGenerator } from "../AvatarImageGenerator";
 import { AvatarFraming, OrganizationAvatarIcons, RESET_MASCOT_PATCH, useAvatarImage, type AvatarPatch } from "../avatar-editing";
 import { Segmented } from "./rows";
 import { MascotFaceColorPicker } from "../MascotFaceColorPicker";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export type AvatarEditorTab = "bot" | "generate" | "upload";
 
@@ -257,7 +258,7 @@ export function AvatarEditorCard({ bot, activeState, onPatch, onClose }: {
               }}
               className="flex w-full flex-col items-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-ink/15 px-3 py-6 text-center text-[13px] text-ink-secondary hover:border-ink/25 hover:text-ink disabled:opacity-50"
             >
-              {uploading ? <Loader2 size={22} className="animate-spin" /> : <ImagePlus size={22} />}
+              {uploading ? <BusyOrb size={22} /> : <ImagePlus size={22} />}
               <span>{t("botPanel.avatar.drop")}</span>
               <span className="text-[12px] text-ink-tertiary">{t("botPanel.avatar.types")}</span>
             </button>

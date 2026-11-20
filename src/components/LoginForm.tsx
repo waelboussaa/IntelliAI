@@ -1,10 +1,11 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { Loader2, LockKeyhole } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 
 import type { LoginBots } from "../../shared/logins";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { LoginFieldsInput } from "@/lib/logins";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 // Security: the browser is asked not to fill or remember these fields, what was typed is dropped once saved, and a
 // saved password is never shown.
@@ -95,7 +96,7 @@ export function LoginForm({
           <button type="button" onClick={onCancel} disabled={pending} className="ui-button ui-button-md">{t("logins.cancel")}</button>
         )}
         <button type="submit" disabled={pending} className="ui-button ui-button-md ui-button-primary inline-flex items-center gap-1.5">
-          {pending && <Loader2 size={13} className="animate-spin" />}{submitLabel}
+          {pending && <BusyOrb size={13} />}{submitLabel}
         </button>
       </div>
     </form>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2, PlugZap, RefreshCw, X } from "lucide-react";
+import { PlugZap, RefreshCw, X } from "lucide-react";
 
 import { FIRST_HOUR_OFFER_KEY } from "../../shared/person-wait";
 import { api, type Bot, type Message } from "@/state/store";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/cn";
 import { askPrimary, ASK_QUIET_BUTTON, AskCard, AskSettledLine } from "./AskCard";
 import { CardHint } from "./CardHint";
 import { ConnectorAlsoUseful } from "./ConnectorAlsoUseful";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const STATUS_CHECK_MS = 4_000;
 /** Composio marks an unfinished account EXPIRED shortly after its link lapses; the card keeps asking until it can say so. */
@@ -161,7 +162,7 @@ export function ConnectorCard({ botId, color, threadId, message }: { botId: stri
         ariaLabel={connector.label}
         action={!connector.resumed && !stopped && (
           <button type="button" onClick={() => void resume()} disabled={busy} className={cn(ASK_QUIET_BUTTON, "text-accent-text")}>
-            {busy ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+            {busy ? <BusyOrb size={14} /> : <RefreshCw size={14} />}
             {t("connectors.card.continueTask")}
           </button>
         )}
@@ -188,7 +189,7 @@ export function ConnectorCard({ botId, color, threadId, message }: { botId: stri
       footer={
         <>
           <span className="me-auto flex min-w-0 items-center gap-1.5 text-[12px] text-ink-tertiary">
-            {authorizing && <Loader2 size={12} className="shrink-0 animate-spin" />}
+            {authorizing && <BusyOrb size={12} className="shrink-0" />}
             {authorizing ? t("connectors.card.waiting") : t("connectors.card.requested")}
           </span>
           <button
@@ -197,7 +198,7 @@ export function ConnectorCard({ botId, color, threadId, message }: { botId: stri
             disabled={busy || (labelNeeded && !label.trim())}
             {...askPrimary(color)}
           >
-            {busy ? <Loader2 size={14} className="animate-spin" /> : authorizing ? <RefreshCw size={14} /> : <PlugZap size={14} />}
+            {busy ? <BusyOrb size={14} /> : authorizing ? <RefreshCw size={14} /> : <PlugZap size={14} />}
             {authorizing
               ? t("connectors.card.openAgain")
               : connector.status === "failed"

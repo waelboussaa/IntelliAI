@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight, Loader2 } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { activeLocale, documentLanguage, t } from "@/lib/i18n";
 import { modelColor, modelFamily } from "@/lib/model-color";
@@ -11,6 +11,7 @@ import type { InsightBucket, InsightEntry, InsightTotals, UsageInsights } from "
 import { BotAvatar } from "../Avatar";
 import { Select } from "../Select";
 import { modelName } from "./TraceWaterfall";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export type InsightMetric = "cost" | "tokens";
 
@@ -645,7 +646,7 @@ export function UsageInsightsPanel({ range, version, metric, groupLabel, card }:
   if (!data) {
     return (
       <div className={cn(card, "flex items-center gap-2 p-5 text-[13px] text-ink-secondary")}>
-        {error ? <span role="alert" className="text-danger">{error}</span> : <><Loader2 size={14} className="animate-spin" />{t("common.checking")}</>}
+        {error ? <span role="alert" className="text-danger">{error}</span> : <><BusyOrb size={14} />{t("common.checking")}</>}
       </div>
     );
   }

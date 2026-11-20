@@ -1,12 +1,13 @@
 import { t } from "@/lib/i18n";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { Laptop, Loader2, Plus } from "lucide-react";
+import { Laptop, Plus } from "lucide-react";
 import { SETTINGS_INPUT, SettingRow, SettingsField, SettingsFoldRow, SettingsGroup, SettingsRows, Switch } from "./SettingsPrimitives";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { ComputerSharingSettings } from "./ComputerSharingSettings";
 import { ServerList, type OwnServerSharing } from "./ServerList";
 import { useStore } from "@/state/store";
 import { sharedComputersEnabled } from "@/lib/feature-flags";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 type SavedWorkspaces = Awaited<ReturnType<NonNullable<NonNullable<Window["ogb"]>["environments"]>["state"]>>;
 
@@ -159,7 +160,7 @@ export function ConnectedWorkspacesSettings({ label, description }: { label?: st
                 </span>
               </SettingsField>
               <button type="submit" disabled={busy || !envName.trim()} className="ui-button gap-2 self-end">
-                {busy && <Loader2 size={14} className="animate-spin" />}{t("connectedWorkspaces.create")}
+                {busy && <BusyOrb size={14} />}{t("connectedWorkspaces.create")}
               </button>
             </form>
           </SettingsFoldRow>

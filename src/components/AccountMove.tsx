@@ -2,7 +2,7 @@
 // short segment in the account's name, a line by the account (above it in Simple, under the name in Advanced), a dot
 // on the avatar, and the move's own row at the top of the account menu. In the desktop app only, never in a browser.
 import { useSyncExternalStore } from "react";
-import { CloudAlert, CloudCheck, CloudUpload, Loader2, RefreshCw, Smartphone, X } from "lucide-react";
+import { CloudAlert, CloudCheck, CloudUpload, RefreshCw, Smartphone, X } from "lucide-react";
 import type { CloudSendPageBridge } from "../../electron/cloud-send.mjs";
 import { MOVE_LINE } from "../../electron/cloud-send-parts.mjs";
 import { ipcErrorText, moveLine } from "@/lib/cloud-send";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useCloudSendNotice } from "./CloudSendStrip";
 import type { SidebarMenuItem } from "./SidebarPopoverMenu";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export type AccountMoveLine = NonNullable<ReturnType<typeof moveLine>>;
 export type AccountMoveKind = AccountMoveLine["kind"];
@@ -53,13 +54,13 @@ export function moveMenuItems(line: AccountMoveLine | null, { retrying = false, 
       title,
       note: title,
       wrap: true,
-      icon: retrying ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} className="text-warning" />,
+      icon: retrying ? <BusyOrb size={16} /> : <RefreshCw size={16} className="text-warning" />,
       disabled: retrying,
       keepOpen: true,
       onSelect: onRetry,
     }];
   }
-  if (line.kind === "sending") return [{ key: "cloud-move", label: accountMoveWords("sending", line.place)!, title: line.text, icon: <Loader2 size={16} className="animate-spin" />, onSelect: onOpen }];
+  if (line.kind === "sending") return [{ key: "cloud-move", label: accountMoveWords("sending", line.place)!, title: line.text, icon: <BusyOrb size={16} />, onSelect: onOpen }];
   return [
     { key: "cloud-move", label: line.text, ...(line.extra.length ? { note: line.extra.join(" ") } : {}), wrap: true, icon: <CloudCheck size={16} />, onSelect: onOpen },
     ...(line.phone && onPairPhone ? [{ key: "cloud-move-phone", label: t("cloudSend.move.phone"), icon: <Smartphone size={16} />, onSelect: onPairPhone }] : []),
@@ -164,7 +165,7 @@ export function AccountMoveStatus({ kind, place, retry = null, onOpen, className
             onClick={retry.retrying ? undefined : retry.onRetry}
             className={cn("ui-button ui-button-sm shrink-0", retry.retrying && "cursor-progress")}
           >
-            {retry.retrying && <Loader2 aria-hidden="true" className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none" />}
+            {retry.retrying && <BusyOrb className="size-3.5 shrink-0" />}
             {t("cloudSend.strip.retry")}
           </button>
         )}

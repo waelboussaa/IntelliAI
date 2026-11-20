@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { FolderOpen, Loader2, Trash2 } from "lucide-react";
+import { FolderOpen, Trash2 } from "lucide-react";
 
 import type { TeamTemplate, TemplateDetails } from "../../shared/share-card";
 import { cn } from "@/lib/cn";
@@ -9,6 +9,7 @@ import { addImport, addedLine, folderFiles, previewImport, removeTeamTemplate, t
 import { useStore } from "@/state/store";
 import { SETTINGS_INPUT } from "./SettingsPrimitives";
 import { TemplateDetailsBody, TemplateModal, useTeamTemplatesOwner } from "./TemplateCard";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 /** "From Acme's templates": each one's name, kind, who added it and when; opening one previews it, and its owner or an
  * admin can remove it. */
@@ -52,7 +53,7 @@ function TeamTemplateList({ team, onOpen, disabled }: { team: string; onOpen: (s
             </button>
             <button type="button" onClick={() => void remove(one.slug)} disabled={disabled || removing !== null} aria-label={t("templateImport.remove", { name: one.name })} title={t("templateImport.remove", { name: one.name })}
               className="flex size-7 shrink-0 items-center justify-center rounded-md text-ink-tertiary hover:text-ink">
-              {removing === one.slug ? <Loader2 size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <Trash2 size={14} aria-hidden="true" />}
+              {removing === one.slug ? <BusyOrb size={14} /> : <Trash2 size={14} aria-hidden="true" />}
             </button>
           </li>
         ))}
@@ -115,7 +116,7 @@ export function ImportDialog({ initialUrl, onClose, onAdded }: { initialUrl?: st
   };
 
   const back = () => { setDetails(null); setSource(null); setError(""); };
-  const spinner = <Loader2 size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />;
+  const spinner = <BusyOrb size={14} />;
 
   return (
     <TemplateModal title={details ? details.name : t("templateImport.title")} labelledBy={titleId} onClose={() => { if (busy !== "add") onClose(); }}

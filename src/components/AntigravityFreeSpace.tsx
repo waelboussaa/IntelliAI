@@ -1,9 +1,10 @@
 // On Windows, Antigravity's runtime unpacks a large set of files on every start and leaves them behind when stopped by
 // force.
 import { useState } from "react";
-import { HardDrive, Loader2 } from "lucide-react";
+import { HardDrive } from "lucide-react";
 import { api, type InstanceInfo } from "@/state/store";
 import { t } from "@/lib/i18n";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 type Phase =
   | { kind: "idle" }
@@ -70,7 +71,7 @@ export function AntigravityFreeSpace({ instance, initial = { kind: "idle" } }: {
             disabled={busy}
             className="flex shrink-0 items-center gap-1 rounded-lg border border-hairline/40 px-3 py-1 text-[12px] text-ink-secondary hover:bg-raised/50 hover:text-ink disabled:opacity-50"
           >
-            {busy && <Loader2 size={12} className="animate-spin" />}
+            {busy && <BusyOrb size={12} />}
             {t("engines.freeSpace.action")}
           </button>
         )}

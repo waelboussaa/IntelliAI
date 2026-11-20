@@ -2,7 +2,7 @@ import { engineDisplayName } from "@/lib/engine-rail";
 import { modelLabel, modelProvider } from "@/lib/model-label";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, KeyRound, Loader2, RefreshCw, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, KeyRound, RefreshCw, X } from "lucide-react";
 import { useStore, currentTaskBot, type Bot, type InstanceInfo, type ModelSelection } from "@/state/store"; import { sameFields, useStoreActions, useStoreSelector } from "@/state/store-select";
 import type { EffortLevel } from "../../shared/wire";
 import { filterCustomModels, partitionCustomModels, suggestedModels } from "@/lib/custom-models";
@@ -39,6 +39,7 @@ import { threadsOnOwnModel } from "../../shared/thread-model";
 import { ThreadModelsLine } from "./ThreadModelsLine";
 import { USAGE_WARN_WIDENS, UsageBars, UsageMenuRows } from "./EngineUsage";
 import { Select } from "./Select";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const COMPACT_MODEL_COUNT = 5;
 
@@ -517,7 +518,7 @@ export function ModelPicker({
   const lookingForLocal = Boolean(railInstance && probing.has(railInstance.instanceId));
   const lookingForLocalStatus = (
     <div role="status" className={cn(MENU_LINE, "justify-center text-ink-tertiary")}>
-      <Loader2 size={14} className="shrink-0 animate-spin" aria-hidden="true" />
+      <BusyOrb size={14} className="shrink-0" />
       {t("model.lookingLocal")}
     </div>
   );
@@ -737,7 +738,7 @@ export function ModelPicker({
                       className="flex size-7 items-center justify-center rounded-full text-ink-tertiary hover:bg-ink/[0.06] hover:text-ink disabled:cursor-wait"
                     >
                       {loadingInstances || refreshingId !== null ? (
-                        <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                        <BusyOrb size={14} />
                       ) : (
                         <RefreshCw size={14} strokeWidth={MENU_STROKE} aria-hidden="true" />
                       )}
@@ -823,7 +824,7 @@ export function ModelPicker({
                   <div data-model-list className="flex min-h-[min(180px,30dvh)] flex-1 flex-col gap-0.5 overflow-y-auto p-1.5">
                     {pane === "main" && loadingList ? (
                       <div role="status" className={cn(MENU_LINE, "justify-center text-ink-tertiary")}>
-                        <Loader2 size={14} className="shrink-0 animate-spin" aria-hidden="true" />
+                        <BusyOrb size={14} className="shrink-0" />
                         {t("model.loadingModels", { name: engineDisplayName(railInstance) })}
                       </div>
                     ) : pane === "main" ? (

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Loader2, PackageOpen, RefreshCw, Sparkles, X } from "lucide-react";
+import { PackageOpen, RefreshCw, Sparkles, X } from "lucide-react";
 import { updaterMessage, useUpdaterState } from "@/lib/updater";
 import { productName } from "../lib/brand";
 import { t } from "@/lib/i18n";
 import { NoticeToast } from "./NoticeCard";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const primaryAction =
   "flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent py-1.5 text-[13px] font-medium text-white transition-colors disabled:cursor-default disabled:bg-control disabled:text-ink-secondary";
@@ -123,7 +124,7 @@ export function UpdateBanner({ sidebarIndicator = false }: UpdateBannerProps) {
             disabled
             className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-control py-1.5 text-[13px] font-medium text-ink-secondary"
           >
-            <Loader2 size={13} className="animate-spin" /> {t(handoff ? "settings.updates.opening" : "settings.updates.restartingShort")}
+            <BusyOrb size={13} /> {t(handoff ? "settings.updates.opening" : "settings.updates.restartingShort")}
           </button>
         </div>
       )}
@@ -141,7 +142,7 @@ export function UpdateBanner({ sidebarIndicator = false }: UpdateBannerProps) {
             >
               {pending === "install" ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" /> {t(handoff ? "settings.updates.opening" : "settings.updates.restartingShort")}
+                  <BusyOrb size={13} /> {t(handoff ? "settings.updates.opening" : "settings.updates.restartingShort")}
                 </>
               ) : handoff ? (
                 <>
@@ -165,7 +166,7 @@ export function UpdateBanner({ sidebarIndicator = false }: UpdateBannerProps) {
             >
               {pending === "check" ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" /> {t("common.checking")}
+                  <BusyOrb size={13} /> {t("common.checking")}
                 </>
               ) : (
                 t("update.card.tryAgain")

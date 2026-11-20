@@ -1,17 +1,10 @@
 import { useState } from "react";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ExternalLink,
-  Loader2,
-  MonitorCog,
-  Power,
-  RotateCcw,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, ExternalLink, MonitorCog, Power, RotateCcw } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const LINUX_GUIDE_URL =
   "https://github.com/milind-soni/OpenMausBot/blob/main/docs/linux-desktop.md#enable-local-control";
@@ -137,7 +130,7 @@ export function LinuxLocalControl() {
             {ready ? (
               <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-success" />
             ) : busy ? (
-              <Loader2 size={15} className="mt-0.5 shrink-0 animate-spin" />
+              <BusyOrb size={15} className="mt-0.5 shrink-0" />
             ) : (
               <AlertTriangle size={15} className="mt-0.5 shrink-0 text-warning" />
             )}
@@ -166,7 +159,7 @@ export function LinuxLocalControl() {
             onClick={() => void run("enable")}
             className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-raised py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50"
           >
-            {pending === "enable" ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
+            {pending === "enable" ? <BusyOrb size={14} /> : <RotateCcw size={14} />}
             {t("computer.linux.tryAgain")}
           </button>
         ) : !local.enabled ? (
@@ -176,7 +169,7 @@ export function LinuxLocalControl() {
             onClick={() => void run("enable")}
             className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent py-2 text-[13px] font-medium text-white hover:opacity-90 disabled:opacity-50"
           >
-            {pending === "enable" ? <Loader2 size={14} className="animate-spin" /> : <Power size={14} />}
+            {pending === "enable" ? <BusyOrb size={14} /> : <Power size={14} />}
             {t("computer.linux.enable")}
           </button>
         ) : (
@@ -188,7 +181,7 @@ export function LinuxLocalControl() {
                 onClick={() => void run("retry")}
                 className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-raised py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50"
               >
-                {pending === "retry" ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
+                {pending === "retry" ? <BusyOrb size={14} /> : <RotateCcw size={14} />}
                 {t("computer.linux.tryAgain")}
               </button>
             )}
@@ -198,7 +191,7 @@ export function LinuxLocalControl() {
               onClick={() => void run("disable")}
               className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-raised py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50"
             >
-              {pending === "disable" ? <Loader2 size={14} className="animate-spin" /> : <Power size={14} />}
+              {pending === "disable" ? <BusyOrb size={14} /> : <Power size={14} />}
               {t("computer.linux.disable")}
             </button>
           </>

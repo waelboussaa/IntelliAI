@@ -2,7 +2,7 @@
 // organization on the Team plan the person pays for (when they run one), buy a Cloud (the buying sheet: another Cloud right
 // here, or the first one on this computer's own sheet), or connect to a server of the person's own.
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Building2, Cloud, Laptop, Loader2, Server, UserRound, X } from "lucide-react";
+import { Building2, Cloud, Laptop, Server, UserRound, X } from "lucide-react";
 import type { CloudSwatch } from "../../electron/cloud-list.mjs";
 import type { RailAddChoices, RailPlace } from "../../electron/cloud-rail.mjs";
 import { EXAMPLE_ADDRESS, parseServerInput } from "../../electron/server-address.mjs";
@@ -20,6 +20,7 @@ import { NewOrganization } from "./cloud-buy/NewOrganization";
 import { BackLink, FIELD, Heading, PRIMARY_WIDE } from "./cloud-buy/parts";
 import { Layer, useIsTopLayer } from "./Layer";
 import { SwatchRadios } from "./SwatchRadios";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const PAIR_COMMAND = "npx openmausbot pair";
 
@@ -129,10 +130,10 @@ export function OwnServerLink({ onBack, onConnected, connect = null, start = nul
     </label>}
     {shownProblem && <p role="alert" data-connect-problem className="text-[13px] text-danger">{shownProblem}</p>}
     {canProbe && probing && !found && !shownProblem && <p data-connect-checking className="inline-flex items-center gap-1.5 text-[13px] text-ink-secondary">
-      <Loader2 size={13} className="animate-spin" aria-hidden="true" />{t("connect.checking")}
+      <BusyOrb size={13} />{t("connect.checking")}
     </p>}
     <div><button type="submit" data-own-server-connect disabled={busy || !address.trim() || (canProbe && !found)} className="ui-button ui-button-primary inline-flex items-center gap-2">
-      {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}{found ? t("connect.to", { name: found.label }) : t("rail.connect")}
+      {busy && <BusyOrb size={14} />}{found ? t("connect.to", { name: found.label }) : t("rail.connect")}
     </button></div>
   </form>;
 }
@@ -232,7 +233,7 @@ export function NewLocalWorkspace({ places, onBack, onDone }: { places: readonly
     </div>
     {problem && <p role="alert" data-local-problem className="text-[13px] leading-relaxed text-danger">{t(problem === "taken" ? "rail.localTaken" : "rail.localFailed")}</p>}
     <button type="submit" data-local-create className={PRIMARY_WIDE} disabled={busy || !shown}>
-      {busy && <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}{t("rail.localCreate")}
+      {busy && <BusyOrb size={15} />}{t("rail.localCreate")}
     </button>
   </form>;
 }

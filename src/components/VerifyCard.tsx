@@ -1,15 +1,16 @@
-import { BookmarkPlus, CheckCircle2, ChevronDown, ChevronUp, Circle, ListChecks, Loader2, X, XCircle } from "lucide-react";
+import { BookmarkPlus, CheckCircle2, ChevronDown, ChevronUp, Circle, ListChecks, X, XCircle } from "lucide-react";
 import { useState } from "react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { runSummary, type RunSkill, type RunStep } from "@/lib/verify-steps";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 function StatusIcon({ status }: { status: RunStep["status"] }) {
   const className = "size-4 shrink-0";
   switch (status) {
     case "running":
-      return <Loader2 aria-hidden="true" className={cn(className, "animate-spin text-accent")} />;
+      return <BusyOrb className={cn(className,"text-accent")} />;
     case "passed":
       return <CheckCircle2 aria-hidden="true" className={cn(className, "text-success")} />;
     case "failed":

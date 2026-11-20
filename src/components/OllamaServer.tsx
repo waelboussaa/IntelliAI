@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+
 import { api, useStore, type InstanceInfo } from "@/state/store";
 import { t } from "@/lib/i18n";
 import { keySaved } from "@/lib/product-events";
@@ -7,6 +7,7 @@ import { addedServers } from "@/lib/openai-compat-endpoints";
 import type { OllamaStatus } from "../../shared/local-model";
 import { KEY_FIELD } from "./keys/KeyRow";
 import { OllamaStatusLine } from "./OllamaStatusLine";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 /** Ollama ignores the key; the server's add-server route still asks for one. */
 const PLACEHOLDER_KEY = "ollama";
@@ -71,7 +72,7 @@ export function OllamaServer({ visible }: { visible: boolean }) {
     <div data-ollama-server>
       <div role="status" aria-live="polite">
         {checking
-          ? <p className="flex items-center gap-1.5 text-[12px] leading-4 text-ink-secondary"><Loader2 size={12} className="animate-spin" aria-hidden="true" />{t("ollama.checking")}</p>
+          ? <p className="flex items-center gap-1.5 text-[12px] leading-4 text-ink-secondary"><BusyOrb size={12} />{t("ollama.checking")}</p>
           : status && <OllamaStatusLine status={status} />}
       </div>
       {!checking && status?.state === "not-running" && (
