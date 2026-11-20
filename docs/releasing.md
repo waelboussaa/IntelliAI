@@ -30,11 +30,13 @@ or the updater is given a token.
    `pnpm package:win:build` makes the installer (signed when signing is on, see below). Then gates.
    The signature gate (`scripts/win-signing.mjs verify`) checks the publisher names in
    `app-update.yml`: none on an unsigned build. On a signed build it also runs `signtool verify /pa`,
-   checks the timestamp, and runs electron-updater's own check. The bundled browser starts with an
-   empty home; the packaged server finds its browser and serves `/api/health`; the server files load
-   as ES modules; `cloudflared` has the pinned hash and version; and `app-update.yml` points at
-   `waelboussaa/IntelliAI`. Last, "installed apps will accept this update" reads the newest
-   published release's own `app-update.yml` and runs electron-updater's check on the new installer.
+   checks the timestamp, and runs electron-updater's own check. Next, "installed apps will accept
+   this update" downloads the newest published release's installer, reads its `app-update.yml`, and
+   runs electron-updater's check on the new installer. On an unsigned release, a failed download or
+   read is only a warning; a signed previous release still stops an unsigned one. Then the bundled
+   browser starts with an empty home; the packaged server finds its browser and serves
+   `/api/health`; the server files load as ES modules; `cloudflared` has the pinned hash and
+   version; and `app-update.yml` points at `waelboussaa/IntelliAI`.
 4. **Assemble** the draft:
    - the asset set is exactly `IntelliAI-X.Y.Z-setup.exe`, its `.blockmap`, `latest.yml` and the
      stable-named copy `IntelliAI-setup.exe` (for the README's `/releases/latest/download/` link);
@@ -50,12 +52,15 @@ or the updater is given a token.
 
 Signing is **off by default**. With the repository variable `WIN_SIGNING` unset, the installer is
 unsigned exactly as before and no secret is needed. Windows SmartScreen then shows "Windows protected
-your PC / unknown publisher" on first run, and users choose **More info → Run anyway**.
+your PC / unknown publisher" on first run, and users choose **More info → Run anyway**. On a PC with
+**Smart App Control** on (Windows 11, set on some new installs), an unsigned app is blocked with no
+"Run anyway"; those users must turn Smart App Control off (it cannot be turned back on without
+reinstalling Windows) or wait for a signed release.
 
 Users can check a download against the release's `SHA256SUMS.txt` in PowerShell, signed or not:
 
 ```powershell
-Get-FileHash .IntelliAI-setup.exe -Algorithm SHA256
+Get-FileHash .\IntelliAI-setup.exe -Algorithm SHA256
 ```
 
 ### How to switch signing on
@@ -75,6 +80,12 @@ unsigned by accident. `release.yml` and `package-win.yml` both sign; the Defende
   CodeSignTool v1.3.2 (SSL.com's own tool, with its own Java) is downloaded during the build and
   checked against the SHA-256 pinned in `scripts/win-signing.mjs`. It signs each file in place
   (`scripts/win-sign-hook.cjs`), before electron-builder hashes the installer for `latest.yml`.
+  CodeSignTool takes the credentials only as command-line arguments (it has no environment or stdin
+  option that we found), so they are visible to other processes on the same runner while it runs.
+  That is accepted on GitHub's ephemeral runners; the workflow never prints the command, and GitHub
+  masks the secrets in logs. Signing secrets never reach electron-builder's own child processes:
+  eSigner and the hook command each get a minimal environment with only their own (Azure's three
+  stay in electron-builder's environment, because its `Invoke-TrustedSigning` login reads them there).
   Every signed file uses one eSigner signing (about 3 per release: the app, the uninstaller and
   the installer). The plan's signing quota applies.
 - **There is no `.pfx` path.** Since June 2023 CAs keep code-signing keys on a hardware token or a

@@ -110,9 +110,12 @@ jobs:
       - name: "Gate: installed apps will accept this update"
         # The newest published release's own app-update.yml decides: unsigned (no publisherName) accepts any installer,
         # signed accepts only an installer signed by one of its publisher names (scripts/win-signing.mjs check-previous).
+        # It downloads the previous installer (7-Zip reads it). On an unsigned release a failed download or read is only
+        # a warning; a signed previous release still fails an unsigned one (signed -> unsigned strands installed apps).
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          WIN_SIGNING: ${{ vars.WIN_SIGNING }}
         run: node scripts/win-signing.mjs check-previous "release/IntelliAI-$(node -p "require('./package.json').version")-setup.exe"
       - name: "Gate: bundled browser works with an empty home"
         run: node scripts/smoke-browser-bundle.mjs --resources "${{ github.workspace }}/release/win-unpacked/resources"

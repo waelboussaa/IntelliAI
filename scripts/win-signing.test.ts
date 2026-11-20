@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parse } from "yaml";
 import {
-  appUpdatePublisherNames, authenticode, builderEnv, CODESIGNTOOL, HOOK, installedAppAccepts, MODES, publisherNames, REQUIRED, signingMode,
-  signingOverlay, unusedSigningSecrets, updaterVerifySignature,
+  appUpdatePublisherNames, authenticode, builderEnv, checkPrevious, CODESIGNTOOL, HOOK, installedAppAccepts, MODES, publisherNames, REQUIRED,
+  SIGNING_SECRETS, signerSettings, signingMode, signingOverlay, unusedSigningSecrets, updaterVerifySignature,
 } from "./win-signing.mjs";
 
 const require = createRequire(import.meta.url);
@@ -60,6 +60,18 @@ describe("the signing switch", () => {
       for (const name of names) expect(out, name).not.toHaveProperty(name);
       expect(out.PATH).toBe("x");
     }
+  });
+
+  it("keeps signing secrets away from electron-builder's child processes; each signer gets only its own mode's", () => {
+    const all = { ...FULL.azure, ...FULL.esigner, ...FULL.hook, WIN_SIGN_CREDENTIALS: "k", PATH: "x" };
+    const kept = (mode: string) => SIGNING_SECRETS.filter((name) => name in builderEnv({ ...all, WIN_SIGNING: mode }));
+    expect(kept("off")).toEqual([]);
+    expect(kept("esigner")).toEqual([]);
+    expect(kept("hook")).toEqual([]);
+    // Azure's login is run by electron-builder itself and reads them from the environment
+    expect(kept("azure")).toEqual(["AZURE_TENANT_ID", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET"]);
+    expect(signerSettings({ ...all, WIN_SIGNING: "esigner" })).toEqual({ WIN_SIGNING: "esigner", WIN_SIGN_COMMAND: "signer --in {file}", ES_USERNAME: "u", ES_PASSWORD: "s", ES_CREDENTIAL_ID: "c", ES_TOTP_SECRET: "t" });
+    expect(signerSettings({ ...all, WIN_SIGNING: "hook" })).toEqual({ WIN_SIGNING: "hook", WIN_SIGN_COMMAND: "signer --in {file}", WIN_SIGN_CREDENTIALS: "k" });
   });
 
   it("refuses an unknown mode", () => {
@@ -154,13 +166,51 @@ describe("the custom sign hook", () => {
     const log = join(dir, "signed.log");
     const file = join(dir, "My App.exe");
     writeFileSync(file, "");
-    vi.stubEnv("SIGN_LOG", log);
-    vi.stubEnv("WIN_SIGN_COMMAND", `node -e "require('fs').appendFileSync(process.env.SIGN_LOG, process.argv[1] + '|' + process.env.WIN_SIGN_FILE)" {file}`);
-    await hook({ path: file });
-    expect(readFileSync(log, "utf8")).toBe(`${file}|${file}`);
-    vi.stubEnv("WIN_SIGN_COMMAND", "node -e \"process.exit(3)\" {file}");
-    await expect(hook({ path: file })).rejects.toThrow(/WIN_SIGN_COMMAND failed .* \(exit 3\)/);
+    // a secret in this process's environment, and another mode's in the settings: the command sees neither
+    vi.stubEnv("ES_PASSWORD", "leak");
+    const settings = {
+      WIN_SIGNING: "hook", WIN_SIGN_CREDENTIALS: "cred", AZURE_CLIENT_SECRET: "other",
+      WIN_SIGN_COMMAND: `node -e "const e = process.env; require('fs').appendFileSync(process.argv[1], [process.argv[2], e.WIN_SIGN_FILE, e.WIN_SIGN_CREDENTIALS, e.ES_PASSWORD ?? '-', e.AZURE_CLIENT_SECRET ?? '-'].join('|'))" "${log}" {file}`,
+    };
+    await hook({ path: file }, settings);
+    expect(readFileSync(log, "utf8")).toBe(`${file}|${file}|cred|-|-`);
+    await expect(hook({ path: file }, { ...settings, WIN_SIGN_COMMAND: "node -e \"process.exit(3)\" {file}" })).rejects.toThrow(/WIN_SIGN_COMMAND failed .* \(exit 3\)/);
     vi.unstubAllEnvs();
+  });
+});
+
+describe("the previous-release gate", () => {
+  const installer = "C:\\IntelliAI-2.0.0-setup.exe";
+  const unreadable = async () => { throw new Error("no asset matching IntelliAI-setup.exe\nmore"); };
+  const refuse = async () => "publisherNames: Wael Boussaa, raw info: unsigned";
+  const accept = async () => null;
+
+  it("only warns on an unsigned release when the previous release cannot be read", async () => {
+    expect(await checkPrevious({ mode: "off", installer, readPrevious: unreadable, accepts: accept }))
+      .toEqual({ level: "warning", message: "could not read the newest published release's publisher name: no asset matching IntelliAI-setup.exe. Continuing: this release is unsigned." });
+  });
+
+  it("fails a signed release when the previous release cannot be read", async () => {
+    expect((await checkPrevious({ mode: "esigner", installer, readPrevious: unreadable, accepts: accept })).level).toBe("error");
+  });
+
+  it("fails an unsigned release after a signed one, and a release signed by another publisher", async () => {
+    const signed = async () => ({ tag: "v1.0.0", names: ["Wael Boussaa"] });
+    const off = await checkPrevious({ mode: "off", installer, readPrevious: signed, accepts: refuse });
+    expect(off.level).toBe("error");
+    expect(off.message).toMatch(/^v1\.0\.0 expects an installer signed by Wael Boussaa; installed apps would refuse this one/);
+    expect((await checkPrevious({ mode: "esigner", installer, readPrevious: signed, accepts: refuse })).level).toBe("error");
+    expect((await checkPrevious({ mode: "esigner", installer, readPrevious: signed, accepts: accept })).level).toBe("ok");
+  });
+
+  it("passes with nothing published, and after an unsigned release", async () => {
+    expect(await checkPrevious({ mode: "off", installer, readPrevious: async () => ({ tag: null, names: null }) }))
+      .toEqual({ level: "ok", message: "no published release yet: nothing installed to update" });
+    // the real rule: an unsigned previous release accepts anything, without asking Windows
+    for (const mode of ["off", "esigner"]) {
+      expect(await checkPrevious({ mode, installer, readPrevious: async () => ({ tag: "v1.0.0", names: null }) }))
+        .toEqual({ level: "ok", message: "v1.0.0 is unsigned: its updater accepts any installer" });
+    }
   });
 });
 

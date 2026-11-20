@@ -195,8 +195,8 @@ nsis:
   perMachine: false
   shortcutName: IntelliAI
   # Versioned, like the .dmg. The README's /latest/download/ button needs a
-  # STABLE filename, so ship a second copy named OpenMausBot-setup.exe on the
-  # release — the same trick as OpenMausBot.dmg beside OpenMausBot-${version}.dmg.
+  # STABLE filename, so the release ships a second copy named IntelliAI-setup.exe
+  # (release.yml, "Stable-named copy").
   artifactName: IntelliAI-${version}-setup.${ext}
 
 linux:

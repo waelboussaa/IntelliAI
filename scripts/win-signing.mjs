@@ -88,11 +88,32 @@ export function signingOverlay(env = process.env) {
 // electron-builder signs with a certificate file on its own whenever one of these is set, whatever the config says.
 const CERTIFICATE_ENV = ["WIN_CSC_LINK", "WIN_CSC_KEY_PASSWORD", "CSC_LINK", "CSC_KEY_PASSWORD"];
 
-/** The environment electron-builder runs with, without the certificate-file variables: only the selected mode signs. */
+// Every signing secret, and the ones each mode's signer needs.
+export const SIGNING_SECRETS = ["ES_USERNAME", "ES_PASSWORD", "ES_CREDENTIAL_ID", "ES_TOTP_SECRET", "AZURE_TENANT_ID", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "WIN_SIGN_CREDENTIALS"];
+export const MODE_SECRETS = {
+  off: [],
+  esigner: ["ES_USERNAME", "ES_PASSWORD", "ES_CREDENTIAL_ID", "ES_TOTP_SECRET"],
+  azure: ["AZURE_TENANT_ID", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET"],
+  hook: ["WIN_SIGN_CREDENTIALS"],
+};
+
+/** The environment electron-builder and its child processes run with. No certificate-file variables, and no signing
+ * secret at all, except Azure's: electron-builder runs Invoke-TrustedSigning itself, and Azure's login reads them from
+ * the environment. eSigner's and the hook's secrets go to the sign hook's own store (signerSettings). */
 export function builderEnv(env = process.env) {
+  const mode = signingMode(env);
   const out = { ...env };
-  for (const name of CERTIFICATE_ENV) delete out[name];
+  for (const name of [...CERTIFICATE_ENV, ...SIGNING_SECRETS]) {
+    if (!(mode === "azure" && MODE_SECRETS.azure.includes(name))) delete out[name];
+  }
   return out;
+}
+
+/** What scripts/win-sign-hook.cjs reads in eSigner and hook mode: the mode's own secrets and settings, nothing else. */
+export function signerSettings(env = process.env) {
+  const mode = signingMode(env);
+  const names = ["WIN_SIGNING", "WIN_SIGN_COMMAND", "CODE_SIGN_TOOL_PATH", ...MODE_SECRETS[mode]];
+  return Object.fromEntries(names.filter((name) => env[name] != null).map((name) => [name, env[name]]));
 }
 
 // SSL.com CodeSignTool, as SSL.com's own GitHub Action downloads it. Its release publishes no checksum, so the hash of the
@@ -113,7 +134,9 @@ async function installCodeSignTool() {
   if (hash !== CODESIGNTOOL.sha256) throw new Error(`CodeSignTool zip has sha256 ${hash}, expected ${CODESIGNTOOL.sha256}`);
   writeFileSync(zip, bytes);
   mkdirSync(dir, { recursive: true });
-  execFileSync("tar", ["-xf", zip, "-C", dir], { stdio: "inherit" });
+  // Windows' own bsdtar reads zip files; Git's GNU tar, earlier on PATH on a runner, does not.
+  const tar = process.platform === "win32" ? join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe") : "tar";
+  execFileSync(tar, ["-xf", zip, "-C", dir], { stdio: "inherit" });
   return dir;
 }
 
@@ -132,8 +155,11 @@ async function build() {
     process.exit(result.status ?? 1);
   }
   console.log(`Windows signing: ${signingMode()}, publisher ${publisherNames().join(" | ")}`);
-  for (const name of CERTIFICATE_ENV) delete process.env[name];
   if (signingMode() === "esigner" && !process.env.CODE_SIGN_TOOL_PATH) process.env.CODE_SIGN_TOOL_PATH = await installCodeSignTool();
+  // The sign hook runs in this process; electron-builder's children inherit process.env. So the secrets move out of it.
+  globalThis[Symbol.for("intelliai.win-signing.secrets")] = signerSettings();
+  const env = builderEnv();
+  for (const name of Object.keys(process.env)) if (!(name in env)) delete process.env[name];
   const { build: electronBuilder, Platform } = await import("electron-builder");
   // electron-builder reads electron-builder.yml and lays `config` over it (app-builder-lib getConfig, mergePublish).
   await electronBuilder({ targets: Platform.WINDOWS.createTarget(), config: overlay, publish: "never", projectDir: ROOT });
@@ -229,6 +255,24 @@ export function previousReleasePublisherNames(repository, work) {
   return { tag: version, names: appUpdatePublisherNames(readFileSync(join(work, "app", "app-update.yml"), "utf8")) };
 }
 
+/** The previous-release gate's verdict. Unsigned releases only warn when the previous release cannot be read (no asset,
+ * a download or 7-Zip failure); a signed release, or a previous release that IS signed, must be readable and accept. */
+export async function checkPrevious({ mode, installer, readPrevious, accepts = installedAppAccepts }) {
+  let previous;
+  try {
+    previous = await readPrevious();
+  } catch (error) {
+    const message = `could not read the newest published release's publisher name: ${String(error?.message ?? error).split("\n")[0]}`;
+    return mode === "off" ? { level: "warning", message: `${message}. Continuing: this release is unsigned.` } : { level: "error", message };
+  }
+  if (previous.tag == null) return { level: "ok", message: "no published release yet: nothing installed to update" };
+  const refused = await accepts(previous.names, installer);
+  if (refused != null) {
+    return { level: "error", message: `${previous.tag} expects an installer signed by ${previous.names.join(" | ")}; installed apps would refuse this one. ${refused.split("\n")[0]}` };
+  }
+  return { level: "ok", message: previous.names == null ? `${previous.tag} is unsigned: its updater accepts any installer` : `${previous.tag}'s updater (publisher ${previous.names.join(" | ")}) accepts this installer` };
+}
+
 async function main() {
   const [command, ...args] = process.argv.slice(2);
   if (command === "build") return build();
@@ -246,14 +290,10 @@ async function main() {
     if (!installer || !process.env.GITHUB_REPOSITORY) throw new Error("usage: GITHUB_REPOSITORY=owner/repo win-signing.mjs check-previous <installer.exe>");
     const work = mkdtempSync(join(tmpdir(), "intelliai-previous-"));
     try {
-      const { tag, names } = previousReleasePublisherNames(process.env.GITHUB_REPOSITORY, work);
-      if (tag == null) return console.log("no published release yet: nothing installed to update");
-      const refused = await installedAppAccepts(names, installer);
-      if (refused != null) {
-        console.log(`::error title=Installed apps would refuse this update::${tag} expects an installer signed by ${names.join(" | ")}. ${refused.split("\n")[0]}`);
-        process.exit(1);
-      }
-      console.log(names == null ? `${tag} is unsigned: its updater accepts any installer` : `${tag}'s updater (publisher ${names.join(" | ")}) accepts this installer`);
+      const verdict = await checkPrevious({ mode: selectedMode(), installer, readPrevious: () => previousReleasePublisherNames(process.env.GITHUB_REPOSITORY, work) });
+      if (verdict.level === "ok") console.log(verdict.message);
+      else console.log(`::${verdict.level} title=Installed apps and this update::${verdict.message}`);
+      if (verdict.level === "error") process.exit(1);
     } finally {
       rmSync(work, { recursive: true, force: true });
     }

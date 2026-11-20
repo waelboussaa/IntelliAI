@@ -9,6 +9,7 @@ import { REQUIRED } from "./win-signing.mjs";
 
 const SIGN_STEP = "Installer (signed when WIN_SIGNING is set)";
 const VERIFY_STEP = "Gate: signature, timestamp and app-update.yml publisherName";
+const PREVIOUS_STEP = "Gate: installed apps will accept this update";
 // every name the signing switch reads (scripts/win-signing.mjs), and the ones that are secrets
 const SIGNING_NAMES = [...new Set(["WIN_SIGNING", ...Object.values(REQUIRED).flat(), "WIN_SIGN_CREDENTIALS"])];
 const SIGNING_SECRETS = ["ES_USERNAME", "ES_PASSWORD", "ES_CREDENTIAL_ID", "ES_TOTP_SECRET", "AZURE_TENANT_ID", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "WIN_SIGN_CREDENTIALS"];
@@ -58,7 +59,7 @@ describe("the workflow set", () => {
         const used = [...JSON.stringify(step).matchAll(/\$\{\{\s*(secrets|vars)\.(\w+)/g)].map((match) => [match[1]!, match[2]!] as const);
         if (!used.length) continue;
         expect(["package-win.yml", "release.yml"], where).toContain(file);
-        expect([SIGN_STEP, VERIFY_STEP], where).toContain(step.name);
+        expect([SIGN_STEP, VERIFY_STEP, PREVIOUS_STEP], where).toContain(step.name);
         for (const [kind, key] of used) {
           expect(SIGNING_NAMES, where).toContain(key);
           // only these are secrets; the rest are plain repository variables
@@ -248,10 +249,12 @@ describe("Release", () => {
     expect(list[verify]!.env).toEqual({ WIN_SIGNING: "${{ vars.WIN_SIGNING }}", WIN_PUBLISHER_NAME: "${{ vars.WIN_PUBLISHER_NAME }}" });
     expect(list[verify]!.run).toMatch(/^node scripts\/win-signing\.mjs verify "release\/IntelliAI-.*-setup\.exe" release\/win-unpacked$/);
     if (file === "release.yml") {
-      const previous = at((step) => step.name === "Gate: installed apps will accept this update");
+      const previous = at((step) => step.name === PREVIOUS_STEP);
       expect(previous).toBeGreaterThan(verify);
       expect(previous).toBeLessThan(upload);
       expect(list[previous]!.run).toContain("node scripts/win-signing.mjs check-previous");
+      // it knows whether this release is signed: unsigned only warns when the previous release cannot be read
+      expect(list[previous]!.env).toEqual({ GH_TOKEN: "${{ github.token }}", WIN_SIGNING: "${{ vars.WIN_SIGNING }}" });
     }
   });
 
