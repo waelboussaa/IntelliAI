@@ -1,5 +1,5 @@
 import { useRef, useState, type Ref } from "react";
-import { Check, Laptop, Loader2, Sparkles, Users } from "lucide-react";
+import { Check, Laptop, Sparkles, Users } from "lucide-react";
 import { TeamLibraryPanel } from "@/components/lazy-screens";
 import { cn } from "@/lib/cn";
 import { listOf } from "@/lib/cloud-send";
@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { BringMyCloud } from "./BringMyCloud";
 import { CARD, CARD_IDLE, CARD_PICKED, CardIcon, Footer, PRIMARY, QUIET, SECONDARY, StepHeading } from "./parts";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export type BringOutcome = "team" | "here" | "skipped";
 
@@ -46,7 +47,7 @@ export function WelcomeBring({ name, desktop, older = false, cloudHasWork, sent 
     return <section aria-labelledby="cloud-welcome-step" data-welcome-step="bring" data-bring-sent={sent.state} className="flex flex-col gap-5">
       <StepHeading headingRef={headingRef} title={t("cloudWelcome.bring.hereTitle")}
         sub={<span role="status" className="inline-flex items-start gap-2">
-          {sent.state === "sending" ? <Loader2 size={15} aria-hidden="true" className="mt-0.5 shrink-0 animate-spin" /> : <Check size={15} strokeWidth={2.5} aria-hidden="true" className="mt-0.5 shrink-0 text-success" />}
+          {sent.state === "sending" ? <BusyOrb size={15} className="mt-0.5 shrink-0" /> : <Check size={15} strokeWidth={2.5} aria-hidden="true" className="mt-0.5 shrink-0 text-success" />}
           <span>{line}</span>
         </span>} />
       {advanced && (more

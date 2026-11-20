@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Loader2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { listenLiveFrames } from "@/lib/live-events";
 import { fetchTrace } from "@/lib/usage-trace";
 import type { TraceDetail } from "../../../shared/usage-trace";
 import { TraceWaterfall } from "./TraceWaterfall";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 /** Refetches at most this often while the run is live; the now-line ticks in between. */
 const LIVE_REFRESH_MS = 1_000;
@@ -57,7 +58,7 @@ export function TraceView({ id, at, actions }: { id: string; at?: number; action
   const missing = error !== null && /no such trace|404/i.test(error);
   return (
     <div className="flex items-center gap-2 rounded-2xl border border-hairline/50 bg-card px-5 py-4 text-[13px] text-ink-secondary">
-      {error === null && <Loader2 size={14} className="shrink-0 animate-spin" />}
+      {error === null && <BusyOrb size={14} className="shrink-0" />}
       <span role={error === null ? undefined : "alert"} className="min-w-0 flex-1">{error === null ? t("trace.loading") : missing ? t("trace.missing") : t("trace.error", { error })}</span>
       {actions}
     </div>

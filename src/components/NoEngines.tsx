@@ -1,4 +1,4 @@
-import { ArrowUpRight, KeyRound, Loader2, RefreshCw } from "lucide-react";
+import { ArrowUpRight, KeyRound, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useStore } from "@/state/store";
 import { EngineGroupLabel } from "@/components/EngineGroupLabel";
@@ -9,6 +9,7 @@ import { splitEngineRail } from "@/lib/engine-rail";
 import { t } from "@/lib/i18n";
 import { productName } from "../lib/brand";
 import { openKeySettings } from "./keys/key-focus";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export function NoEngines() {
   const { state, dispatch, refreshInstances } = useStore();
@@ -104,7 +105,7 @@ export function NoEngines() {
           disabled={rechecking}
           className="mt-6 flex items-center gap-2 rounded-lg bg-raised px-3 py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-60"
         >
-          {rechecking ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+          {rechecking ? <BusyOrb size={14} /> : <RefreshCw size={14} />}
           {rechecking ? t("common.checking") : t("common.checkAgain")}
         </button>
       </div>

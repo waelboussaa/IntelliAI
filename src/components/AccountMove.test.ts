@@ -93,7 +93,7 @@ describe("the move's words on the account", () => {
     const tag = tryAgainTag(html);
     expect(tag).toContain('aria-busy="true"');
     expect(tag).toContain('aria-disabled="true"');
-    expect(html).toMatch(/data-move-retry[^>]*>.*animate-spin.*Try again<\/button>/);
+    expect(html).toMatch(/data-move-retry[^>]*>.*data-busy-orb.*Try again<\/button>/);
   });
 
   it("has no Try again on its way, inside a trigger, or when the move allows none", () => {
@@ -114,7 +114,7 @@ describe("the move's row in the account menu", () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ key: "cloud-move", label: "Try My Cloud move again", title: "Some of this computer's things did not reach My Cloud.", disabled: false, keepOpen: true });
     expect(items[0]).toMatchObject({ note: "Some of this computer's things did not reach My Cloud.", wrap: true });
-    expect(markup(items[0]!.icon)).not.toContain("animate-spin");
+    expect(markup(items[0]!.icon)).not.toContain("data-busy-orb");
     items[0]!.onSelect();
     expect(onRetry).toHaveBeenCalledOnce();
     expect(onOpen).not.toHaveBeenCalled();
@@ -133,7 +133,7 @@ describe("the move's row in the account menu", () => {
     const busy = rows(failing, { retrying: true });
     expect(busy).toHaveLength(1);
     expect(busy[0]).toMatchObject({ label: "Try My Cloud move again", disabled: true });
-    expect(markup(busy[0]!.icon)).toContain("animate-spin");
+    expect(markup(busy[0]!.icon)).toContain("data-busy-orb");
     expect(rows(failing, { unanswered: "IntelliAI on this computer did not answer." })[0]!.title).toBe("IntelliAI on this computer did not answer.");
     // Main gave no words: the reason it had stays.
     expect(rows(failing, { unanswered: "Your bots couldn't move to My Cloud yet." })[0]!.title).toBe("My Cloud did not answer.");
@@ -155,7 +155,7 @@ describe("the move's row in the account menu", () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ key: "cloud-move", label: "Moving to My Cloud…", title: "Moving your bots to My Cloud… 34 of 120 chats" });
     expect(items[0]).not.toHaveProperty("wrap");
-    expect(markup(items[0]!.icon)).toContain("animate-spin");
+    expect(markup(items[0]!.icon)).toContain("data-busy-orb");
     expect(rows(line({ phase: "finishing" }))[0]).toMatchObject({ label: "Moving to My Cloud…", title: "Moving to My Cloud… almost done" });
     items[0]!.onSelect();
     expect(onOpen).toHaveBeenCalledOnce();

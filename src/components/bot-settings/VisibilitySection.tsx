@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { api, useStore, type Bot } from "@/state/store";
 import { cn } from "@/lib/cn";
@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import type { BotVisibility } from "../../../shared/wire";
 import { useTeamName } from "../bot-access/ShareBotButton";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export type VisibilityMode = "everyone" | "admins" | "people";
 
@@ -167,7 +168,7 @@ export function VisibilitySection({ bot }: { bot: Bot }) {
           disabled={busy || !dirty}
           className={cn("flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[13px] font-semibold text-white hover:brightness-110 disabled:opacity-50")}
         >
-          {busy && <Loader2 size={13} className="animate-spin" />}
+          {busy && <BusyOrb size={13} />}
           {busy ? t("botSettings.visibility.saving") : t("botSettings.visibility.save")}
         </button>
         {status === "saved" && !dirty && (

@@ -67,7 +67,7 @@ describe("AskChoices", () => {
     expect(tags[2]).toContain('aria-checked="true"');
     expect(tags[2]).not.toContain(' disabled=""');
     expect(tags[0]).toContain(' disabled=""');
-    expect(html).toContain("motion-safe:animate-spin");
+    expect(html).toContain("data-busy-orb");
   });
 
   it("is a checkbox group for several picks, and tags each choice for the surface that shows it", () => {

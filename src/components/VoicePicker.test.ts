@@ -187,7 +187,7 @@ describe("VoicePicker", () => {
     await mount({ value: STUDIO.id, pending: LIBRARY });
     expect(trigger().textContent).toBe("Library RachelAdding…");
     expect(trigger().disabled).toBe(true);
-    expect(trigger().querySelector(".animate-spin")).not.toBeNull();
+    expect(trigger().querySelector("[data-busy-orb]")).not.toBeNull();
   });
 });
 

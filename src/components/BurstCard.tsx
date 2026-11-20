@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronDown, ChevronRight, CircleAlert, Layers, Loader2, Square, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronRight, CircleAlert, Layers, Square, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/cn";
@@ -8,6 +8,7 @@ import { api, ApiError, openThread, useStore } from "@/state/store";
 import { useShowThreads } from "@/lib/thread-preferences";
 import type { LocaleKey } from "@/locales";
 import type { BurstCardData, BurstChildRow, BurstChildStatus, BurstView } from "../../shared/burst";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const BUTTON = "rounded-lg border border-hairline/50 px-2.5 py-1 text-[12px] font-medium text-ink-secondary hover:bg-raised hover:text-ink disabled:opacity-50";
 const PRIMARY = "rounded-lg bg-accent px-3 py-1 text-[12px] font-medium text-white hover:bg-accent/90 disabled:opacity-50";
@@ -23,7 +24,7 @@ function compact(value: string, limit: number): string {
 
 function StatusIcon({ status }: { status: BurstChildStatus }) {
   const className = "size-3.5 shrink-0";
-  if (status === "running") return <Loader2 aria-hidden="true" className={cn(className, "animate-spin text-accent")} />;
+  if (status === "running") return <BusyOrb className={cn(className,"text-accent")} />;
   if (status === "done") return <CheckCircle2 aria-hidden="true" className={cn(className, "text-success")} />;
   if (status === "failed") return <XCircle aria-hidden="true" className={cn(className, "text-danger")} />;
   if (status === "cancelled") return <Square aria-hidden="true" className={cn(className, "text-ink-tertiary")} />;
@@ -86,7 +87,7 @@ export function BurstCard({ card }: { card: BurstCardData }) {
       <div className="flex items-start gap-3">
         <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-inset">
           {card.phase === "running" || card.phase === "merging"
-            ? <Loader2 aria-hidden="true" className="size-4 animate-spin text-accent" />
+            ? <BusyOrb className="size-4 text-accent" />
             : <Layers aria-hidden="true" className="size-4 text-ink-secondary" />}
         </div>
         <div className="min-w-0 flex-1 space-y-1">

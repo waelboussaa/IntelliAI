@@ -38,13 +38,14 @@ describe("an image's loading tile", () => {
   it("holds still off screen and pulses only while it can be seen", () => {
     act(() => root.render(createElement(ImageLoading, { name: "chart.png", className: "absolute inset-0" })));
     const tile = host.querySelector<HTMLElement>("[role=status]")!;
-    const moving = () => [tile.classList.contains("animate-pulse"), tile.querySelector("svg")!.classList.contains("animate-spin")];
+    const moving = () => tile.classList.contains("animate-pulse");
+    expect(tile.querySelector("[data-busy-orb]")).not.toBeNull();
     expect(tile.textContent).toBe("Loading chart.png");
-    expect(moving()).toEqual([false, false]);
+    expect(moving()).toBe(false);
     act(() => observer.report!([{ target: tile, isIntersecting: true }]));
-    expect(moving()).toEqual([true, true]);
+    expect(moving()).toBe(true);
     act(() => observer.report!([{ target: tile, isIntersecting: false }]));
-    expect(moving()).toEqual([false, false]);
+    expect(moving()).toBe(false);
   });
 
   it("stops watching once the image has loaded", () => {

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Check, Loader2, MoreHorizontal, Plus } from "lucide-react";
+import { Check, MoreHorizontal, Plus } from "lucide-react";
 import { api, useStore, type InstanceInfo } from "@/state/store";
 import { t } from "@/lib/i18n";
 import { engineDisplayName } from "@/lib/engine-name";
@@ -12,6 +12,7 @@ import { ChatGptPlanStatus } from "./ChatGptPlanStatus";
 import { EngineCard, engineReady, providerName, type EngineCardSummary } from "./EngineLibrary";
 import { CommandRow, EngineSetup, EngineUpdateNotice, EngineWarningNotice } from "./EngineSetup";
 import { MENU_SHEET } from "./menu-recipe";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 /** Providers whose accounts are listed together on one card, each signed in on its own. */
 export type AccountGroup = "claude" | "chatgpt";
@@ -122,7 +123,7 @@ function AccountMenu({ group, instance, onRename }: { group: AccountGroup; insta
       <button type="button" onClick={() => setOpen((value) => !value)} disabled={busy} aria-haspopup="menu" aria-expanded={open}
         aria-label={t("accounts.menu", { name: engineDisplayName(instance) })}
         className="flex size-8 items-center justify-center rounded-lg text-ink-secondary outline-none hover:bg-control hover:text-ink focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50">
-        {busy ? <Loader2 size={14} className="animate-spin" /> : <MoreHorizontal size={16} />}
+        {busy ? <BusyOrb size={14} /> : <MoreHorizontal size={16} />}
       </button>
       {open && (
         <div role="menu" className={cn("absolute right-0 top-full z-40 mt-1 w-[220px] overflow-hidden text-[13px]", MENU_SHEET)}>
@@ -182,7 +183,7 @@ function RenameForm({ instance, onDone }: { instance: InstanceInfo; onDone: () =
           onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); onDone(); } }}
           className="min-w-0 flex-1 rounded-lg border border-hairline/40 bg-inset px-2.5 py-1.5 text-[13px] text-ink outline-none focus:border-accent-border disabled:opacity-50" />
         <button type="submit" disabled={saving || !name.trim()} className="rounded-lg bg-raised px-3 py-1.5 text-[12px] font-medium text-ink hover:bg-raised-hover disabled:opacity-50">
-          {saving ? <Loader2 size={13} className="animate-spin" /> : t("common.save")}
+          {saving ? <BusyOrb size={13} /> : t("common.save")}
         </button>
         <button type="button" onClick={onDone} disabled={saving} className="rounded-lg px-2.5 py-1.5 text-[12px] text-ink-secondary hover:bg-control">{t("common.cancel")}</button>
       </div>
@@ -316,7 +317,7 @@ export function AddAccount({ label, endpoint, extra, folder: offerFolder = false
       <div className="flex justify-end gap-2">
         <button type="button" onClick={() => { setOpen(false); setError(null); }} disabled={saving} className="rounded-lg px-3 py-1.5 text-[12px] text-ink-secondary hover:bg-control disabled:opacity-50">{t("common.cancel")}</button>
         <button type="submit" disabled={saving || !name.trim()} className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-semibold text-white hover:brightness-110 disabled:opacity-50">
-          {saving && <Loader2 size={13} className="animate-spin" />}{t("accounts.addSubmit")}
+          {saving && <BusyOrb size={13} />}{t("accounts.addSubmit")}
         </button>
       </div>
     </form>

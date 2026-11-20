@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Segmented, SettingsEmptyRow, SettingsGroup, SettingsLook, SettingsRows, SIMPLE_CARD } from "./SettingsPrimitives";
-import { ArrowLeft, ChevronRight, Download, Loader2 } from "lucide-react";
+import { ArrowLeft, ChevronRight, Download } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { activeLocale, documentLanguage, t } from "@/lib/i18n";
 import { listenLiveFrames } from "@/lib/live-events";
@@ -18,6 +18,7 @@ import { UsageCapsCard, type UsageCapView } from "./UsageCaps";
 import { TraceView } from "./usage/TraceView";
 import { LiveBadge, modelName } from "./usage/TraceWaterfall";
 import { UsageInsightsPanel, type InsightMetric } from "./usage/UsageInsights";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export type UsageGroupBy = "bot" | "model" | "user" | "day" | "engine" | "routine" | "department";
 const OTHER_GROUPINGS: readonly UsageGroupBy[] = ["model", "user", "department", "day", "engine", "routine"];
@@ -221,7 +222,7 @@ function WhereItWent({ range, version }: { range: { from: string; to: string }; 
               <GroupBars groupBy="bot" groups={byBot.groups} />
               <ModelLegend groups={byBot.groups} />
             </>
-          ) : <Loader2 size={14} className="animate-spin text-ink-secondary" />}
+          ) : <BusyOrb size={14} className="text-ink-secondary" />}
         </div>
         <div>
           <div role="tablist" aria-label={t("usage.history.groupBy")} className="-mt-1 mb-2 flex flex-wrap gap-1">
@@ -237,7 +238,7 @@ function WhereItWent({ range, version }: { range: { from: string; to: string }; 
               >{t(GROUP_LABEL_KEYS[option])}</button>
             ))}
           </div>
-          {byOther?.groupBy === other ? <GroupBars groupBy={other} groups={byOther.groups} /> : <Loader2 size={14} className="animate-spin text-ink-secondary" />}
+          {byOther?.groupBy === other ? <GroupBars groupBy={other} groups={byOther.groups} /> : <BusyOrb size={14} className="text-ink-secondary" />}
         </div>
       </div>
     </section>

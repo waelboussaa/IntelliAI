@@ -10,15 +10,7 @@ import {
 } from "react";
 import { t } from "@/lib/i18n";
 import { PairingFailureCheck } from "./RemoteAccessCheck";
-import {
-  ArrowLeft,
-  Check,
-  Loader2,
-  Mail,
-  QrCode,
-  ShieldCheck,
-  Smartphone,
-} from "lucide-react";
+import { ArrowLeft, Check, Mail, QrCode, ShieldCheck, Smartphone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { phonePairingLink } from "../../shared/pairing-link";
 import { codeUntil } from "@/lib/pairing-time";
@@ -71,6 +63,7 @@ import { PhoneSetupSignInRoutes } from "./PhoneSetupSignInRoutes";
 import { productName } from "../lib/brand";
 
 import type { CompanionBridge, CompanionState } from "../lib/companion-types";
+import { BusyOrb } from "@/components/WorkingIndicator";
 export type { CompanionBridge, CompanionRoute, CompanionState, PhoneDevice } from "../lib/companion-types";
 
 type AccountBridge = NonNullable<NonNullable<Window["ogb"]>["companionAccount"]>;
@@ -985,7 +978,7 @@ export function PhoneSetupFlowView({ controller }: { controller: PhoneSetupContr
     return (
       <div className="flex flex-col items-center py-8 text-center">
         <div className="flex size-14 items-center justify-center rounded-2xl bg-accent/12 text-accent">
-          <Loader2 size={25} className="animate-spin" />
+          <BusyOrb size={25} />
         </div>
         <h2 className="mt-4 text-[18px] font-semibold text-ink">
           {c.localFallback

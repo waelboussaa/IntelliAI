@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCheck, Loader2, Pause, Play, Share2, SlidersHorizontal, SquarePen, Trash2, Users } from "lucide-react";
+import { CheckCheck, Pause, Play, Share2, SlidersHorizontal, SquarePen, Trash2, Users } from "lucide-react";
 import { isPausedHere, setPaused } from "@/lib/bot-pause";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { cn } from "@/lib/cn";
@@ -7,6 +7,7 @@ import { departmentUnread, markDepartmentRead } from "@/lib/folder-read";
 import { t } from "@/lib/i18n";
 import { api, useStore } from "@/state/store";
 import { MENU_ITEM } from "./menu-recipe";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 /** A department's menu, from its line's ⋯ or a right-click on its name. */
 /** Reads every conversation of the department's bots and its group chats; shown only while something there is unread. */
@@ -27,7 +28,7 @@ function MarkDepartmentRead({ name, className, onDone }: { name: string; classNa
     }
   };
   return <button type="button" role="menuitem" data-team-mark-read className={className} disabled={reading} onClick={() => void read()}>
-    {reading ? <Loader2 size={16} className="animate-spin" /> : <CheckCheck size={16} />}{reading ? t("team.markingAllRead") : t("team.markAllRead")}
+    {reading ? <BusyOrb size={16} /> : <CheckCheck size={16} />}{reading ? t("team.markingAllRead") : t("team.markAllRead")}
   </button>;
 }
 
@@ -49,7 +50,7 @@ function PauseDepartment({ name, className, onDone }: { name: string; className:
     }
   };
   return <button type="button" role="menuitem" data-team-pause={paused ? "resume" : "pause"} className={className} disabled={saving} onClick={() => void toggle()}>
-    {saving ? <Loader2 size={16} className="animate-spin" /> : paused ? <Play size={16} /> : <Pause size={16} />}{t(paused ? "pause.resumeDepartment" : "pause.pauseDepartment")}
+    {saving ? <BusyOrb size={16} /> : paused ? <Play size={16} /> : <Pause size={16} />}{t(paused ? "pause.resumeDepartment" : "pause.pauseDepartment")}
   </button>;
 }
 

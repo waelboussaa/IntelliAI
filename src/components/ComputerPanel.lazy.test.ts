@@ -92,7 +92,7 @@ const open = async (bot: Bot) => {
   await settle();
 };
 const text = () => document.body.textContent ?? "";
-const spinning = () => document.querySelector(".animate-spin") !== null;
+const spinning = () => document.querySelector("[data-busy-orb]") !== null;
 const button = (label: string) => [...document.querySelectorAll("button")].find((candidate) => candidate.textContent?.trim() === label);
 
 beforeAll(() => {

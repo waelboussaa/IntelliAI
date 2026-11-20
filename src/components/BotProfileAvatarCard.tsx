@@ -1,4 +1,4 @@
-import { ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { ImagePlus, Trash2 } from "lucide-react";
 
 import type { Bot } from "@/state/store";
 import { cn } from "@/lib/cn";
@@ -19,6 +19,7 @@ import { AvatarFraming, OrganizationAvatarIcons, RESET_MASCOT_PATCH, useAvatarIm
 import { t } from "@/lib/i18n";
 import { bodyName, colorName, expressionName, festivalName } from "@/lib/mascot-names";
 import { MascotFaceColorPicker } from "./MascotFaceColorPicker";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export function BotProfileAvatarCard({
   bot,
@@ -76,7 +77,7 @@ export function BotProfileAvatarCard({
             disabled={busy}
             className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-control px-3 py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50"
           >
-            {uploading ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
+            {uploading ? <BusyOrb size={14} /> : <ImagePlus size={14} />}
             {t("botIdentity.uploadImage")}
           </button>
           {bot.avatarUrl && (

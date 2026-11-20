@@ -2,7 +2,7 @@
 // authorization.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fromMarkdown } from "mdast-util-from-markdown";
-import { ChevronDown, ChevronUp, Download, Film, LoaderCircle, Music, Play, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Download, Film, Music, Play, X } from "lucide-react";
 import { attachmentBasename, PREVIEW_MAX_BYTES, type TranscriptFileAttachment, type TranscriptImageAttachment } from "@/lib/composer-attachments";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -19,6 +19,7 @@ import {
   type PreviewImage,
 } from "./AttachmentPreview";
 import { useRevealOriginalMenu } from "./RevealOriginalMenu";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export interface GalleryFile extends TranscriptFileAttachment {
   linked?: boolean;
@@ -317,7 +318,7 @@ function VideoAttachment({ file, message }: { file: GalleryFile; message: Messag
             aria-label={t("attach.previewVideo", { name: file.name })}
             className={`flex size-full flex-col items-center justify-center gap-2 p-3 text-center text-ink-secondary transition-colors hover:bg-raised/60 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60 ${tooLarge ? "disabled:cursor-default" : "disabled:cursor-wait"} disabled:hover:bg-transparent`}
           >
-            {loading ? <LoaderCircle size={24} className="animate-spin" /> : <Play size={24} />}
+            {loading ? <BusyOrb size={24} /> : <Play size={24} />}
             <span className="text-[12px]">{loading ? t("attach.videoLoading") : error && !tooLarge ? t("chat.retry") : t("attach.loadVideo")}</span>
             {!error && !loading && <span className="text-[11px]">{t("attach.videoHintStreams")}</span>}
           </button>
@@ -421,7 +422,7 @@ function AudioAttachment({ file, message }: { file: GalleryFile; message: Messag
           : (
             <button type="button" disabled={loading} onClick={() => void load()} aria-label={t("attach.previewAudio", { name: file.name })}
               className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent transition-colors hover:bg-accent/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:cursor-wait">
-              {loading ? <LoaderCircle size={14} className="animate-spin" /> : <Play size={13} fill="currentColor" />}
+              {loading ? <BusyOrb size={14} /> : <Play size={13} fill="currentColor" />}
             </button>
           )}
         <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-ink" title={file.name}>{file.name}</span>

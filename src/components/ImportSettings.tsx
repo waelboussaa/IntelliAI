@@ -1,6 +1,6 @@
 // Settings → Import: everything that brings work in from elsewhere, in one place. "From your AI apps" brings the skills
 // and MCP servers another AI tool keeps on this computer.
-import { BookOpen, Check, ChevronDown, Info, Loader2, Plug } from "lucide-react";
+import { BookOpen, Check, ChevronDown, Info, Plug } from "lucide-react";
 import { useContext, useEffect, useState, type ReactNode } from "react";
 import { SettingRow, SettingsLook, SettingsMark, SettingsRows, Switch } from "./SettingsPrimitives";
 
@@ -13,6 +13,7 @@ import { detectionCount, detectionSources, type SetupDetection, type SetupImport
 import { GrokBotMark } from "./GrokBotMark";
 import { GrokMoveDialog } from "./lazy-screens";
 import { ClaudeMark, CodexMark, CursorMark, PresetProviderMark } from "./ProviderIcons";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 function SourceMarks({ sources }: { sources: readonly SetupSource[] }) {
   const marks = [...new Set(sources.map((source) => (source === "claudeDesktop" ? "claudeCode" : source)))];
@@ -110,7 +111,7 @@ export function AiAppsImportView({ local, detection, chosen, status, result, onC
   let body;
   if (!local) body = <p className="text-[13px] text-ink-secondary">{t("settings.import.appsLocalOnly")}</p>;
   else if (detection === undefined) {
-    body = <p className="flex items-center gap-2 text-[13px] text-ink-secondary"><Loader2 size={14} className="animate-spin" />{t("settings.import.appsLooking")}</p>;
+    body = <p className="flex items-center gap-2 text-[13px] text-ink-secondary"><BusyOrb size={14} />{t("settings.import.appsLooking")}</p>;
   } else if (result) {
     const { line, notes, done } = importOutcome(result);
     body = (
@@ -143,7 +144,7 @@ export function AiAppsImportView({ local, detection, chosen, status, result, onC
         </div>
         {status === "failed" && <p role="alert" className="mt-3 text-[13px] text-danger">{t("onboarding.import.error")}</p>}
         <button onClick={onBring} disabled={working || !(chosen.skills || chosen.tools)} className={cn(buttonClass, !settings && "mt-3")}>
-          {working && <Loader2 size={14} className="animate-spin" />}
+          {working && <BusyOrb size={14} />}
           {working ? t("onboarding.import.bringing") : t("onboarding.import.bring")}
         </button>
       </>

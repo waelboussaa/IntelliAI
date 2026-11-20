@@ -1,6 +1,7 @@
 import type { ReactNode, Ref } from "react";
 import { Check, ChevronLeft, ChevronRight, Trash2, type LucideIcon } from "lucide-react";
 
+import { LiquidPill, useLiquidPill } from "@/components/LiquidPill";
 import { cn } from "@/lib/cn";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { MAUS_COLORS, type MausColor } from "@/lib/mascot";
@@ -202,8 +203,10 @@ export function Segmented<V extends string>({ options, value, onChange, label, a
   label: string;
   attr: string;
 }) {
+  const liquid = useLiquidPill();
   return (
-    <div role="group" aria-label={label} className="flex w-full rounded-full bg-ink/[0.05] p-[3px]">
+    <div role="group" aria-label={label} className="relative flex w-full rounded-full bg-ink/[0.05] p-[3px]">
+      {liquid && <LiquidPill index={options.findIndex((option) => option.value === value)} fill="var(--color-ink)" opacity={0.14} />}
       {options.map((option) => (
         <button
           key={option.value}
@@ -214,8 +217,8 @@ export function Segmented<V extends string>({ options, value, onChange, label, a
           title={option.tooltip}
           onClick={() => onChange(option.value)}
           className={cn(
-            "min-w-0 flex-auto truncate whitespace-nowrap rounded-full px-1.5 py-1.5 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-            value === option.value ? "bg-ink/[0.14] text-ink" : "text-ink-secondary enabled:hover:text-ink",
+            "relative min-w-0 flex-auto truncate whitespace-nowrap rounded-full px-1.5 py-1.5 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+            value === option.value ? cn("text-ink", !liquid && "bg-ink/[0.14]") : "text-ink-secondary enabled:hover:text-ink",
           )}
         >
           {option.label}

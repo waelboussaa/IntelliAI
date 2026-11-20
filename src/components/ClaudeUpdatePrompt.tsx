@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Check, Copy, Download, Loader2, RefreshCw, X } from "lucide-react";
+import { Check, Copy, Download, RefreshCw, X } from "lucide-react";
 
 import { t } from "@/lib/i18n";
 import { useCopyFeedback } from "@/lib/copy-text";
 import { api, useStore, type InstanceInfo } from "@/state/store";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const UPDATE_COMMAND = "claude update";
 
@@ -77,7 +78,7 @@ export function ClaudeUpdatePrompt({
       )}
       {phase.kind === "updating" && (
         <p className="flex items-center gap-2 text-ink-secondary" aria-live="polite">
-          <Loader2 size={13} className="animate-spin" aria-hidden="true" /> {t("chat.claudeUpdate.updating")}
+          <BusyOrb size={13} /> {t("chat.claudeUpdate.updating")}
         </p>
       )}
       {phase.kind === "updated" && (

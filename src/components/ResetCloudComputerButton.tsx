@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Loader2, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { api } from "@/state/store";
 import { busyBoatView } from "@/lib/local-computer";
 import { t } from "@/lib/i18n";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export interface CloudResetView {
   computer: string | null | undefined;
@@ -63,7 +64,7 @@ export function ResetCloudComputerButton({ botId, botName, view, onReset }: {
         aria-busy={resetting}
         className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-control px-3 py-1.5 text-[12px] text-ink hover:bg-raised-hover disabled:opacity-60"
       >
-        {resetting ? <Loader2 size={12} className="animate-spin" /> : <RotateCcw size={12} />}
+        {resetting ? <BusyOrb size={12} /> : <RotateCcw size={12} />}
         {t("computer.reset.button")}
       </button>}
       {note && <p role="status" className="text-[12px] text-ink-secondary">{note}</p>}

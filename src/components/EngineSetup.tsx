@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, Check, Copy, Download, ExternalLink, KeyRound, Loader2, LogIn, TerminalSquare, X } from "lucide-react";
+import { AlertTriangle, Check, Copy, Download, ExternalLink, KeyRound, LogIn, TerminalSquare, X } from "lucide-react";
 import { api, ApiError, type InstanceInfo, useStore } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { useSignInStarted } from "@/lib/connect-ai-events";
@@ -18,6 +18,7 @@ import { keyEntry, keyForInstance, type KeyId } from "./keys/key-catalog";
 import { openKeySettings } from "./keys/key-focus";
 import { KeyRow, SavedKeyLine } from "./keys/KeyRow";
 import { OllamaStatusLine } from "./OllamaStatusLine";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export function needsSignIn(instance: InstanceInfo | undefined): boolean {
   return instance?.snapshot.state === "available" && instance.snapshot.authenticated === false;
@@ -194,7 +195,7 @@ function ServerEngineInstall({ instance, mode, command, quiet = false }: { insta
         className={cn("flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-[13px] font-semibold disabled:cursor-wait disabled:opacity-70",
           quiet ? "bg-control text-ink hover:bg-raised-hover" : "ui-button-primary bg-accent text-white hover:brightness-110")}
       >
-        {busy ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+        {busy ? <BusyOrb size={14} /> : <Download size={14} />}
         {busy
           ? t("engineSetup.serverInstalling")
           : t(mode === "update" ? "engineSetup.serverUpdate" : "engineSetup.serverInstall", { name: engineDisplayName(instance) })}
@@ -370,7 +371,7 @@ function ManagedEngineSetup({ instance, signInOnly }: { instance: InstanceInfo; 
           onClick={() => void install()}
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:brightness-110 disabled:cursor-wait disabled:opacity-70"
         >
-          {busy === "install" ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+          {busy === "install" ? <BusyOrb size={14} /> : <Download size={14} />}
           {busy === "install" ? t("engineSetup.installing") : managed.label}
         </button>
         <p className="mt-1.5 text-center text-[11px] text-ink-tertiary">
@@ -391,7 +392,7 @@ function ManagedEngineSetup({ instance, signInOnly }: { instance: InstanceInfo; 
         onClick={() => void signIn()}
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:brightness-110 disabled:cursor-wait disabled:opacity-70"
       >
-        {busy === "signin" ? <Loader2 size={14} className="animate-spin" /> : <LogIn size={14} />}
+        {busy === "signin" ? <BusyOrb size={14} /> : <LogIn size={14} />}
         {busy === "signin"
           ? t("engineSetup.startingGoogle")
           : flow
@@ -537,7 +538,7 @@ function CheckEnginesAgain() {
   const [busy, setBusy] = useState(false);
   return (
     <button type="button" disabled={busy} className="ui-button" onClick={() => { setBusy(true); void refreshInstances().finally(() => setBusy(false)); }}>
-      {busy && <Loader2 size={12} className="animate-spin" aria-hidden="true" />}
+      {busy && <BusyOrb size={12} />}
       {t("common.checkAgain")}
     </button>
   );

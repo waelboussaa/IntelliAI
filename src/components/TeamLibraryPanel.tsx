@@ -8,7 +8,7 @@ import { COMMUNITY_REPOSITORY_URL, type TemplateDetails } from "../../shared/sha
 import type { Routine } from "@/lib/routines";
 import { openExternalLink } from "@/lib/app-links";
 import { api, useStore, type Bot, type Group } from "@/state/store";
-import { ArrowLeft, Check, ExternalLink, Github, Loader2, Plus, Search, Users, X } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, Github, Plus, Search, Users, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { catalogCopy, catalogMatches, type TeamCatalog, type TeamCatalogEntry } from "@/lib/team-catalog";
@@ -16,6 +16,7 @@ import { catalogCopy, catalogMatches, type TeamCatalog, type TeamCatalogEntry } 
 import { ReadyBotGallery } from "./ReadyBotGallery";
 import { OrgLibraryTab } from "./TeamLibraryPanelOrg";
 import { TemplateDetailsBody } from "./TemplateCard";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export interface TeamImportResult {
   name: string;
@@ -286,7 +287,7 @@ export function TeamLibraryPanel({
               {pending.org ? (
                 orgCardAction(pending.org) === "add" ? (
                   <button onClick={() => void addOrgPackage(pending.org!)} disabled={importing} aria-label={t("orgLibrary.addAria", { name: pending.org.name })} className={primary}>
-                    {importing && <Loader2 size={15} className="animate-spin" />}
+                    {importing && <BusyOrb size={15} />}
                     {importing ? t("orgLibrary.adding") : t("orgLibrary.add")}
                   </button>
                 ) : (
@@ -296,7 +297,7 @@ export function TeamLibraryPanel({
                 )
               ) : (
                 <button onClick={() => void importTeam(pending.manifest, pending.details.name)} disabled={importing} className={primary}>
-                  {importing && <Loader2 size={15} className="animate-spin" />}
+                  {importing && <BusyOrb size={15} />}
                   {importing ? t("templates.importing") : t("templates.addTeam")}
                 </button>
               )}
@@ -337,7 +338,7 @@ export function TeamLibraryPanel({
               {error && <div role="alert" className="mb-3 rounded-lg bg-danger/10 px-3 py-2 text-[13px] text-danger">{error}</div>}
               {catalogLoading && (
                 <div className="flex items-center justify-center gap-2 py-24 text-[13px] text-ink-secondary">
-                  <Loader2 size={16} className="animate-spin" /> {t("templates.loading")}
+                  <BusyOrb size={16} /> {t("templates.loading")}
                 </div>
               )}
               {!catalogLoading && catalogError && (
@@ -370,7 +371,7 @@ export function TeamLibraryPanel({
                           aria-label={busySlug === entry.slug ? undefined : t("orgLibrary.addAria", { name: copy.name })}
                           className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-raised px-3 text-[13px] font-medium text-ink hover:bg-raised-hover disabled:opacity-40"
                         >
-                          {busySlug === entry.slug ? <Loader2 size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <Plus size={14} aria-hidden="true" />}
+                          {busySlug === entry.slug ? <BusyOrb size={14} /> : <Plus size={14} aria-hidden="true" />}
                           {busySlug === entry.slug ? t("templates.loadingShort") : t("common.add")}
                         </button>
                       </article>

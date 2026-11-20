@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { Check, Loader2, Mail, MoreHorizontal, Plus } from "lucide-react";
+import { Check, Mail, MoreHorizontal, Plus } from "lucide-react";
 
 import { api } from "@/state/store";
 import { t } from "@/lib/i18n";
 import type { EmailConnectAnswer, EmailConnectRequest, EmailServerFields, EmailSignInHint, EmailStatus } from "../../shared/email";
 import { EMAIL_FIELD, EMAIL_LINK, EMAIL_PILL, EmailCheckLines, EmailMailbox, EmailSignInNote, OutgoingServerInputs } from "./EmailMailbox";
 import { SidebarPopoverMenu } from "./SidebarPopoverMenu";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export function EmailIcon() {
   return (
@@ -77,7 +78,7 @@ export function EmailConnectForm({ initialAddress = "", submit, reading, fieldCl
       {refusal && (refusal.signIn ? <EmailSignInNote hint={refusal.signIn} /> : <p role="alert" className="text-[12px] text-danger">{refusal.error}</p>)}
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" disabled={busy || !address.trim() || !password} className={submitClassName} style={submitStyle}>
-          {busy ? <Loader2 size={14} className="animate-spin" /> : t("connectors.action.connect")}
+          {busy ? <BusyOrb size={14} /> : t("connectors.action.connect")}
         </button>
         {!needsServer && !busy && <button type="button" onClick={() => setNeedsServer(true)} className={EMAIL_LINK}>{t("email.typeServer")}</button>}
       </div>
@@ -147,7 +148,7 @@ export function EmailCard({ refreshKey = 0, onConnection }: {
         {status === null ? (
           loadFailed
             ? <button type="button" onClick={() => void load()} className={EMAIL_PILL}>{t("connectors.action.retry")}</button>
-            : <button type="button" disabled className={EMAIL_PILL} aria-label={t("common.checking")}><Loader2 size={14} className="animate-spin" /></button>
+            : <button type="button" disabled className={EMAIL_PILL} aria-label={t("common.checking")}><BusyOrb size={14} /></button>
         ) : (
           <div className="flex shrink-0 items-center gap-1.5">
             {(!connected || open) && <button type="button" onClick={() => { setOpen(!open); setError(null); }} className={EMAIL_PILL} aria-expanded={open}>{open ? t("common.cancel") : t("connectors.action.connect")}</button>}

@@ -716,7 +716,7 @@ describe("the model picker in Simple mode", () => {
     expect(html).toContain('role="status"');
     expect(html).not.toContain("Check again");
     expect(other(reading)).toMatch(/data-simple-refresh="true"[^>]* disabled=""/);
-    expect(other(reading)).toContain("animate-spin");
+    expect(other(reading)).toContain("data-busy-orb");
     arrive();
     await vi.waitFor(() => expect(region(menu(render(forBot).html), 'data-simple-provider="chatgpt"', 'data-simple-provider="chatgpt-work"')).toContain("Check again"));
     expect(other(menu(render(forBot).html))).not.toMatch(/data-simple-refresh="true"[^>]* disabled=""/);

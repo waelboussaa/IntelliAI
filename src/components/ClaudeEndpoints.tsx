@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
 import { api, useStore, type InstanceInfo } from "@/state/store";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { KEY_FIELD } from "./keys/KeyRow";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 type Engine = "claude" | "codex";
 // Placeholders only: an Anthropic key already has its own engine in Settings → Keys. An empty Codex URL means OpenAI.
@@ -91,7 +92,7 @@ function EndpointForm({ instance, engine, onDone }: { instance?: InstanceInfo; e
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onDone} disabled={saving} className="rounded-lg px-3 py-1.5 text-[12px] text-ink-secondary hover:bg-control disabled:opacity-50">{t("common.cancel")}</button>
         <button type="submit" disabled={saving || !ready} className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-semibold text-white hover:brightness-110 disabled:opacity-50">
-          {saving && <Loader2 size={13} className="animate-spin" />}{t("common.save")}
+          {saving && <BusyOrb size={13} />}{t("common.save")}
         </button>
       </div>
     </form>
@@ -134,7 +135,7 @@ function EndpointRow({ instance, onEdit }: { instance: InstanceInfo; onEdit: () 
           title={usedBy > 0 ? t("accounts.inUse", { count: String(usedBy) }) : t("accounts.remove")}
           aria-label={t("claudeEndpoints.remove", { name: instance.displayName })}
           className="flex size-8 shrink-0 items-center justify-center rounded-lg text-danger hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50">
-          {removing ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+          {removing ? <BusyOrb size={14} /> : <Trash2 size={14} />}
         </button>
       </div>
       {error && <p role="alert" className="mt-1 text-[12px] text-danger">{error}</p>}

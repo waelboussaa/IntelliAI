@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { AppWindow, CircleAlert, CircleCheck, Info, Loader2, RotateCw } from "lucide-react";
+import { AppWindow, CircleAlert, CircleCheck, Info, RotateCw } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { intlLocale, t } from "@/lib/i18n";
 import { openExternalLink } from "@/lib/app-links";
 import type { AppDoneState, AppNetwork } from "../../../shared/app";
 import { ASK_CHIP, ASK_CHIP_IDLE, ASK_QUIET_BUTTON } from "../AskCard";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const PAGE_ICON = "flex shrink-0 text-ink-secondary";
 export const APP_SURFACE = "w-full overflow-hidden rounded-2xl bg-composer ring-1 ring-composer-ring";
@@ -183,7 +184,7 @@ export function AppPlaceholder({ height, loading, open, label, children }: {
       {children}
       {loading && slow && (
         <span role="status" className="flex items-center gap-1.5 text-[13px] text-ink-tertiary">
-          <Loader2 aria-hidden="true" size={14} className="animate-spin motion-reduce:animate-none" />
+          <BusyOrb size={14} />
           {t("app.loading")}
         </span>
       )}

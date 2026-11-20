@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { ArrowRightLeft, Loader2 } from "lucide-react";
+import { ArrowRightLeft } from "lucide-react";
 import { ipcErrorText, teamMoveLine } from "@/lib/cloud-send";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import type { TeamMoveView } from "../../../electron/team-move.mjs";
 import { CARD, CARD_IDLE, CardIcon, SECONDARY } from "./parts";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const POLL_MS = 3_000;
 type Bringable = { id: string; name: string; stays?: "default" | "chief" | "last" };
@@ -56,7 +57,7 @@ export function BringMyCloud() {
       </li>)}
     </ul>
     {line && <span role="status" data-bring-line={line.kind} className="inline-flex items-center gap-2 text-[13px] text-ink-secondary">
-      {line.kind === "sending" && <Loader2 size={14} aria-hidden="true" className="animate-spin" />}<span dir="auto">{line.text}</span>
+      {line.kind === "sending" && <BusyOrb size={14} />}<span dir="auto">{line.text}</span>
     </span>}
     {error && <span role="alert" className="text-[13px] text-danger">{error}</span>}
   </div>;

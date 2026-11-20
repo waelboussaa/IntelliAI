@@ -1,8 +1,9 @@
-import { AlertTriangle, Loader2, Server, Trash2 } from "lucide-react";
+import { AlertTriangle, Server, Trash2 } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { Card } from "./SettingsPrimitives";
 import { KeysLink } from "./keys/KeysLink";
+import { BusyOrb } from "@/components/WorkingIndicator";
 import {
   computerStateLabel,
   vpsComputerInventoryStateKind,
@@ -81,7 +82,7 @@ export function VpsComputersCard({
         )}
         {loading && instances.length === 0 ? (
           <div className="flex items-center gap-2 px-3 py-4 text-[13px] text-ink-secondary">
-            <Loader2 size={13} className="animate-spin" /> {t("vm.vps.checkingList")}
+            <BusyOrb size={13} /> {t("vm.vps.checkingList")}
           </div>
         ) : unavailableReason && instances.length === 0 ? (
           <div className="flex items-center gap-2 px-3 py-4 text-[13px] text-ink-secondary">
@@ -144,7 +145,7 @@ export function VpsComputersCard({
                 title={t("vm.vps.removeTitle")}
                 className="flex shrink-0 items-center gap-1.5 rounded-lg bg-danger/10 px-2.5 py-1.5 text-[12px] font-medium text-danger hover:bg-danger/15 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {removing ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}
+                {removing ? <BusyOrb size={12} /> : <Trash2 size={12} />}
                 {t("vm.vps.remove")}
               </button>
             </div>

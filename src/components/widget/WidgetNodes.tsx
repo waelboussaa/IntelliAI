@@ -1,5 +1,5 @@
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
-import { Check, LoaderCircle } from "lucide-react";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { imeComposing } from "@/lib/send-key";
 import { widgetNumber, widgetString, type WidgetNode } from "../../../shared/widget";
@@ -9,6 +9,7 @@ import { WidgetBadge, WidgetImage, WidgetProgress } from "./WidgetContent";
 import { useWidgetForm, widgetActionUrl, widgetCanPress, widgetFieldId, WidgetButton, WidgetGlyph, type WidgetForm } from "./WidgetControls";
 import { WIDGET_CAPTION, WIDGET_FIELD_TYPES, WidgetFieldView } from "./WidgetFields";
 import { WidgetTable } from "./WidgetTable";
+import { BusyOrb } from "@/components/WorkingIndicator";
 import {
   ALIGN, BACKGROUND, boxStyle, CAPTION_SIZE, ICON_SIZE, INK, JUSTIFY, kids, TEXT_ALIGN, TEXT_SIZE, TITLE_SIZE, WEIGHT, widthStyle,
 } from "./widget-style";
@@ -157,7 +158,7 @@ export function WidgetListRow({ node }: { node: WidgetNode }) {
   ));
   if (!entry) return <div className={shape} style={style}>{content}</div>;
   const pressed = form.pendingRef === node.id
-    ? <LoaderCircle aria-hidden="true" size={14} className="shrink-0 animate-spin text-ink-tertiary" />
+    ? <BusyOrb size={14} className="shrink-0 text-ink-tertiary" />
     : form.sentRef === node.id ? <Check aria-hidden="true" size={14} className="shrink-0 text-success" /> : null;
   const className = cn(shape, "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus", live ? "group/row cursor-pointer hover:bg-inset active:bg-inset" : "cursor-default");
   const shared = { "data-widget-ref": node.id, "aria-busy": form.pendingRef === node.id || undefined, title: widgetActionUrl(entry), className, style };

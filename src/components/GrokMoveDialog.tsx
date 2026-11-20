@@ -1,4 +1,4 @@
-import { Check, Copy, ExternalLink, FileUp, Loader2, X } from "lucide-react";
+import { Check, Copy, ExternalLink, FileUp, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { track } from "@/lib/analytics";
@@ -10,6 +10,7 @@ import { t } from "@/lib/i18n";
 import { localSetupImport } from "@/lib/setup-import";
 import { api, useStore } from "@/state/store";
 import { GROK_EXPORT_MAX_CHARS, GROK_EXPORT_PROMPT, parseGrokExport, type GrokBot } from "../../shared/grok-import";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const PRIMARY = "ui-button ui-button-primary min-h-9 px-4 text-[14px]";
 const SECONDARY = "ui-button min-h-9 px-4 text-[14px]";
@@ -90,7 +91,7 @@ function ConnectGrokBot({ url, stopped, names, error, busy, onConnect, onUse }: 
           {stopped && <p role="status" data-grok-move-stopped className={LINE}>{t("grokMove.connect.stopped")}</p>}
           {arrived}
           <button type="button" data-grok-move-connect-start disabled={busy} onClick={onConnect} className={cn(SECONDARY, "mt-1 inline-flex items-center gap-2")}>
-            {busy && <Loader2 size={15} className="animate-spin" />}{t("grokMove.connect.start")}
+            {busy && <BusyOrb size={15} />}{t("grokMove.connect.start")}
           </button>
         </>
       )}
@@ -335,7 +336,7 @@ export function GrokMoveDialog({ onClose, inline = false }: { onClose: () => voi
             <>
               <button type="button" disabled={importing} onClick={() => setPreview(null)} className={SECONDARY}>{t("grokMove.back")}</button>
               <button type="button" data-grok-move-import disabled={importing || !preview.plans.length} onClick={() => void start()} className={cn(PRIMARY, "inline-flex items-center gap-2")}>
-                {importing && <Loader2 size={15} className="animate-spin" />}
+                {importing && <BusyOrb size={15} />}
                 {importing ? t("grokMove.importing") : t("grokMove.import")}
               </button>
             </>

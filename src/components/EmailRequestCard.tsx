@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
-import { LockKeyhole, Loader2, Mail } from "lucide-react";
+import { LockKeyhole, Mail } from "lucide-react";
 
 import { api } from "@/state/store";
 import { cn } from "@/lib/cn";
@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 import type { EmailAccountView, EmailOutgoingFields, EmailStatus } from "../../shared/email";
 import { ASK_FIELD, AskCard } from "./AskCard";
 import { EMAIL_FIELD, EMAIL_PILL, EmailMailbox, OutgoingServerInputs } from "./EmailMailbox";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 /** A bot's card for a connected mailbox that can't send: its outgoing server and sending sign-in, checked before it is kept.
  * `submit` answers why it still can't send, or null once it does. */
@@ -34,7 +35,7 @@ export function EmailOutgoingRequestForm({ address, initial, submit, fieldClassN
       <OutgoingServerInputs value={fields} onChange={setFields} className={fieldClassName} disabled={busy} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <button type="submit" disabled={busy} className={submitClassName} style={submitStyle}>
-          {busy ? <Loader2 size={14} className="animate-spin" /> : <LockKeyhole size={14} />}
+          {busy ? <BusyOrb size={14} /> : <LockKeyhole size={14} />}
           {t("chat.secret.save")}
         </button>
         <span className="flex items-center gap-1 text-[12px] text-ink-tertiary"><LockKeyhole size={11} /> {t("secretCard.email")}</span>

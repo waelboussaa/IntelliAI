@@ -16,6 +16,7 @@ import { BrowserPanel, type BrowserSignIn } from "./BrowserPanel";
 import { SignInBanner } from "./SignInRequestCard";
 import { openProviderDesktop } from "./computer-takeover";
 import { LocalizedPanelError, panelErrorText } from "@/lib/computer-messages";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 function viewerAddress(raw: unknown): string {
   if (typeof raw !== "string" || !raw) throw new Error(t("remoteDesktop.noLink"));
@@ -277,7 +278,7 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
           {frame ? (
             <img src={frame} alt={t("remoteDesktop.previewAlt", { name: bot.name })} className="h-full w-full object-contain" />
           ) : previewPending ? (
-            <Loader2 size={22} className="animate-spin text-ink-secondary" />
+            <BusyOrb size={22} className="text-ink-secondary" />
           ) : (
             <div className="flex flex-col items-center gap-2 text-ink-secondary">
               <ImageOff size={24} />
@@ -302,7 +303,7 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
           disabled={pending}
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-[13px] font-medium text-white hover:brightness-110 disabled:opacity-50"
         >
-          {pending ? <Loader2 size={15} className="animate-spin" /> : <Monitor size={15} />}
+          {pending ? <BusyOrb size={15} /> : <Monitor size={15} />}
           {t(pending ? "settings.updates.opening" : "computer.takeControl")}
         </button>
         {error && (
@@ -332,7 +333,7 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
               onClick={() => dispatch({ type: "showRoutines" })}
               className="mt-3 flex w-full items-center gap-2 rounded-lg border border-accent/25 bg-accent/10 px-3 py-2 text-left text-[12px] text-accent hover:bg-accent/15"
             >
-              <Loader2 size={13} className={activeRoutineRun.status === "queued" ? "" : "animate-spin"} />
+              {activeRoutineRun.status === "queued" ? <Loader2 size={13} /> : <BusyOrb size={13} />}
               <span className="min-w-0 flex-1 truncate">
                 {activeRoutineRun.routineName} · {t(activeRoutineRun.status === "waiting" ? "computer.routines.needsYou" : activeRoutineRun.status === "queued" ? "computer.runStatus.queued" : "computer.runStatus.running")}
               </span>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowDown, ArrowDownToLine, Loader2, PackageOpen, RefreshCw, X } from "lucide-react";
+import { ArrowDown, ArrowDownToLine, PackageOpen, RefreshCw, X } from "lucide-react";
 
 import { updaterMessage, useUpdaterState, type UpdaterState } from "@/lib/updater";
 import { releaseHighlights } from "@/lib/release-highlights";
@@ -9,6 +9,7 @@ import { productName } from "../lib/brand";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useDesktopCapabilities, windowFramed } from "./DesktopCapabilities";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export function updateIndicatorShown(state: UpdaterState | null): boolean {
   return Boolean(state && ["downloading", "preparing", "downloaded", "installing"].includes(state.status));
@@ -164,7 +165,7 @@ export function UpdateCard({
           ? t("update.card.tryAgain")
           : handoff ? t("settings.updates.install") : t("update.card.restart");
   const primaryIcon = installing || (downloading && percent == null) || status === "preparing"
-    ? <Loader2 size={14} className="animate-spin" aria-hidden />
+    ? <BusyOrb size={14} />
     : downloading
       ? <ArrowDown size={14} aria-hidden />
       : handoff ? <PackageOpen size={14} aria-hidden /> : <RefreshCw size={14} aria-hidden />;

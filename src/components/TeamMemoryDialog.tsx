@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Brain, Check, Loader2, Pin, Plus, Trash2, X } from "lucide-react";
+import { Brain, Check, Pin, Plus, Trash2, X } from "lucide-react";
 
 
 import { api } from "@/state/store";
@@ -8,6 +8,7 @@ import { intlLocale, t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { cn } from "@/lib/cn";
 import { Select } from "./Select";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 type Kind = "person" | "place" | "decision" | "term";
 
@@ -171,7 +172,7 @@ export function TeamMemoryDialog({ section, label, onClose }: { section: string;
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-8">
           {entries === null && !error && (
             <div className="flex min-h-[200px] items-center justify-center text-ink-secondary">
-              <Loader2 size={20} className="animate-spin" aria-label={t("teamMemory.loading")} />
+              <BusyOrb size={20} label={t("teamMemory.loading")} />
             </div>
           )}
           {entries && <p className="mb-3 text-[12px] text-ink-secondary">{t("teamMemory.loadedSummary", { loaded: loadedIds.length, total: entries.filter(entry => entry.status === "accepted").length })}</p>}

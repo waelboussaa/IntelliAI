@@ -9,21 +9,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import {
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  ExternalLink,
-  Eye,
-  FileText,
-  FolderOpen,
-  ImageOff,
-  LoaderCircle,
-  Maximize2,
-  RotateCcw,
-  X,
-} from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Download, ExternalLink, Eye, FileText, FolderOpen, ImageOff, Maximize2, RotateCcw, X } from "lucide-react";
 
 import {
   attachmentBasename,
@@ -38,6 +24,7 @@ import { CopyImageButton } from "./CopyImageButton";
 import { FilePreviewButton } from "./FilePreviewButton";
 import { chipNameAction, SaveIconButton, useHtmlPreview } from "./HtmlFilePreview";
 import { ImageLoading } from "./ImageLoading"; import { openLinkedFolder } from "./RevealOriginalMenu";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export interface PreviewImage {
   src: string;
@@ -381,7 +368,7 @@ function MessageFolderFile({ folderPath, name, bytes, message }: {
         className="inline-flex min-h-8 min-w-0 items-center gap-1 break-all text-start text-accent underline decoration-accent/40 hover:decoration-accent disabled:cursor-wait"
       >
         {save.state === "saving" ? (
-          <LoaderCircle size={12} className="shrink-0 animate-spin" aria-hidden="true" />
+          <BusyOrb size={12} className="shrink-0" />
         ) : save.state === "saved" ? (
           <Check size={12} className="shrink-0 text-success" aria-hidden="true" />
         ) : (
@@ -599,7 +586,7 @@ export function AttachmentPreviewDialog({
           {!loaded && !failed && (
             <div className="absolute inset-4 flex animate-pulse items-center justify-center rounded-xl bg-white/[0.055] sm:inset-8" role="status">
               <span className="flex items-center gap-2 text-[13px] text-white/55">
-                <LoaderCircle size={17} className="animate-spin" /> {t("attach.imageLoading")}
+                <BusyOrb size={17} /> {t("attach.imageLoading")}
               </span>
             </div>
           )}
@@ -925,7 +912,7 @@ export function AttachedFileChip({ file, message, linked = false, compact = fals
           <FileText size={14} className="shrink-0" aria-hidden="true" />
           <span className="min-w-0 flex-1 truncate text-ink">{file.name}</span>
           {preview.opens ? <Eye size={13} className="shrink-0" /> : save.state === "saving" ? (
-            <LoaderCircle size={13} className="shrink-0 animate-spin" />
+            <BusyOrb size={13} className="shrink-0" />
           ) : save.state === "saved" ? (
             <Check size={13} className="shrink-0 text-success" />
           ) : failed ? (
@@ -996,7 +983,7 @@ function CompactFileChip({ file, message, linked, save, preview, className }: {
           <FileText size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
           {name}
           {preview.opens ? <Eye size={13} strokeWidth={1.75} className="shrink-0" aria-hidden="true" /> : save.state === "saving" ? (
-            <LoaderCircle size={13} className="shrink-0 animate-spin" aria-hidden="true" />
+            <BusyOrb size={13} className="shrink-0" />
           ) : save.state === "saved" ? (
             <Check size={13} className="shrink-0 text-success" aria-hidden="true" />
           ) : failed ? (

@@ -1,11 +1,12 @@
 // A sign-in whose engine opens the person's browser itself (Mistral Vibe's ACP authenticate): the app starts the
 // flow, then only polls until the engine reports it done — there is no link or code to show.
 import { useEffect, useRef, useState } from "react";
-import { Loader2, LogIn } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { api, useStore } from "@/state/store";
 import { intlLocale, t } from "@/lib/i18n";
 import { engineSignedIn } from "@/lib/product-events";
 import { deviceFlowUnavailable, type DeviceSignInStatus } from "./DeviceSignIn";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 function ended(phase: "failed" | "expired"): DeviceSignInStatus {
   return {
@@ -132,14 +133,14 @@ export function EngineBrowserSignIn({ instanceId, autoStart = false, onDone, onS
       {auth?.phase !== "succeeded" && (
         <button type="button" disabled={busy} onClick={() => void start()}
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:brightness-110 disabled:opacity-50">
-          {busy ? <Loader2 size={14} className="animate-spin" /> : <LogIn size={14} />}
+          {busy ? <BusyOrb size={14} /> : <LogIn size={14} />}
           {startLabel}
         </button>
       )}
       {auth?.phase === "waiting" && (
         <div className="space-y-2 rounded-lg border border-hairline/50 bg-app p-3">
           <p role="status" className="flex items-center gap-1.5 text-[12px] text-ink-secondary">
-            <Loader2 size={12} className="animate-spin" /> {t("engineSetup.engineBrowser.waiting")}
+            <BusyOrb size={12} /> {t("engineSetup.engineBrowser.waiting")}
           </p>
           {auth.expiresAt && Number.isFinite(Date.parse(auth.expiresAt)) && (
             <p className="text-[11px] text-ink-secondary">{t("engineSetup.engineBrowser.expires", { time: new Date(auth.expiresAt).toLocaleTimeString(intlLocale(), { hour: "2-digit", minute: "2-digit" }) })}</p>

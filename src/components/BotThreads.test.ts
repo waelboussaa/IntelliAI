@@ -116,7 +116,7 @@ describe("sidebar bot threads", () => {
     const group = markup.slice(markup.indexOf("data-sidebar-helper-threads"));
     expect(group).toContain('aria-expanded="false" aria-label="Expand Opened by bots threads"');
     expect(group).toContain('opacity-50">1</span>');
-    expect(group).not.toContain("animate-spin");
+    expect(group).not.toContain("data-busy-orb");
     expect(markup).toContain('data-sidebar-thread-row="email"');
     expect(markup).not.toContain('data-sidebar-thread-row="pricing"');
     expect(markup).toContain('data-sidebar-thread-row="review"');

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Hand, Loader2, Minimize2, RefreshCw, Send } from "lucide-react";
+import { Hand, Minimize2, RefreshCw, Send } from "lucide-react";
 import type RFB from "@novnc/novnc";
 import { cn } from "@/lib/cn";
 import { connectDesktop, typeOnDesktop } from "@/lib/desktop-connection";
 import { t } from "@/lib/i18n";
 import { useCaptionChrome, useDesktopCapabilities } from "./DesktopCapabilities";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 type Connection = "connecting" | "connected" | "disconnected";
 
@@ -123,7 +124,7 @@ export function LiveDesktop({ target, threadId, name, poster, expanded, onExpand
             <span className="max-sm:hidden">{t("desktopViewer.exitFullscreen")}</span>
           </button>
           <button type="button" style={noDragStyle} onClick={onHandBack} disabled={handingBack} className={cn(iconButton, "bg-accent font-medium text-accent-ink hover:brightness-110")}>
-            {handingBack ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Hand size={14} aria-hidden="true" />}
+            {handingBack ? <BusyOrb size={14} /> : <Hand size={14} aria-hidden="true" />}
             {t("computer.handBack")}
           </button>
         </header>
@@ -135,7 +136,7 @@ export function LiveDesktop({ target, threadId, name, poster, expanded, onExpand
         <div ref={screen} role="application" aria-label={label} className="absolute inset-0" />
         {connection === "connecting" && (
           <div role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 text-[12px] text-ink-secondary">
-            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+            <BusyOrb size={16} />
             {t("desktopViewer.connecting")}
           </div>
         )}

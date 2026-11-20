@@ -1,5 +1,5 @@
 import { useContext, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, Gauge, Loader2, X } from "lucide-react";
+import { ArrowUpRight, Gauge, X } from "lucide-react";
 
 import type { CloudPlanBridge, CloudPlanSnapshot, CloudUpgradePreview, CloudUpgradeRefusal } from "../../electron/cloud-account.mjs";
 import type { CloudUsage, CloudUsageMeter } from "../../electron/cloud-home.mjs";
@@ -17,6 +17,7 @@ import {
 } from "@/lib/usage-meter";
 import type { LocaleKey } from "@/locales";
 import { useStore } from "@/state/store";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const TEAM_TIERS: readonly string[] = ["team", "business"];
 export type UpgradeSource = "app_usage" | "app_settings" | "app_room";
@@ -165,7 +166,7 @@ export function CloudUsageCardView({ usage, meters, band, upgrade, onHide, onSee
       <p className="mt-2 text-[12px] text-ink-secondary">{resetLine(usage)}</p>
       {path !== "top" && (
         <button type="button" className="ui-button ui-button-primary mt-2.5 w-full justify-center gap-1.5" disabled={upgrade.busy !== null} onClick={() => upgrade.onUpgrade()}>
-          {upgrade.busy === "preview" && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
+          {upgrade.busy === "preview" && <BusyOrb size={13} />}
           {target ? t("usageMeter.upgradeToShort", { plan: cloudPlanLabel(target.tier) }) : t("usageMeter.upgrade")}
           {path === "browser" && <ArrowUpRight size={13} aria-hidden="true" />}
         </button>
@@ -246,7 +247,7 @@ export function UpgradeButton({ usage, upgrade, className, secondary = false }: 
   if (path === "top") return null;
   return (
     <button type="button" className={cn("ui-button gap-1.5", !secondary && "ui-button-primary", className)} disabled={upgrade.busy !== null} onClick={() => upgrade.onUpgrade()}>
-      {upgrade.busy === "preview" && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
+      {upgrade.busy === "preview" && <BusyOrb size={13} />}
       {target ? upgradeLabel(target) : t("usageMeter.upgrade")}
       {path === "browser" && <ArrowUpRight size={13} aria-hidden="true" />}
     </button>

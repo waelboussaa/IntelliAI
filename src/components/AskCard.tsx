@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { ArrowUp, Check, Clock3, LoaderCircle, Square, X } from "lucide-react";
+import { ArrowUp, Check, Clock3, Square, X } from "lucide-react";
 import { botButton, type BotButton } from "@/lib/bot-button";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -8,6 +8,7 @@ import { imeComposing } from "@/lib/send-key";
 import type { Bot } from "@/state/store";
 import { BotAvatar } from "./Avatar";
 import { ELEVATED_CARD, ELEVATED_FLOAT } from "./elevated";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 /** The bot a card asks for: its face and name lead the card. */
 export type Asker = Pick<Bot, "name" | "color"> & Partial<Pick<Bot, "avatarUrl" | "avatarCrop" | "avatarZoom" | "avatarFocusX" | "avatarFocusY" | "mascotBody" | "mascotFaceColor">>;
@@ -160,7 +161,7 @@ export function AskChoices({ choices, label, onPick, sending = null, picked = []
               {choice.description && <span dir="auto" className="mt-0.5 block break-words text-[13px] leading-[18px] text-ink-secondary [unicode-bidi:plaintext]">{choice.description}</span>}
             </span>
             {sending === choice.label
-              ? <LoaderCircle size={16} aria-hidden="true" className="shrink-0 text-ink-secondary motion-safe:animate-spin" />
+              ? <BusyOrb size={16} className="shrink-0 text-ink-secondary" />
               : on && <Check size={16} strokeWidth={2.4} aria-hidden="true" className="shrink-0 text-ink" />}
           </button>
         );
@@ -207,7 +208,7 @@ export function AskReply({ label, placeholder, color, onSend, sending = false, v
           multiline ? "max-h-40" : "max-h-28")}
       />
       <button type="submit" disabled={!ready} aria-label={t("chat.send")} title={t("chat.send")} aria-busy={sending || undefined} {...button}>
-        {sending ? <LoaderCircle size={16} aria-hidden="true" className="motion-safe:animate-spin" /> : <ArrowUp size={16} strokeWidth={2.4} aria-hidden="true" />}
+        {sending ? <BusyOrb size={16} /> : <ArrowUp size={16} strokeWidth={2.4} aria-hidden="true" />}
       </button>
     </form>
   );

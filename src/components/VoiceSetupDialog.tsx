@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { CheckCircle2, ChevronRight, Loader2, Phone, X } from "lucide-react";
+import { CheckCircle2, ChevronRight, Phone, X } from "lucide-react";
 
 import { glassPopupFrameStyle } from "@/lib/glass-popup";
 import { t } from "@/lib/i18n";
@@ -10,6 +10,7 @@ import { BotAvatar } from "./Avatar";
 import { VoiceSettings } from "./VoiceSettings";
 import { useBotSettingsDerived } from "./bot-settings/useBotSettingsDerived";
 import { openBotSettings } from "./bot-panel/panel-link";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
@@ -138,7 +139,7 @@ export function VoiceSetupDialog({
             <VoiceSettings bot={bot} onPatch={patch} />
           ) : (
             <div className="flex items-center justify-center gap-2 py-12 text-[13px] text-ink-secondary">
-              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+              <BusyOrb size={14} />
               {t("call.voiceSetup.loading")}
             </div>
           )}

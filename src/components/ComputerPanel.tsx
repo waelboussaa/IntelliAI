@@ -5,7 +5,7 @@ import { Switch } from "./SettingsPrimitives";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { waitForLocalVmReady } from "@/lib/local-vm-readiness";
-import { CalendarClock, ChevronRight, Columns2, Globe, Hand, Loader2, Maximize2, Monitor, Moon, Power, Settings, X } from "lucide-react";
+import { CalendarClock, ChevronRight, Columns2, Globe, Hand, Maximize2, Monitor, Moon, Power, Settings, X } from "lucide-react";
 import { api, ApiError, currentTaskBot, useStore, type Bot, type ConfigStatus } from "@/state/store";
 import { setAdvancedMode, useAdvancedMode } from "@/lib/interface-mode";
 import { SIMPLE_ONLY } from "@/lib/simple-only";
@@ -55,6 +55,7 @@ import { openPlaceAction, panelCloudRefusal, placeBlocked, placeFacts, placeHasI
 import type { PlaceActionId, PlaceFacts, PlaceView } from "../../shared/place-view";
 import { t } from "@/lib/i18n";
 import { LocalizedPanelError, panelErrorText } from "@/lib/computer-messages";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 interface VpsComputerStatus {
   configured: boolean;
@@ -1314,7 +1315,7 @@ export function ComputerPanel({
         </div>
         <div className={cn("relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-xl bg-card", liveHere && "ring-2 ring-accent")}>
           {liveHere && liveTarget ? (
-            <Suspense fallback={<Loader2 size={18} className="animate-spin text-ink-secondary" />}>
+            <Suspense fallback={<BusyOrb size={18} className="text-ink-secondary" />}>
               <LiveDesktop
                 target={liveTarget} threadId={bot.threadId} name={bot.name} poster={frameSrc}
                 expanded={takeover.expanded} onExpandedChange={takeover.setExpanded}
@@ -1357,7 +1358,7 @@ export function ComputerPanel({
                 className="h-full w-full object-contain transition group-hover:brightness-75 group-focus-visible:brightness-75"
               />
               <span className="pointer-events-none absolute right-2 top-2 flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[11px] font-medium text-white opacity-80 shadow-sm transition group-hover:opacity-100 group-focus-visible:opacity-100">
-                {pending === "join" ? <Loader2 size={12} className="animate-spin" /> : <Maximize2 size={12} />}
+                {pending === "join" ? <BusyOrb size={12} /> : <Maximize2 size={12} />}
                 {t("computer.open")}
               </span>
             </button>
@@ -1371,7 +1372,7 @@ export function ComputerPanel({
           ) : (
             <div className="flex flex-col items-center gap-2 px-6 text-center text-ink-secondary">
               {phase === "checking" || phase === "starting" || (phase === "busy-boat" && busyBoat.spinner) || phase === "vm" || (phase === "local" && !isLinux) ? (
-                <Loader2 size={18} className="animate-spin" />
+                <BusyOrb size={18} />
               ) : phase === "off" ? (
                 <Power size={22} />
               ) : (
@@ -1440,7 +1441,7 @@ export function ComputerPanel({
                     aria-busy={pending === "vm-start"}
                     className="mt-1 flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-medium text-white hover:brightness-110 disabled:opacity-50"
                   >
-                    {pending === "vm-start" && <Loader2 size={13} className="animate-spin" />}
+                    {pending === "vm-start" && <BusyOrb size={13} />}
                     {t(pending === "vm-start" ? "vm.setup.starting" : "vm.setup.start")}
                   </button>
                 ) : canManageVm && vmStatus?.mode === "per-bot" && vmStatus.image && vmStatus.create_supported ? (
@@ -1450,7 +1451,7 @@ export function ComputerPanel({
                     className="mt-1 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-medium text-white hover:brightness-110 disabled:opacity-50"
                   >
                     {(pending === "vm-create" || pending === "vm-recreate") && (
-                      <Loader2 size={13} className="mr-1.5 inline animate-spin" />
+                      <BusyOrb size={13} className="mr-1.5 inline" />
                     )}
                     {vmStatus.container === "missing"
                       ? t("computer.createVm", { name: bot.name })
@@ -1490,7 +1491,7 @@ export function ComputerPanel({
                   disabled={pending === "provision"}
                   className="mt-1 rounded-lg bg-control px-3 py-1.5 text-[12px] text-ink hover:bg-raised-hover disabled:opacity-50"
                 >
-                  {pending === "provision" && <Loader2 size={13} className="mr-1.5 inline animate-spin" />}
+                  {pending === "provision" && <BusyOrb size={13} className="mr-1.5 inline" />}
                   {phase === "vps-stopped" ? t("computer.startVps") : t("computer.prepareVps")}
                 </button>
               )}
@@ -1500,7 +1501,7 @@ export function ComputerPanel({
                   disabled={pending === "vps-replace"}
                   className="mt-1 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-medium text-white hover:brightness-110 disabled:opacity-50"
                 >
-                  {pending === "vps-replace" && <Loader2 size={13} className="mr-1.5 inline animate-spin" />}
+                  {pending === "vps-replace" && <BusyOrb size={13} className="mr-1.5 inline" />}
                   {t("computer.replaceVps")}
                 </button>
               )}
@@ -1577,7 +1578,7 @@ export function ComputerPanel({
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-control py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50"
             title={control.held ? t("computer.openLiveDesktop") : t("computer.takeControlTitle")}
           >
-            {controlPending ? <Loader2 size={14} className="animate-spin" /> : control.held ? <Maximize2 size={14} /> : <Hand size={14} />}
+            {controlPending ? <BusyOrb size={14} /> : control.held ? <Maximize2 size={14} /> : <Hand size={14} />}
             {t(control.held ? "computer.fullScreen" : "computer.takeControl")}
           </button>
         )}
@@ -1588,7 +1589,7 @@ export function ComputerPanel({
             className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-danger/30 py-2 text-[13px] text-danger hover:bg-danger/10 disabled:opacity-50"
             title={profileBot.busy ? t("computer.deleteVmBlocked") : t("computer.deleteVmTitle", { name: bot.name })}
           >
-            {pending === "vm-delete" ? <Loader2 size={14} className="animate-spin" /> : <Power size={14} />}
+            {pending === "vm-delete" ? <BusyOrb size={14} /> : <Power size={14} />}
             {t("computer.deleteVm")}
           </button>
         )}
@@ -1602,7 +1603,7 @@ export function ComputerPanel({
                 className="flex flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-accent px-3 py-2 text-[13px] font-medium text-accent-ink hover:brightness-110 disabled:opacity-50"
                 title={t("computer.takeControlTitle")}
               >
-                {pending === "join" ? <Loader2 size={14} className="animate-spin" /> : <Hand size={14} />}
+                {pending === "join" ? <BusyOrb size={14} /> : <Hand size={14} />}
                 {t("computer.takeControl")}
               </button>
             )}
@@ -1618,7 +1619,7 @@ export function ComputerPanel({
                 className="flex flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-control px-3 py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50"
                 title={t("computer.sleepTitle")}
               >
-                {pending === "sleep" ? <Loader2 size={14} className="animate-spin" /> : <Moon size={14} />}
+                {pending === "sleep" ? <BusyOrb size={14} /> : <Moon size={14} />}
                 {t("vm.cloud.sleep")}
               </button>
             )}
@@ -1633,7 +1634,7 @@ export function ComputerPanel({
                 className="flex flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-control px-3 py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50"
                 title={t("computer.takeControlTitle")}
               >
-                {pending === "join" ? <Loader2 size={14} className="animate-spin" /> : <Hand size={14} />}
+                {pending === "join" ? <BusyOrb size={14} /> : <Hand size={14} />}
                 {t("computer.takeControl")}
               </button>
             )}
@@ -1643,7 +1644,7 @@ export function ComputerPanel({
                 disabled={pending === "join"}
                 className="flex flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-control px-3 py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50"
               >
-                {pending === "join" ? <Loader2 size={14} className="animate-spin" /> : liveTarget ? <Maximize2 size={14} /> : <Monitor size={14} />}
+                {pending === "join" ? <BusyOrb size={14} /> : liveTarget ? <Maximize2 size={14} /> : <Monitor size={14} />}
                 {t(liveTarget ? "computer.fullScreen" : "computer.openLiveDesktop")}
               </button>
             )}
@@ -1654,7 +1655,7 @@ export function ComputerPanel({
                 className="flex flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-control px-3 py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50"
                 title={t("computer.sleepTitle")}
               >
-                {pending === "sleep" ? <Loader2 size={14} className="animate-spin" /> : <Moon size={14} />}
+                {pending === "sleep" ? <BusyOrb size={14} /> : <Moon size={14} />}
                 {t("vm.cloud.sleep")}
               </button>
             )}

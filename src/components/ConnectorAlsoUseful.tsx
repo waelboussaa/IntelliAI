@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { cardSuggestions } from "@/lib/app-suggestions";
 import { preloadConnectedApps } from "@/lib/connected-apps";
@@ -11,6 +11,7 @@ import { mcpSignInLink } from "@/lib/mcp-sign-in";
 import { connectorConnect } from "@/lib/product-events";
 import { api } from "@/state/store";
 import { ServiceIcon, type ToolkitCard } from "./ServiceIcon";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const MIN_SHOWN = 2;
 
@@ -78,7 +79,7 @@ export function ConnectorAlsoUseful({ botId, slug }: { botId: string; slug: stri
               aria-label={now === "connected" ? `${card.label} · ${t("connectors.card.connected")}` : t("hostedMcp.connect", { service: card.label })}
               className="inline-flex h-7 items-center gap-1.5 rounded-full bg-control/70 ps-1.5 pe-2.5 text-[12px] font-medium text-ink transition-colors hover:bg-raised-hover disabled:opacity-70"
             >
-              {now === "busy" ? <Loader2 size={14} className="animate-spin" /> : now === "connected" ? <Check size={14} className="text-success" /> : <ServiceIcon card={card} className="size-4 rounded" />}
+              {now === "busy" ? <BusyOrb size={14} /> : now === "connected" ? <Check size={14} className="text-success" /> : <ServiceIcon card={card} className="size-4 rounded" />}
               {card.label}
             </button>
           );

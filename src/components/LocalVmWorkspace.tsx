@@ -1,11 +1,4 @@
-import {
-  AlertTriangle,
-  Hand,
-  Loader2,
-  Monitor,
-  RefreshCw,
-  X,
-} from "lucide-react";
+import { AlertTriangle, Hand, Monitor, RefreshCw, X } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -37,6 +30,7 @@ import { z } from "zod";
 import { Select } from "./Select";
 import { productName } from "@/lib/brand";
 import { randomUuid } from "@/lib/random-uuid";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const SLOT_CONTEXTS = ["local-vm-workspace:left", "local-vm-workspace:right"] as const;
 
@@ -463,7 +457,7 @@ function LocalVmPane({
             disabled={controlPending}
             className="flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-2.5 py-2 text-[12px] font-medium text-white hover:brightness-110 disabled:opacity-50"
           >
-            {controlPending ? <Loader2 size={13} className="animate-spin" /> : <Hand size={13} />}
+            {controlPending ? <BusyOrb size={13} /> : <Hand size={13} />}
             {t("vm.workspace.handBack")}
           </button>
         ) : bot ? (
@@ -474,7 +468,7 @@ function LocalVmPane({
             className="flex shrink-0 items-center gap-1.5 rounded-lg bg-raised px-2.5 py-2 text-[12px] text-ink hover:bg-raised-hover disabled:opacity-45"
             title={t("vm.workspace.takeControlTitle")}
           >
-            {controlPending ? <Loader2 size={13} className="animate-spin" /> : <Hand size={13} />}
+            {controlPending ? <BusyOrb size={13} /> : <Hand size={13} />}
             {heldElsewhere ? t("vm.workspace.heldElsewhere") : t("vm.workspace.takeControl")}
           </button>
         ) : null}
@@ -493,11 +487,11 @@ function LocalVmPane({
             </div>
           ) : !status && !error ? (
             <div className="flex items-center gap-2 text-[12px] text-ink-secondary">
-              <Loader2 size={15} className="animate-spin" /> {t("vm.workspace.checking", { name: bot.name })}
+              <BusyOrb size={15} /> {t("vm.workspace.checking", { name: bot.name })}
             </div>
           ) : status?.ready && nativeState.status !== "error" && !error ? (
             <div className="flex items-center gap-2 text-[12px] text-ink-secondary">
-              <Loader2 size={15} className="animate-spin" /> {t("vm.workspace.connecting")}
+              <BusyOrb size={15} /> {t("vm.workspace.connecting")}
             </div>
           ) : (
             <div className="flex max-w-[300px] flex-col items-center gap-3 text-ink-secondary">

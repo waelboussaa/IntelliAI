@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, LoaderCircle, RefreshCw, X } from "lucide-react";
+import { Check, ChevronDown, RefreshCw, X } from "lucide-react";
 import { EngineSetup } from "@/components/EngineSetup";
 import { engineReady } from "@/components/EngineLibrary";
 import { InstanceProviderMark } from "@/components/ProviderIcons";
@@ -14,6 +14,7 @@ import { api, useStore, type InstanceInfo } from "@/state/store";
 import { freeFallback } from "../../../shared/ai-ranking";
 import { OrganisationRow } from "./beats/OrganisationRow";
 import type { WelcomeAiNow } from "./welcome-ai";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 /** A local-model setup and a step finished in Terminal keep their own words; every other sign-in says the same plain line
  * instead of the setup's technical one. */
@@ -102,7 +103,7 @@ export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boole
         </p>
       ) : tested?.state === "testing" ? (
         <p role="status" data-ai-checking className="animate-rise flex items-center gap-2 text-[14px] text-ink-secondary">
-          <LoaderCircle size={15} aria-hidden="true" className="shrink-0 animate-spin" />
+          <BusyOrb size={15} className="shrink-0" />
           {t("onboarding.engines.checkingAnswer", { name: engineDisplayName(tested.instance) })}
         </p>
       ) : (

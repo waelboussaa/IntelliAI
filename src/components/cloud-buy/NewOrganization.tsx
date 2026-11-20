@@ -1,7 +1,7 @@
 // A new organization on the Team plan the person pays for, from the rail's ＋: a name and a color, then it is added at once
 // (no checkout, nothing to pay) and its circle shows it being set up. Main asks the Admin; the page sees only what it says.
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+
 import type { CloudSwatch, OrganizationBlock } from "../../../electron/cloud-list.mjs";
 import type { AddCloudView } from "../../../electron/cloud-rail.mjs";
 import { track } from "@/lib/analytics";
@@ -12,6 +12,7 @@ import { placeInitials, refreshPlaces } from "@/lib/places";
 import type { LocaleKey } from "@/locales";
 import { SwatchRadios } from "../SwatchRadios";
 import { BackLink, FIELD, Heading, PRIMARY_WIDE } from "./parts";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const BLOCKED: Record<OrganizationBlock, LocaleKey> = { no_team_plan: "rail.orgNoPlan", limit: "rail.orgLimit", rate: "rail.orgRate", off: "rail.orgOff" };
 type OrganizationAnswer = { outcome: "added" | "taken" | "unsupported" | "failed" } | { outcome: "blocked"; blocked: OrganizationBlock };
@@ -62,7 +63,7 @@ export function NewOrganization({ onBack, onClose }: { onBack: (() => void) | nu
     </div>
     {(blocked || problem) && <p role="alert" data-org-problem className="text-[13px] leading-relaxed text-danger">{t(blocked ?? problem!)}</p>}
     <button type="submit" className={PRIMARY_WIDE} disabled={busy || !shown || Boolean(blocked)}>
-      {busy && <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}{t("rail.orgCreate")}
+      {busy && <BusyOrb size={15} />}{t("rail.orgCreate")}
     </button>
   </form>;
 }

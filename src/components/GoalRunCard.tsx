@@ -1,18 +1,12 @@
 import { routineLineText } from "@/lib/activity-text";
-import {
-  CheckCircle2,
-  CircleAlert,
-  Hand,
-  Loader2,
-  Square,
-  XCircle,
-} from "lucide-react";
+import { CheckCircle2, CircleAlert, Hand, Square, XCircle } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useStore, type Message } from "@/state/store";
 import type { GroupGoalRunCardData } from "../../shared/group-goal-run";
 import type { LocaleKey } from "@/locales";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 const DETAIL_LIMIT = 280;
 
@@ -39,7 +33,7 @@ function StatusIcon({ status }: { status: GroupGoalRunCardData["status"] }) {
   const className = "size-4 shrink-0";
   switch (status) {
     case "working":
-      return <Loader2 aria-hidden="true" className={cn(className, "animate-spin text-accent")} />;
+      return <BusyOrb className={cn(className,"text-accent")} />;
     case "completed":
       return <CheckCircle2 aria-hidden="true" className={cn(className, "text-success")} />;
     case "needs-input":

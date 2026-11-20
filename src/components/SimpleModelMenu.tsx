@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Check, ChevronDown, ChevronRight, ChevronUp, Download, Lightbulb, Loader2, LogIn, RefreshCw, Search, Settings, Star, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, ChevronUp, Download, Lightbulb, LogIn, RefreshCw, Search, Settings, Star, X } from "lucide-react";
 import type { Bot, InstanceInfo } from "@/state/store";
 import type { EffortLevel } from "../../shared/wire";
 import type { MenuGroup, MenuModelRow, SimpleMenu } from "@/lib/simple-model-menu";
@@ -11,6 +11,7 @@ import { BotAvatar } from "./Avatar";
 import { InstanceProviderMark } from "./ProviderIcons";
 import { MENU_GUTTER, MENU_ICON, MENU_LABEL, MENU_LINE, MENU_NOTE, MENU_ROW, MENU_SEPARATOR, MENU_STROKE, MENU_TRAILING, SIMPLE_MENU_META, SIMPLE_MENU_ROW } from "./menu-recipe";
 import { effortLabel } from "./ModelPicker";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 export type SimpleThinking =
   | { levels: readonly EffortLevel[]; current?: EffortLevel; onPick: (level: EffortLevel) => void; onReset: () => void }
@@ -125,7 +126,7 @@ function GroupBody({ group, props }: { group: MenuGroup; props: SimpleModelMenuP
     case "empty":
       return body.loading ? (
         <div role="status" className={cn(MENU_LINE, "text-ink-tertiary")}>
-          <Gutter><Loader2 size={14} className="animate-spin" aria-hidden="true" /></Gutter>
+          <Gutter><BusyOrb size={14} /></Gutter>
           <span className="min-w-0 flex-1 truncate">{t("model.loadingModels", { name: group.provider })}</span>
         </div>
       ) : (
@@ -134,7 +135,7 @@ function GroupBody({ group, props }: { group: MenuGroup; props: SimpleModelMenuP
           <button type="button" data-menu-row data-simple-refresh tabIndex={-1} disabled={props.menu.busy} onClick={() => props.onCheckAgain(instance)} className={MENU_ROW}>
             <Gutter>
               {props.menu.busy
-                ? <Loader2 size={14} className="animate-spin text-ink-secondary" aria-hidden="true" />
+                ? <BusyOrb size={14} className="text-ink-secondary" />
                 : <RefreshCw size={16} strokeWidth={MENU_STROKE} className={MENU_ICON} aria-hidden="true" />}
             </Gutter>
             <span className="min-w-0 flex-1 truncate">{t("common.checkAgain")}</span>
@@ -152,7 +153,7 @@ function GroupBody({ group, props }: { group: MenuGroup; props: SimpleModelMenuP
           ))}
           {body.probing && (
             <div role="status" className={cn(MENU_LINE, "text-ink-tertiary")}>
-              <Gutter><Loader2 size={14} className="animate-spin" aria-hidden="true" /></Gutter>
+              <Gutter><BusyOrb size={14} /></Gutter>
               <span className="min-w-0 flex-1 truncate">{t("model.lookingLocal")}</span>
             </div>
           )}
@@ -283,7 +284,7 @@ export function SimpleModelMenu(props: SimpleModelMenuProps) {
               <RowLines label={current.label}>
                 {current.meta && <span className={cn(SIMPLE_MENU_META, current.warning && "text-warning")}>{current.meta}</span>}
               </RowLines>
-              {current.pending && <Loader2 size={14} className="shrink-0 animate-spin text-ink-tertiary" aria-hidden="true" />}
+              {current.pending && <BusyOrb size={14} className="shrink-0 text-ink-tertiary" />}
               <Check size={14} className="shrink-0 text-ink" aria-hidden="true" />
             </button>
           )}
@@ -316,7 +317,7 @@ export function SimpleModelMenu(props: SimpleModelMenuProps) {
 
           {menu.empty === "loading" && (
             <div role="status" className={cn(MENU_LINE, "text-ink-tertiary")}>
-              <Gutter><Loader2 size={14} className="animate-spin" aria-hidden="true" /></Gutter>
+              <Gutter><BusyOrb size={14} /></Gutter>
               <span className="min-w-0 flex-1 truncate">{t("model.simple.lookingModels")}</span>
             </div>
           )}

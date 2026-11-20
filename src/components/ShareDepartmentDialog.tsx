@@ -1,10 +1,11 @@
 import { useEffect, useId, useState } from "react";
-import { Loader2 } from "lucide-react";
+
 
 import type { TemplateCard } from "../../shared/share-card";
 import { t } from "@/lib/i18n";
 import { exportDepartment } from "@/lib/template-share";
 import { TemplateButtons, TemplateCardBody, TemplateModal, TemplateNotes, TemplateRepoPublishDialog, useRepoPublishOffered, useTeamTemplatesOwner, useTemplateActions } from "./TemplateCard";
+import { BusyOrb } from "@/components/WorkingIndicator";
 
 function Shared({ card }: { card: TemplateCard }) {
   const actions = useTemplateActions(card);
@@ -23,7 +24,7 @@ function Shared({ card }: { card: TemplateCard }) {
           {t("template.publishToRepo")}
         </button>}
         {team && <button type="button" data-template-team onClick={() => void actions.addToTeam(team)} disabled={actions.busy !== null} className="ui-button ui-button-md">
-          {actions.busy === "team" && <Loader2 size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}{t("template.addToTeam", { team })}
+          {actions.busy === "team" && <BusyOrb size={14} />}{t("template.addToTeam", { team })}
         </button>}
         {!actions.card.fallback && <button type="button" data-template-save onClick={() => void actions.save()} disabled={actions.busy !== null} className="ui-button ui-button-md">
           {t("template.saveFolder")}
@@ -56,7 +57,7 @@ export function ShareDepartmentDialog({ department, onClose }: { department: str
             <p dir="auto">{error}</p>
             <button type="button" className="ui-button ui-button-md mt-2" onClick={() => setAttempt((value) => value + 1)}>{t("common.tryAgain")}</button>
           </div>
-          : <p role="status" className="flex items-center gap-2 text-[13px] text-ink-secondary"><Loader2 size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />{t("template.making")}</p>}
+          : <p role="status" className="flex items-center gap-2 text-[13px] text-ink-secondary"><BusyOrb size={14} />{t("template.making")}</p>}
       </div>
     </TemplateModal>
   );
