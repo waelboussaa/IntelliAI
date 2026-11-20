@@ -5,6 +5,8 @@
 // Neither is ever written to config, sent to a client, or given to an engine. No Cloudflare credential is held here.
 import { createHash, createHmac, randomBytes } from "node:crypto";
 
+import { LOCAL_ONLY } from "../../shared/edition.ts";
+
 export const PAGES_TOKEN_PATH = "/api/cloud/pages/token";
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
@@ -66,6 +68,7 @@ export function applyIncludedPagesMessage(message: unknown): boolean {
 
 /** True when this desktop is signed in but its Admin offers no pages yet: the bot says so instead of asking to sign in. */
 export function pagesNotOffered(home: unknown): boolean {
+  if (LOCAL_ONLY) return true;
   return !home && !desktopPages && desktopPagesNotOffered;
 }
 

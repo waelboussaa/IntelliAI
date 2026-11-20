@@ -57,8 +57,29 @@ test("no session but the app window's may reach the server, in any spelling of t
   for (const url of [`http://127.0.0.1:6080/vnc.html`, "https://desktop.example/vnc.html", `http://10.0.0.5:${SERVER_PORT}/`, "data:text/html,x"]) {
     assert.equal(await request(viewer, url), false, url);
   }
+  const own = defaultSession.hooks.request;
   created(defaultSession);
-  assert.equal(defaultSession.hooks.request, undefined, "the app window's own session is never cancelled");
+  assert.equal(defaultSession.hooks.request, own, "session-created leaves the app window's own session alone");
+  assert.equal(await request(defaultSession, `http://127.0.0.1:${SERVER_PORT}/api/bots`), false, "the app window reaches its server");
+});
+
+test("local-only: every session cancels upstream hosts and nothing else", async () => {
+  const lines = [];
+  const listeners = [];
+  const app = { on: (event, handler) => { if (event === "session-created") listeners.push(handler); } };
+  const defaultSession = fakeSession();
+  installServerSessions({ app, defaultSession, serverPort: () => SERVER_PORT, ownerToken: () => null, log: (line) => lines.push(line) });
+  const partition = fakeSession();
+  for (const listener of listeners) listener(partition);
+  for (const session of [defaultSession, partition]) {
+    for (const url of ["https://cloud.openmausbot.com/api/cloud/desktop/session", "wss://relay3.openmausbot.com/x", "https://www.openmausbot.com/pricing", "https://a.mausbot.page/", "https://us.i.posthog.com/e/", "https://openmausbot-composio.milindsoni201.workers.dev/"]) {
+      assert.equal(await request(session, url), true, url);
+    }
+    for (const url of ["https://github.com/waelboussaa/IntelliAI/releases", "https://www.google.com/", "https://api.anthropic.com/v1/messages", "https://other.workers.dev/", "data:text/html,x"]) {
+      assert.equal(await request(session, url), false, url);
+    }
+  }
+  assert.equal(lines.filter((line) => line.includes("cloud.openmausbot.com")).length, 1, "one line per host");
 });
 
 test("every session main creates gets the guard before it loads anything", () => {

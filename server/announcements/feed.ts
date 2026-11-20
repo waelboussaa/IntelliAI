@@ -142,7 +142,7 @@ export class AnnouncementStore {
       fetched = result.feed;
       for (const skipped of result.skipped) this.log(`skipping ${skipped}`);
     } catch (error) {
-      this.log(`could not refresh the announcements (${message(error)}); keeping the current copy`);
+      if (!notPublished(error)) this.log(`could not refresh the announcements (${message(error)}); keeping the current copy`);
       return this.feed;
     }
     // A stale CDN copy loses to what we already have, so it cannot bring back a card a newer copy removed.
@@ -177,7 +177,7 @@ export class AnnouncementStore {
       });
       if (response.status !== 200) {
         void response.body?.cancel().catch(() => {});
-        throw new Error(`HTTP ${response.status}`);
+        throw httpError(response.status);
       }
       const declared = Number(response.headers.get("content-length"));
       if (Number.isFinite(declared) && declared > this.maxBytes) {
@@ -198,6 +198,10 @@ export class AnnouncementStore {
     }
   }
 }
+
+/** A 404: the file is not published (IntelliAI's repository is private until launch), so the bundled copy stands. */
+const httpError = (status: number) => Object.assign(new Error(`HTTP ${status}`), { notPublished: status === 404 });
+const notPublished = (error: unknown) => (error as { notPublished?: unknown } | null)?.notPublished === true;
 
 async function readCapped(response: Response, maxBytes: number): Promise<string> {
   if (!response.body) return "";

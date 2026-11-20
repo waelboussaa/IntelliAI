@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LOCAL_ONLY } from "../../shared/edition.ts";
 import { isNetlifySiteUrl, type PublishedAppsList } from "../../shared/published-apps.ts";
 import { PAGE_ID } from "../../shared/published-page.ts";
 import type { VisibleSet } from "../bot-visibility.ts";
@@ -16,6 +17,7 @@ export interface PublishedAppsRouteDeps {
 
 /** Must match src/lib/page-open.ts `isPublishedPageUrl`. */
 function isPageUrl(value: string): boolean {
+  if (LOCAL_ONLY) return false;
   let url: URL;
   try { url = new URL(value); } catch { return false; }
   const host = url.hostname.toLowerCase();

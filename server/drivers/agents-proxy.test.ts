@@ -8,6 +8,7 @@ import { childEnv } from "../testing/omb-env.ts";
 import { ToolResults } from "../tool-results.ts";
 import { waitForExit } from "../testing/cleanup.ts";
 import { fullInputSchema } from "./agents-catalog.ts";
+import { LOCAL_ONLY } from "../../shared/edition.ts";
 
 const PROXY = join(dirname(fileURLToPath(import.meta.url)), "agents-proxy.ts");
 const TOKEN = "test-comms-token";
@@ -671,7 +672,7 @@ describe("agents-proxy MCP surface", () => {
       "decide",
       "extract",
       "message_person",
-      "report_bug",
+      ...(LOCAL_ONLY ? [] : ["report_bug"]),
       "share",
       "memory_update",
       "retry_thread",

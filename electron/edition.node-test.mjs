@@ -16,10 +16,10 @@ test("the Electron mirror matches shared/edition.ts", () => {
 });
 
 test("blocks upstream hosts and their subdomains only", () => {
-  for (const host of ["accounts.openmausbot.com", "cloud.openmausbot.com", "relay1.openmausbot.com", "abc.mausbot.page", "x.mausbot.cloud", "us.i.posthog.com", "openmausbot-composio.milindsoni201.workers.dev", "OPENMAUSBOT.COM."]) {
+  for (const host of ["accounts.openmausbot.com", "cloud.openmausbot.com", "relay1.openmausbot.com", "abc.mausbot.page", "x.mausbot.cloud", "us.i.posthog.com", "openmausbot-composio.milindsoni201.workers.dev", "omb-cloud-staging.fly.dev", "OPENMAUSBOT.COM."]) {
     assert.equal(isBlockedUpstreamHost(host), true, host);
   }
-  for (const host of ["intelliaihq.com", "notopenmausbot.com", "github.com", "api.anthropic.com", "localhost", "127.0.0.1", "other.workers.dev"]) {
+  for (const host of ["intelliaihq.com", "notopenmausbot.com", "github.com", "api.anthropic.com", "localhost", "127.0.0.1", "other.workers.dev", "my-app.fly.dev"]) {
     assert.equal(isBlockedUpstreamHost(host), false, host);
   }
 });

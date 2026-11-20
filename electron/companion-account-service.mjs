@@ -45,6 +45,7 @@ export {
   companionTunnelRetired,
 } from "./companion-account-documents.mjs";
 import { MANAGED_ENDPOINT_PHONES_UNUSED } from "./companion-endpoint-need.mjs";
+import { isBlockedUpstreamUrl, LOCAL_ONLY } from "./edition.mjs";
 import { FRIENDLY_MESSAGES, friendlyCompanionAccountError } from "./companion-account-messages.mjs";
 export { friendlyCompanionAccountError };
 
@@ -93,15 +94,18 @@ const defaultSetTimer = (callback, milliseconds) => {
   return timer;
 };
 
-/** Development must name an exact origin so an OTP or bearer never reaches an accidental host; an invalid override disables the feature. */
+/** Development must name an exact origin so an OTP or bearer never reaches an accidental host; an invalid override disables the feature.
+ * The local-only edition has no default and never takes an upstream origin: the phone link's account and relay stay
+ * unconfigured, as in a development build. */
 export function resolveCompanionControlPlaneURL({
   isPackaged,
   environment = process.env,
 } = {}) {
   if (Object.hasOwn(environment, "OMB_CONTROL_PLANE_URL")) {
-    return normalizeControlPlaneURL(environment.OMB_CONTROL_PLANE_URL);
+    const explicit = normalizeControlPlaneURL(environment.OMB_CONTROL_PLANE_URL);
+    return explicit && isBlockedUpstreamUrl(explicit) ? "" : explicit;
   }
-  return isPackaged ? DEFAULT_COMPANION_CONTROL_PLANE_URL : "";
+  return isPackaged && !LOCAL_ONLY ? DEFAULT_COMPANION_CONTROL_PLANE_URL : "";
 }
 
 /** Nothing this service returns may contain an account bearer, installation credential, connector token or Cloudflare resource id. */

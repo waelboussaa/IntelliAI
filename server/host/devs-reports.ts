@@ -123,6 +123,8 @@ export interface DevsReportsDeps {
   now?: () => number;
   /** Tests: drive the clock by hand. */
   timer?: false;
+  /** False in the local-only edition: @devs is switched off, so nothing listens, waits, is saved or is sent. */
+  enabled?: boolean;
 }
 
 export interface DevsReportContext {
@@ -207,7 +209,11 @@ function health(snapshot: ProviderSnapshot | undefined): string {
   return `${snapshot.state}${snapshot.reason ? ` (${clip(snapshot.reason, 200)})` : ""}${signedIn}${snapshot.version ? `, version ${snapshot.version}` : ""}`;
 }
 
+/** What report_bug answers when @devs is switched off. */
+export const DEVS_REPORTS_OFF = "IntelliAI is local-only: bug reports to the upstream team are switched off.";
+
 export function createDevsReports(deps: DevsReportsDeps) {
+  if (deps.enabled === false) return switchedOffDevsReports();
   const { store } = deps;
   const now = deps.now ?? Date.now;
   const file = join(deps.dataDir, DEVS_REPORTS_FILE);
@@ -538,6 +544,20 @@ export function createDevsReports(deps: DevsReportsDeps) {
       while (inFlight.size || retrying.size || asking) await Promise.allSettled([...inFlight.values(), asking]).then(() => new Promise((resolve) => setImmediate(resolve)));
     },
     stop() { unsubscribe(); timer?.stop(); },
+  };
+}
+
+function switchedOffDevsReports() {
+  return {
+    note: (_threadId: string, _tools: boolean): string => "",
+    forget: (_person: string): void => {},
+    async internal(ctx: DevsReportContext): Promise<typeof PASS | void> {
+      if (ctx.path !== DEVS_REPORT_PATH) return PASS;
+      return ctx.json(ctx.res, 503, { error: DEVS_REPORTS_OFF, localOnly: true });
+    },
+    tick: (): void => {},
+    idle: async (): Promise<void> => {},
+    stop: (): void => {},
   };
 }
 

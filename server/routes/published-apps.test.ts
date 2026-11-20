@@ -1,6 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { LOCAL_ONLY } from "../../shared/edition.ts";
 
 import type { PublishedApp } from "../../shared/published-apps.ts";
 import type { VisibleSet } from "../bot-visibility.ts";
@@ -66,7 +67,7 @@ describe("the Published apps routes", () => {
     expect((await call("GET", "/api/published-apps")).body).not.toHaveProperty("included");
   });
 
-  it("checks framing only for an address in the viewer's own list", async () => {
+  it.skipIf(LOCAL_ONLY)("checks framing only for an address in the viewer's own list", async () => {
     const { framing, call } = await fixture();
     const origin = encodeURIComponent("http://127.0.0.1:5173");
     expect(await call("GET", `/api/published-apps/framing?url=${encodeURIComponent("https://bakery.netlify.app/menu")}&origin=${origin}`)).toEqual({ status: 200, body: { framing: "allowed" } });

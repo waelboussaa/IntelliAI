@@ -20,6 +20,7 @@ import {
   withDesktopCompanionAccess,
   withoutDesktopCompanionAccess,
 } from "./desktop-companion-client.mjs";
+import { LOCAL_ONLY } from "./edition.mjs";
 
 const token = `omb_${"a".repeat(43)}`;
 // The one opaque label the control plane puts in front of a managed domain.
@@ -53,7 +54,7 @@ describe("desktop companion endpoint", () => {
     ]);
   });
 
-  it("accepts managed HTTPS and cleartext only for Tailscale MagicDNS", () => {
+  it.skipIf(LOCAL_ONLY)("accepts managed HTTPS and cleartext only for Tailscale MagicDNS", () => {
     expect(normalizeTailscaleCompanionEndpoint("host.example-tailnet.ts.net")).toBe(
       "http://host.example-tailnet.ts.net:8810",
     );
@@ -106,7 +107,7 @@ describe("desktop companion endpoint", () => {
     }
   });
 
-  it("accepts one c-<32 hex> label under each listed domain, and only those", () => {
+  it.skipIf(LOCAL_ONLY)("accepts one c-<32 hex> label under each listed domain, and only those", () => {
     // The third domain is a one-line change; until the owner names it, nothing new is accepted.
     expect(NEXT_MANAGED_COMPANION_HOST_SUFFIX).toBe("");
     expect(MANAGED_COMPANION_HOST_SUFFIXES).toEqual(["openmausbot.com", "mausbot.si"]);
@@ -132,7 +133,7 @@ describe("desktop companion endpoint", () => {
     }
   });
 
-  it("validates, adds, and removes the encrypted credential document field", () => {
+  it.skipIf(LOCAL_ONLY)("validates, adds, and removes the encrypted credential document field", () => {
     const hostedAccess = { ...access, endpoint: `https://${LABEL}.openmausbot.com` };
     expect(desktopCompanionAccess({ [DESKTOP_COMPANION_FIELD]: hostedAccess })).toEqual(
       hostedAccess,
@@ -185,7 +186,7 @@ describe("desktop companion pairing", () => {
     });
   });
 
-  it("pairs through a managed HTTPS companion address", async () => {
+  it.skipIf(LOCAL_ONLY)("pairs through a managed HTTPS companion address", async () => {
     const fetchImpl = vi.fn(async () =>
       new Response(JSON.stringify({ token, device: { id: deviceId }, serverName: "Office computer" }), {
         status: 201,

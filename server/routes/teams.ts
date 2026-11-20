@@ -70,6 +70,7 @@ export function createTeamRoutes(deps: TeamRouteDeps): RouteHandler {
       try {
         return json(res, 200, await fetchTeamCatalog());
       } catch (error) {
+        if ((error as { localOnly?: boolean }).localOnly) return json(res, 503, { error: (error as Error).message, localOnly: true });
         return json(res, 502, { error: error instanceof Error ? error.message : "The team library is unavailable" });
       }
     }
@@ -78,6 +79,7 @@ export function createTeamRoutes(deps: TeamRouteDeps): RouteHandler {
       try {
         return json(res, 200, await fetchLibraryTeam(m[1]));
       } catch (error) {
+        if ((error as { localOnly?: boolean }).localOnly) return json(res, 503, { error: (error as Error).message, localOnly: true });
         const status = (error as { status?: number }).status === 404 ? 404 : 502;
         return json(res, status, { error: error instanceof Error ? error.message : "The team could not be loaded" });
       }

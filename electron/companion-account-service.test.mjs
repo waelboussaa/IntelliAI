@@ -27,6 +27,7 @@ import {
   MANAGED_COMPANION_RELEASE_AT_FIELD,
   MANAGED_COMPANION_TOKEN_FIELD,
 } from "./managed-companion-tunnel.mjs";
+import { LOCAL_ONLY } from "./edition.mjs";
 
 const UUID = "11111111-1111-4111-8111-111111111111";
 const INSTALLATION_ID = "22222222-2222-4222-8222-222222222222";
@@ -113,7 +114,7 @@ function signedCredentials(overrides = {}) {
 }
 
 describe("Companion account service", () => {
-  it("uses the packaged hosted default and only explicit safe development origins", () => {
+  it.skipIf(LOCAL_ONLY)("uses the packaged hosted default and only explicit safe development origins", () => {
     expect(resolveCompanionControlPlaneURL({ isPackaged: true, environment: {} })).toBe(
       "https://accounts.openmausbot.com",
     );

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { CLOUD_ORIGIN, STAGING_CLOUD_ORIGIN, checkoutDestination, cloudOrigin, cloudTarget, createCloudAccountClient } from "./cloud-account.mjs";
+import { LOCAL_ONLY } from "./edition.mjs";
 
 const accessToken = `omc_${"S".repeat(43)}`;
 
@@ -32,7 +33,7 @@ test("the staging address is the one exact https origin; staging checkouts are o
   assert.equal(checkoutDestination(`${test}#x`, { staging: true }), null);
 });
 
-test("a staging client talks only to the staging Admin, says it is staging, and opens only test checkouts", async () => {
+test("a staging client talks only to the staging Admin, says it is staging, and opens only test checkouts", { skip: LOCAL_ONLY && "the local-only edition never contacts an upstream Admin" }, async () => {
   const requests = [], browsers = [], states = [];
   let checkoutUrl = "https://test.checkout.dodopayments.com/session/cks_staging", saved = null;
   const identity = { cloudContractVersion: 1, expiresAt: Date.now() + 86400_000, device: { id: "staging-device" }, account: { id: "staging-account", email: "tester@example.test" } };
@@ -79,4 +80,20 @@ test("main keeps each Admin's sign-in, saved servers, Files state and Cloud name
   assert.match(main, /createCloudAccountStore\(\{ file: path\.join\(app\.getPath\("userData"\), cloudTarget\(process\.env\)\.saved\)/);
   assert.match(ensure, /origin: cloudTarget\(process\.env\)\.origin,/);
   assert.equal(main.includes('"cloud-account.bin"'), false, "no second, fixed token file");
+});
+
+test("local-only: neither the production nor the staging Admin is ever asked, whatever the person does", { skip: !LOCAL_ONLY }, async () => {
+  for (const origin of [CLOUD_ORIGIN, STAGING_CLOUD_ORIGIN]) {
+    const requests = [];
+    let saved = { origin, accessToken, expiresAt: Date.now() + 86400_000, cloudContractVersion: 1, device: { id: "d" }, account: { id: "a", email: "a@example.test" } };
+    const client = createCloudAccountClient({ origin, fetch: async (url) => { requests.push(url); return new Response("{}"); }, deviceName: "PC", platform: "win32", appVersion: "0.1.171",
+      store: { read: async () => saved, write: async (value) => { saved = value; } }, openBrowser: async () => {}, setTimer: () => 1, clearTimer: () => {} });
+    try {
+      await client.start().catch(() => {});
+      for (const action of [() => client.emailStart("a@example.test"), () => client.emailVerify("12345678"), () => client.checkout("pro", "app_menu"), () => client.refresh()]) {
+        await Promise.resolve().then(action).catch(() => {});
+      }
+      assert.deepEqual(requests, [], origin);
+    } finally { client.close(); }
+  }
 });
