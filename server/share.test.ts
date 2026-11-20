@@ -84,7 +84,7 @@ describe("making a template", () => {
     expect(lone.card.tagline).toBe("");
     const loneSummary = quiet.share.get(lone.card.id).details.summary ?? "";
     expect(loneSummary).toMatch(/^Shared from IntelliAI\. The bot arrives as a new copy/);
-    expect(loneSummary).not.toMatch(/group chats|IntelliAI/);
+    expect(loneSummary.replace(/^Shared from IntelliAI\. /, "")).not.toMatch(/group chats|IntelliAI/);
     const titled = share.export({ scope: "bot", bot: bot() }, []);
     expect(titled.card.tagline).toBe("Inbox helper");
     expect(share.get(titled.card.id).details.summary).toBe("Keeps the inbox tidy.");
