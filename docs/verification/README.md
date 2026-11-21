@@ -36,7 +36,10 @@ engine CLIs that find their home from the system profile. Codex is one: the
 server sets `CODEX_HOME` to the temporary home's `.codex` when the home is not
 your account's own, but set `CODEX_HOME` (and `CLAUDE_CONFIG_DIR` for Claude
 Code) to temporary folders yourself whenever you start a CLI outside the
-server, so no run ever reads or spends your real sign-ins.
+server, so no run ever reads or spends your real sign-ins. A temporary data
+directory under your own profile (the system temp folder usually is) is fine:
+the search for a project's skills stops at your profile folder, so your own
+`~/.claude/skills` never shows up in a sealed run's `/` list.
 
 Pass the printed URL explicitly from a second terminal:
 

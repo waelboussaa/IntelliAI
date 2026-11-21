@@ -471,7 +471,7 @@ export function resolveCliSpawn(cli: string, args: string[], env?: NodeJS.Proces
  * server starts uses the same home the server reads. The person's real home leaves CODEX_HOME unset, as before.
  */
 /** The account's own profile folder, from the system rather than USERPROFILE or HOME (which os.homedir reads). */
-function accountHomeDir(): string {
+export function accountHomeDir(): string {
   try { return userInfo().homedir || homedir(); } catch { return homedir(); }
 }
 
