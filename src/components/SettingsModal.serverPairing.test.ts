@@ -6,6 +6,8 @@ import { SettingsModal } from "./SettingsModal";
 
 // These pin the card as always offered; the server decides who may act.
 const fixture = vi.hoisted(() => ({ section: "companion" as AppSettingsSection, config: undefined as { cloudHome?: boolean } | undefined, phonePairing: 0 }));
+// The full edition: Phone & devices and server pairing are switched off in the local-only edition (src/lib/upstream.test.ts).
+vi.mock("../../shared/edition", async (original) => ({ ...await original<typeof import("../../shared/edition")>(), LOCAL_ONLY: false }));
 vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => true, setAdvancedMode: () => {} }));
 vi.mock("./DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({ capabilities: {} }) }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));

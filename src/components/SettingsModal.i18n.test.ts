@@ -28,7 +28,7 @@ afterEach(() => {
 
 describe("Settings in another language", () => {
   const NAV = ["settings.page.bots", "settings.page.desktops", "settings.page.spending", "settings.page.data", "settings.page.account",
-    "settings.page.browser", "settings.section.general", "settings.section.appearance", "settings.section.phoneDevices",
+    "settings.page.browser", "settings.section.general", "settings.section.appearance",
     "settings.advancedMode.title"] as const;
 
   it("renders in the language the picker selected, and re-renders in the next one", async () => {
@@ -47,6 +47,8 @@ describe("Settings in another language", () => {
     setLocale("en");
     const html = await renderSettings();
     for (const key of NAV) expect(html, key).toContain(en[key].replaceAll("&", "&amp;"));
+    // Local-only: no phone link, so no Phone & devices page, in the nav or the Overview's glance.
+    expect(html).not.toContain(en["settings.section.phoneDevices"].replaceAll("&", "&amp;"));
   });
 
   it("has no page picker of its own: the nav is the list, and the dialog keeps its name", async () => {

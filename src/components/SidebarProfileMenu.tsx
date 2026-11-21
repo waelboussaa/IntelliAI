@@ -561,7 +561,8 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
     : summary.signedIn === false || summary.plan === t("settings.account.free") ? t("sidebar.menu.plan.free") : summary.plan ?? undefined;
 
   const items = profileMenuItems({
-    phone: remote ? null : phoneDevicesItem(phoneState, place.name, () => openSettings("phone")),
+    // Local-only: no phone link, so no Phone & devices page to open.
+    phone: remote || upstreamOff("phoneLink", state.config) ? null : phoneDevicesItem(phoneState, place.name, () => openSettings("phone")),
     update: update?.item ?? null,
     updateTop: simpleUpdateTop(update),
     move: move.items,
