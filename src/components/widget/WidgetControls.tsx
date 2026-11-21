@@ -1,7 +1,7 @@
 import { createContext, useContext, type Ref } from "react";
 import { Calendar, Check, ChevronsUpDown, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { t } from "@/lib/i18n";
+import { t, fieldDir } from "@/lib/i18n";
 import {
   WIDGET_LIMITS, threadActionTarget, widgetNumber, widgetString, widgetTakesOther, type WidgetActionEntry, type WidgetField, type WidgetNode, type WidgetOther, type WidgetValues,
 } from "../../../shared/widget";
@@ -208,7 +208,7 @@ export function WidgetOtherInput({ name, disabled, focus, ref }: { name: string;
     <input
       ref={ref}
       type="text"
-      dir="auto"
+      dir={fieldDir(form.other[name])}
       data-widget-other={name}
       autoFocus={focus && !disabled}
       value={form.other[name] ?? ""}
@@ -343,7 +343,7 @@ export function WidgetInput({ node, bare }: { node: WidgetNode; bare: boolean })
     <input
       {...field.control}
       type={widgetString(node, "inputType") ?? "text"}
-      dir="auto"
+      dir={fieldDir(field.text)}
       value={field.text}
       maxLength={WIDGET_LIMITS.fieldValue}
       placeholder={widgetString(node, "placeholder")}
@@ -361,7 +361,7 @@ export function WidgetTextarea({ node }: { node: WidgetNode }) {
   return (
     <textarea
       {...field.control}
-      dir="auto"
+      dir={fieldDir(field.text)}
       rows={widgetNumber(node, "rows") ?? 3}
       value={field.text}
       maxLength={WIDGET_LIMITS.fieldValue}

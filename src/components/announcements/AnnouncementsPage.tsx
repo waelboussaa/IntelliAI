@@ -4,7 +4,7 @@ import type { CloudOffer } from "../../../electron/cloud-home.mjs";
 import { itemSeen, rememberNoticeSeen, type HistoryAction, type HistoryItem, type HistoryMark, type HistoryModal } from "@/lib/announcement-history";
 import { openEmailDraft, openExternalLink } from "@/lib/app-links";
 import { cn } from "@/lib/cn";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import { teamsAction } from "@/lib/teams-whats-new";
 import { WHATS_NEW_SOURCES, whatsNewView, type WhatsNewView } from "@/lib/whats-new";
 import { useStore } from "@/state/store";
@@ -43,7 +43,7 @@ function run(action: HistoryAction | AnnouncementAction, to: AnnouncementRun) {
 }
 
 const dateText = (at: number, locale: string) => {
-  try { return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(at); } catch { return new Date(at).toISOString().slice(0, 10); }
+  try { return new Intl.DateTimeFormat(intlTag(locale), { dateStyle: "medium", timeZone: "UTC" }).format(at); } catch { return new Date(at).toISOString().slice(0, 10); }
 };
 
 function Mark({ item }: { item: HistoryItem }) {

@@ -125,7 +125,7 @@ function AlwaysOnDetails({ home, c, onAddPhone, canAddComputer, blocked }: { hom
       {blocked ? <p role="status" className="text-[12px] leading-4 text-ink-secondary">{blocked}</p>
         : !canAddComputer && <p className="text-[12px] leading-4 text-ink-secondary">{t("alwaysOn.addComputerOn")}</p>}
       {system.length > 0 && (
-        <ul data-always-on-system="" className="flex list-disc flex-col gap-1 pl-4 text-[12px] leading-4 text-ink-secondary">
+        <ul data-always-on-system="" className="flex list-disc flex-col gap-1 ps-4 text-[12px] leading-4 text-ink-secondary">
           {system.map((key) => <li key={key}>{t(key, { app: productName() })}</li>)}
         </ul>
       )}
@@ -182,7 +182,7 @@ function AddedComputer({ server, status, offered }: { server: SavedServer; statu
         {offered && <button type="button" className="ui-button" data-always-on-move="" disabled={moving} aria-busy={moving || undefined} onClick={move}>{t("rail.makeHome", { name: server.name })}</button>}
       </div>
       {said && <p role="alert" className="text-[12px] leading-4 text-danger">{said}</p>}
-      <ul className="flex list-disc flex-col gap-1 pl-4 text-[12px] leading-4 text-ink-secondary">
+      <ul className="flex list-disc flex-col gap-1 ps-4 text-[12px] leading-4 text-ink-secondary">
         <li>{t("alwaysOn.added.sidebar", { name: server.name })}</li>
         {offered && <li>{t("alwaysOn.added.keepRunning", { name: server.name })}</li>}
         <li>{t("alwaysOn.added.screen", { app: productName() })}</li>
@@ -201,7 +201,7 @@ function AddAlwaysOnComputer() {
   return (
     <>
       <SettingsFoldRow id="add-always-on" title={title} subtitle={t("alwaysOn.add.line")} open={open} onToggle={() => setOpen(!open)}>
-        <ol data-always-on-steps="" className="flex list-decimal flex-col gap-2 px-4 py-3 pl-8 text-[13px] leading-[18px] text-ink">
+        <ol data-always-on-steps="" className="flex list-decimal flex-col gap-2 px-4 py-3 ps-8 text-[13px] leading-[18px] text-ink">
           <li>{t("alwaysOn.add.step1", { app: productName() })}</li>
           <li>{t("alwaysOn.add.step2")}</li>
           <li className="flex flex-wrap items-center gap-3">

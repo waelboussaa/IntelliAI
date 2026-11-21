@@ -2,7 +2,7 @@ import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "re
 import { ArrowUp, Check, Clock3, Square, X } from "lucide-react";
 import { botButton, type BotButton } from "@/lib/bot-button";
 import { cn } from "@/lib/cn";
-import { t } from "@/lib/i18n";
+import { t, fieldDir } from "@/lib/i18n";
 import type { MausColor } from "@/lib/mascot";
 import { imeComposing } from "@/lib/send-key";
 import type { Bot } from "@/state/store";
@@ -191,7 +191,7 @@ export function AskReply({ label, placeholder, color, onSend, sending = false, v
   return (
     <form onSubmit={send} className="flex items-end gap-2 rounded-[16px] bg-ink/[0.045] py-1 pe-1 ps-3 ring-[0.5px] ring-ink/[0.14] focus-within:ring-ink/30">
       <textarea
-        dir="auto"
+        dir={fieldDir(value)}
         rows={1}
         value={value}
         maxLength={maxLength}

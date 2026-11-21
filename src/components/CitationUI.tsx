@@ -14,7 +14,7 @@ import {
 import { captureCitationSelection, citationShortcutHint, citationTabShortcut, isCitationShortcut } from "@/lib/citations-dom";
 import { isMacPlatform } from "@/lib/keyboard-shortcuts";
 import { sendsMessage, useSendKey } from "@/lib/send-key";
-import { intlLocale, t } from "@/lib/i18n";
+import { intlLocale, t, fieldDir } from "@/lib/i18n";
 
 type Point = { left: number; top: number };
 
@@ -81,7 +81,7 @@ function CitationEditor({
       </div>
       <textarea
         ref={inputRef}
-        dir="auto"
+        dir={fieldDir(comment)}
         value={comment}
         rows={3}
         aria-label={t("chat.citation.commentLabel")}
@@ -334,7 +334,7 @@ export function CitationBadge({
         <div
           role="dialog"
           aria-label={t("chat.citation.details")}
-          className="fixed z-50 w-[min(30rem,calc(100vw-1rem))] rounded-xl border border-hairline/50 bg-panel p-3 text-left text-ink shadow-2xl"
+          className="fixed z-50 w-[min(30rem,calc(100vw-1rem))] rounded-xl border border-hairline/50 bg-panel p-3 text-start text-ink shadow-2xl"
           style={point}
           ref={(element) => {
             detailsRef.current = element;

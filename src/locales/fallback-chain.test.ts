@@ -1,12 +1,16 @@
 import { createRequire } from "node:module";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { activeFallbacks, documentLanguage, loadLocale, localeDirection, setLocale, t } from "@/lib/i18n";
+import { activeFallbacks, activeLocale, documentLanguage, intlLocale, intlTag, loadLocale, localeDirection, setLocale, t } from "@/lib/i18n";
+import { formatTime } from "@/lib/clock-time";
+import { localizedRelativeTime } from "@/lib/relative-time";
+import { dayLabel, localDay } from "@/lib/transcript-derivations";
 import { en, localeChoices, localePacks, locales, packChain, UNTRANSLATED_PACKS, type LocalePack } from "./index";
 
 const native = createRequire(import.meta.url)("../../electron/native-text.cjs") as {
   LOCALE_ALIASES: Record<string, string>;
   LOCALE_FALLBACKS: Record<string, readonly string[]>;
+  LOCALE_INTL_TAGS: Record<string, string>;
 };
 
 const OWN = "settings.language.title", ARABIC = "settings.language.aria", FRENCH = "common.close", ENGLISH_ONLY = "settings.language.subtitleComplete";
@@ -43,6 +47,32 @@ describe("the three Arabic and Tunisian packs", () => {
     const chains = Object.fromEntries(Object.values(localePacks).filter((name) => packChain(name).length > 2).map((name) => [name, packChain(name).slice(1, -1)]));
     expect(native.LOCALE_FALLBACKS).toEqual(chains);
     for (const [tag, name] of Object.entries(native.LOCALE_ALIASES)) expect(localePacks[tag], tag).toBe(name);
+    for (const [code, tag] of Object.entries(native.LOCALE_INTL_TAGS)) expect(intlTag(code), code).toBe(tag);
+    expect(Object.keys(native.LOCALE_INTL_TAGS).sort()).toEqual(["aeb", "aeb-latn"]);
+  });
+});
+
+describe("Arabizi never shows Arabic script", () => {
+  const ARABIC_SCRIPT = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
+
+  it("in any string: its chain is its own pack, French, English, with the real packs loaded (Arabic too)", async () => {
+    await loadLocale("ar");
+    expect(await loadLocale("aeb-latn")).toBe("aeb-latn");
+    const arabic = (Object.keys(en) as (keyof typeof en)[]).filter((key) => ARABIC_SCRIPT.test(t(key, {})));
+    expect(arabic).toEqual([]);
+  });
+
+  it("in dates, times and numbers: Intl writes them as Tunisian French, Derja in Arabic script as Tunisian Arabic", async () => {
+    const at = new Date(2026, 10, 21, 21, 56).getTime(), today = localDay(new Date(2026, 10, 25, 12).getTime());
+    await loadLocale("aeb-latn");
+    expect(intlLocale()).toBe("fr-TN");
+    expect(intlTag(activeLocale())).toBe("fr-TN");
+    for (const text of [formatTime(at), dayLabel(at, today), localizedRelativeTime(at, activeLocale(), at + 3 * 3_600_000),
+      new Intl.NumberFormat(intlLocale()).format(1234.5)]) expect(text).not.toMatch(ARABIC_SCRIPT);
+    await loadLocale("aeb");
+    expect(intlLocale()).toBe("ar-TN");
+    await loadLocale("fr");
+    expect(intlTag("fr")).toBe("fr");
   });
 });
 

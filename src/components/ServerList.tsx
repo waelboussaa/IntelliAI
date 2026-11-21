@@ -49,7 +49,7 @@ function CopyAddress({ origin, name }: { origin: string; name: string }) {
 /** One row's status line, with at most one button. */
 function StatusLine({ status, onTryNow, onPairAgain, onEdit }: { status: ServerStatus | undefined; onTryNow: () => void; onPairAgain: () => void; onEdit: () => void }) {
   if (!status || status.state === "connected") return null;
-  const action = (label: string, run: () => void) => <button type="button" onClick={run} className="ml-2 font-medium text-accent-text hover:underline">{label}</button>;
+  const action = (label: string, run: () => void) => <button type="button" onClick={run} className="ms-2 font-medium text-accent-text hover:underline">{label}</button>;
   const text = status.state === "checking" ? t("servers.state.checking")
     : status.state === "reconnecting" ? t("servers.state.reconnecting")
     : status.state === "cantReach" ? t("servers.state.cantReach", { time: clock(status.since) })
@@ -125,8 +125,8 @@ export function ServerList({ saved, busy, sharingOffered, ownServers = [], appVe
             {entry.id !== "local" && !entry.home && <button type="button" disabled={busy} data-danger="" aria-label={t("servers.removeName", { name: entry.name })} title={t("servers.removeName", { name: entry.name })}
               onClick={() => onForget(entry.id)} className="settings-quiet shrink-0 cursor-pointer">{t("remote.devices.removeShort")}</button>}
           </div>
-          {share && <div className="pl-11"><ShareRow name={entry.name} share={share} busy={busy} onShare={(on) => onShare(entry.id, on)} onOpen={() => onComputerAccess(entry.id)} /></div>}
-          {showUpdate && <div className="pl-11"><UpdateNote name={entry.name} status={status!} appVersion={appVersion!} onHide={() => setHidden((list) => [...list, `${entry.id}:${status!.version}`])} /></div>}
+          {share && <div className="ps-11"><ShareRow name={entry.name} share={share} busy={busy} onShare={(on) => onShare(entry.id, on)} onOpen={() => onComputerAccess(entry.id)} /></div>}
+          {showUpdate && <div className="ps-11"><UpdateNote name={entry.name} status={status!} appVersion={appVersion!} onHide={() => setHidden((list) => [...list, `${entry.id}:${status!.version}`])} /></div>}
         </div>;
       })}
       <SettingsLinkRow title={t("connect.title")} leading={<span className="flex size-8 items-center justify-center rounded-full bg-ink/[0.05] text-ink-secondary"><Plus size={18} strokeWidth={1.75} aria-hidden="true" /></span>}

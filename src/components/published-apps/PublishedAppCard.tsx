@@ -48,7 +48,7 @@ export function PublishedAppCard({ app, onOpen, onPreview, onAsk, onDelete }: {
   return (
     <li data-published-app={app.id} data-source={app.source} className="flex flex-col overflow-hidden rounded-2xl border border-hairline/40 bg-card">
       {online ? (
-        <button type="button" onClick={onPreview} aria-label={t("publishedApps.card.previewOf", { name: app.title })} className="block w-full border-b border-hairline/30 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
+        <button type="button" onClick={onPreview} aria-label={t("publishedApps.card.previewOf", { name: app.title })} className="block w-full border-b border-hairline/30 text-start focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
           <SiteThumb url={app.url} title={app.title} loginOnly={app.access === "netlify-team"} />
         </button>
       ) : (
@@ -67,7 +67,7 @@ export function PublishedAppCard({ app, onOpen, onPreview, onAsk, onDelete }: {
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
           {online && <button type="button" className="ui-button ui-button-md" onClick={onPreview}><Eye size={14} aria-hidden="true" />{t("publishedApps.card.preview")}</button>}
           {online && <button type="button" className="ui-button ui-button-md" onClick={() => onOpen(app.url)}><ArrowUpRight size={14} aria-hidden="true" />{t("chat.page.open")}</button>}
-          <span className="ml-auto flex items-center">
+          <span className="ms-auto flex items-center">
             {online && (
               <button type="button" className={icon} onClick={copy} aria-label={t("chat.page.copyLink")} title={t(copied === "copied" ? "chat.page.copied" : "chat.page.copyLink")}>
                 {copied === "copied" ? <Check size={15} /> : <Copy size={15} />}

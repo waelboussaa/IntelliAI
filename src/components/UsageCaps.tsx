@@ -203,7 +203,7 @@ function CapsForm({ view, onSaved }: { view: UsageCapView; onSaved?: () => void 
               </Select>
             </label>
           )}
-          <button type="submit" disabled={saving} className="ml-auto flex items-center gap-1.5 rounded-lg bg-raised px-3 py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50">
+          <button type="submit" disabled={saving} className="ms-auto flex items-center gap-1.5 rounded-lg bg-raised px-3 py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50">
             {saving && <BusyOrb size={13} />}{t("common.save")}
           </button>
         </div>

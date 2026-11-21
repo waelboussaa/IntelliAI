@@ -3,7 +3,7 @@ import { Check, CheckCircle2, ExternalLink, FlaskConical, Globe, LogIn, LogOut, 
 
 import { openExternalLink } from "@/lib/app-links";
 import { cn } from "@/lib/cn";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { updateMcpServers } from "@/lib/mcp-servers";
 import { reserveConnectionPage } from "@/lib/connector-oauth";
@@ -71,7 +71,7 @@ function failureReason(server: McpServerListing, result: ProbeResult): string {
   if (result.reason !== "keys" || !isRemoteMcpListing(server)) return result.error ?? "";
   const reason = result.status ? `HTTP ${result.status}` : t("mcp.check.unauthorized");
   if (!server.headerKeys.length) return t("mcp.check.keysNeeded", { reason });
-  return t("mcp.check.keysRefused", { reason, names: new Intl.ListFormat(activeLocale(), { style: "long", type: "conjunction" }).format(server.headerKeys) });
+  return t("mcp.check.keysRefused", { reason, names: new Intl.ListFormat(intlTag(activeLocale()), { style: "long", type: "conjunction" }).format(server.headerKeys) });
 }
 
 /** The test's answer, with what the server's tool count alone does to an AI that takes a limited number of tools. */
@@ -709,7 +709,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
                         : server.envKeys.length > 0 && <div className="mt-1 truncate text-[11px] text-ink-secondary">{t("mcp.secretsSaved", { keys: server.envKeys.join(", ") })}</div>}
                       {isRemoteMcpListing(server) && server.oauth && <div className="mt-1 truncate text-[11px] text-ink-secondary">{t(server.oauth.clientSecretConfigured ? "mcp.oauth.savedWithSecret" : "mcp.oauth.saved", { clientId: server.oauth.clientId })}</div>}
                     </div>
-                    <div data-mcp-row-actions className="ml-auto flex flex-wrap items-center justify-end gap-1">
+                    <div data-mcp-row-actions className="ms-auto flex flex-wrap items-center justify-end gap-1">
                       {signingIn === server.name ? (
                         <button type="button" onClick={() => signInAbort.current?.abort()} className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[12px] text-ink-secondary hover:bg-raised hover:text-ink">
                           <BusyOrb size={14} /> {t("mcp.auth.cancel")}
@@ -728,8 +728,8 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
                       </button>
                       <button type="button" disabled={busy !== null || signingIn !== null} onClick={() => openEditor(server.name)} className="rounded-lg p-2 text-ink-secondary hover:bg-raised hover:text-ink disabled:opacity-40" aria-label={t("mcp.editAria", { name: server.name })}><Pencil size={14} /></button>
                       <button type="button" disabled={busy !== null || signingIn !== null} onClick={() => void remove(server)} className="rounded-lg p-2 text-ink-secondary hover:bg-danger/10 hover:text-danger disabled:opacity-40" aria-label={t("mcp.removeAria", { name: server.name })}><Trash2 size={14} /></button>
-                      <span className="ml-1 flex items-center">
-                        {busy === `toggle:${server.name}` && <BusyOrb size={13} className="mr-1.5 text-ink-secondary" />}
+                      <span className="ms-1 flex items-center">
+                        {busy === `toggle:${server.name}` && <BusyOrb size={13} className="me-1.5 text-ink-secondary" />}
                         <Switch
                           checked={server.enabled}
                           disabled={busy !== null || signingIn !== null}

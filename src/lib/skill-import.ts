@@ -1,6 +1,6 @@
 import type { SkillImportSummary, SkippedSkillFileReason } from "../../shared/skill-import";
 import type { LocaleKey } from "@/locales";
-import { activeLocale, t } from "./i18n";
+import { activeLocale, t, intlTag } from "./i18n";
 
 const REASONS: Record<SkippedSkillFileReason, LocaleKey> = {
   link: "skills.import.reason.link",
@@ -20,7 +20,7 @@ const SHOWN = 3;
 
 /** One sentence per imported skill: what came in, then what was left out and why. */
 export function skillImportLines(imported: readonly SkillImportSummary[]): string[] {
-  const list = (items: string[]) => new Intl.ListFormat(activeLocale(), { style: "long", type: "conjunction" }).format(items);
+  const list = (items: string[]) => new Intl.ListFormat(intlTag(activeLocale()), { style: "long", type: "conjunction" }).format(items);
   return imported.map((skill) => {
     const parts = [t(skill.files === 1 ? "skills.import.files.one" : "skills.import.files.other", { count: skill.files })];
     if (skill.scripts) parts.push(t(skill.scripts === 1 ? "skills.import.scripts.one" : "skills.import.scripts.other", { count: skill.scripts }));

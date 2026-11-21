@@ -1,4 +1,7 @@
-export function localizedRelativeTime(at: number, locale: string, now = Date.now()): string {
+import { intlTag } from "@/lib/i18n";
+
+export function localizedRelativeTime(at: number, code: string, now = Date.now()): string {
+  const locale = intlTag(code);
   const seconds = Math.max(0, Math.round((now - at) / 1000));
   const formatter = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   if (seconds < 45) return formatter.format(0, "second");

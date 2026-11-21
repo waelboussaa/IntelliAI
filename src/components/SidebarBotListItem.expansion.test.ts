@@ -24,6 +24,9 @@ vi.mock("react", async (original) => {
       else actual.useEffect(effect, dependencies);
     },
     useMemo: <T,>(factory: () => T, dependencies: unknown[]) => fixture.capturing ? factory() : actual.useMemo(factory, dependencies),
+    // The row subscribes to the shown language (useActiveLocale); called outside a render, it reads the current one.
+    useSyncExternalStore: <T,>(subscribe: (onChange: () => void) => () => void, snapshot: () => T, serverSnapshot?: () => T) =>
+      fixture.capturing ? snapshot() : actual.useSyncExternalStore(subscribe, snapshot, serverSnapshot),
   };
 });
 vi.mock("./DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({}) }));

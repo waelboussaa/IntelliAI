@@ -43,7 +43,7 @@ export function ForkLinks(owner: Owner & { phone: boolean }) {
         <button key={fork.threadId} type="button"
           className="rounded-full border border-hairline px-2 py-0.5 text-[12px] text-ink-secondary hover:bg-raised hover:text-ink"
           onClick={() => dispatch({ type: "openForkPanel", kind: owner.kind, ownerId: owner.ownerId, threadId: fork.threadId })}>
-          <GitFork size={12} className="mr-1 inline" />{t("chat.openFork", { title: fork.title })}
+          <GitFork size={12} className="me-1 inline" />{t("chat.openFork", { title: fork.title })}
         </button>
       ))}
     </div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ManagedDesktopState } from "../../electron/managed-desktop.mjs";
 import type { WorkspaceBackupSummary } from "../../shared/workspace-backup";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import { collectWorkspaceClientState, WORKSPACE_RESTORE_MARKER } from "@/lib/workspace-backup-client";
 import { Card, Switch } from "./SettingsPrimitives";
 import { WorkspaceBackupRestartNotice, WorkspaceBackupSummaryView } from "./WorkspaceBackupSettings";
@@ -12,12 +12,12 @@ type Dialog = { kind: "create" | "schedule" } | { kind: "restore" | "delete"; en
 const inputClass = "mt-1 w-full rounded-lg border border-hairline/50 bg-inset px-3 py-2 text-[14px] text-ink disabled:opacity-50";
 const bytes = (value: number) => {
   const power = value >= 1024 ** 3 ? 3 : value >= 1024 ** 2 ? 2 : 1;
-  return `${new Intl.NumberFormat(activeLocale(), { maximumFractionDigits: 2 }).format(value / 1024 ** power)} ${["", "KiB", "MiB", "GiB"][power]}`;
+  return `${new Intl.NumberFormat(intlTag(activeLocale()), { maximumFractionDigits: 2 }).format(value / 1024 ** power)} ${["", "KiB", "MiB", "GiB"][power]}`;
 };
 const dateLabel = (entry: CompanyBackupEntry) => {
   const date = new Date(entry.completedAt ?? entry.createdAt ?? NaN);
   return Number.isFinite(date.getTime())
-    ? new Intl.DateTimeFormat(activeLocale(), { dateStyle: "medium", timeStyle: "short" }).format(date)
+    ? new Intl.DateTimeFormat(intlTag(activeLocale()), { dateStyle: "medium", timeStyle: "short" }).format(date)
     : t("companyBackup.unknownDate");
 };
 
@@ -238,7 +238,7 @@ export function ConnectedCompanyBackupSettings({ connection, bridge }: { connect
   </div>;
   const title = dialog?.kind === "restore" ? t("companyBackup.restore") : dialog?.kind === "delete" ? t("companyBackup.delete") : dialog?.kind === "schedule" ? t("companyBackup.enableSchedule") : t("companyBackup.create");
   const schedule = state?.schedule;
-  const scheduledDate = (value: number) => new Intl.DateTimeFormat(activeLocale(), { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  const scheduledDate = (value: number) => new Intl.DateTimeFormat(intlTag(activeLocale()), { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 
   return <Card title={t("companyBackup.title")} subtitle={t("companyBackup.account", { organization: connection.organization?.name ?? "", email: connection.email ?? "" })}>
     <div className="flex flex-col gap-3">

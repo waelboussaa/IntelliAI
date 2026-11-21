@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, X } from "lucide-react";
 import { openBot, useStore, type Bot } from "@/state/store";
 import { cn } from "@/lib/cn";
-import { t } from "@/lib/i18n";
+import { t, fieldDir } from "@/lib/i18n";
 import { mentionChoicesForQuery, mentionQueryAt } from "@/lib/mentions";
 import { mapDelivery, mapMessageTargets, sentToSummary } from "@/lib/map-composer";
 import { api } from "@/state/api";
@@ -107,13 +107,13 @@ export function MapComposer({ bots, teams, onTagged, onSent }: {
             {index < shownNames.length - 1 ? "," : ""}
           </span>)}
           {!sent.expanded && summary.more > 0 && <button className="text-ink underline-offset-2 hover:underline" onClick={() => setSent({ ...sent, expanded: true })}>{t("mapComposer.andMore", { count: summary.more })}</button>}
-          <button aria-label={t("common.close")} className="ml-auto rounded p-0.5 hover:bg-control" onClick={() => setSent(null)}><X size={12} /></button>
+          <button aria-label={t("common.close")} className="ms-auto rounded p-0.5 hover:bg-control" onClick={() => setSent(null)}><X size={12} /></button>
         </p>}
         <div className="relative flex items-end gap-2 rounded-2xl bg-composer px-3 py-2 shadow-lg ring-1 ring-composer-ring">
           <MentionMenu listRef={listRef} motion={motion} choices={choices} highlight={highlight} everyoneCount={visible.length}
             onPick={pick} onHighlight={setHighlight} />
           <MentionTextarea inputRef={inputRef} peers={[...visible, ...teams.map((team) => ({ name: team.name }))]} everyone
-            aria-label={t("mapComposer.label")} placeholder={t("mapComposer.placeholder")} dir="auto" rows={1} value={text}
+            aria-label={t("mapComposer.label")} placeholder={t("mapComposer.placeholder")} dir={fieldDir(text)} rows={1} value={text}
             className="block max-h-[9rem] min-h-6 w-full resize-none overflow-y-auto bg-transparent px-1 py-1 text-[15px] leading-6 placeholder:text-ink-secondary focus:outline-none"
             onChange={(event) => { setText(event.target.value); setCaret(event.target.selectionStart ?? event.target.value.length); setDismissedAt(null); }}
             onKeyUp={(event) => setCaret((event.target as HTMLTextAreaElement).selectionStart ?? 0)}

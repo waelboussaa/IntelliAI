@@ -1,6 +1,6 @@
 import type { Message } from "@/state/store";
 import type { LiveStatus } from "@/state/turn-status";
-import { activeLocale, t } from "./i18n";
+import { activeLocale, t, intlTag } from "./i18n";
 import type { LocaleKey } from "@/locales";
 import { progressSize, type LiveStep } from "../../shared/turn-progress";
 
@@ -129,7 +129,7 @@ export function turnNowPhrases(status: LiveStatus | null, message?: Message): Li
 export function formatProgressSize(bytes: number | undefined): string | undefined {
   const size = progressSize(bytes);
   if (!size) return undefined;
-  const count = new Intl.NumberFormat(activeLocale(), { maximumFractionDigits: 1 }).format(size.count);
+  const count = new Intl.NumberFormat(intlTag(activeLocale()), { maximumFractionDigits: 1 }).format(size.count);
   return t(size.unit === "kb" ? "chat.activity.sizeKb" : "chat.activity.sizeMb", { count });
 }
 

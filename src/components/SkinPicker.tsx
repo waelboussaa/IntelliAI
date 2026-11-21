@@ -25,7 +25,7 @@ function Miniature({ skin }: { skin: SkinId }) {
         <span className="size-[5px] rounded-full bg-ink-secondary/40" />
         <span className="size-[5px] rounded-full bg-ink-secondary/40" />
       </div>
-      <div className="flex w-[30px] shrink-0 flex-col gap-[3px] border-r border-hairline bg-panel p-[4px]">
+      <div className="flex w-[30px] shrink-0 flex-col gap-[3px] border-e border-hairline bg-panel p-[4px]">
         <span className="flex h-[9px] w-full items-center gap-[2px] rounded-sm bg-raised px-[2px]">
           <span className="size-[4px] shrink-0 rounded-full bg-accent" />
           <span className="h-[2px] flex-1 rounded-full bg-ink/50" />
@@ -92,13 +92,13 @@ export function SkinPicker() {
             return (
               <button key={skin.id} type="button" role="radio" aria-checked={selected} onClick={() => { applySkin(skin.id); takeOffTheme(); }}
                 title={tFromServer(`skins.tagline.${skin.id}`, skin.tagline)}
-                className="group flex cursor-pointer flex-col gap-2 rounded-lg text-left focus-visible:outline-none">
+                className="group flex cursor-pointer flex-col gap-2 rounded-lg text-start focus-visible:outline-none">
                 {/* Every preview: a 0.5 px frame. The chosen one adds the 2 px ink ring and a 16 px check at its top right. */}
                 <span className={cn("relative block rounded-lg ring-offset-2 ring-offset-(--color-menu) [&>[data-skin-preview]]:h-20 [&>[data-skin-preview]]:ring-0",
                   "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_0.5px_var(--settings-edge)] after:content-['']",
                   selected ? "ring-2 ring-ink" : "group-hover:ring-[0.5px] group-hover:ring-ink/25 group-focus-visible:ring-2 group-focus-visible:ring-focus")}>
                   <Miniature skin={skin.id} />
-                  {selected && <span aria-hidden="true" data-skin-check="" className="absolute -right-2 -top-2 flex size-4 items-center justify-center rounded-full bg-ink text-app"><Check size={12} strokeWidth={2.5} /></span>}
+                  {selected && <span aria-hidden="true" data-skin-check="" className="absolute -end-2 -top-2 flex size-4 items-center justify-center rounded-full bg-ink text-app"><Check size={12} strokeWidth={2.5} /></span>}
                 </span>
                 <span className="truncate text-[13px] leading-[18px] text-ink">{skin.name}</span>
               </button>
@@ -125,7 +125,7 @@ export function SkinPicker() {
               }}
               aria-pressed={selected}
               className={cn(
-                "cursor-pointer flex flex-col gap-2 rounded-xl border p-2 text-left transition-colors",
+                "cursor-pointer flex flex-col gap-2 rounded-xl border p-2 text-start transition-colors",
                 selected
                   ? "border-accent-border bg-control"
                   : "border-hairline/60 hover:border-hairline hover:bg-control/50",

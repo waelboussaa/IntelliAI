@@ -191,6 +191,13 @@ export function registerDesktopPrefs({ prefs: given, ipcMain, read, write, page,
   ipcMain.handle("desktop-notices:seen", from("desktop-notices:seen", ANY, (_, id) => store().markSeen(id)));
   // A first run's default name for the profile: this computer's own page only, never a server's.
   ipcMain.handle("desktop-profile:system-name", from("desktop-profile:system-name", ["local"], () => systemName()));
+  // This computer's page only: whether this launch started on a data dir with no config yet (a first launch). Read once,
+  // here, before the server starts and writes one.
+  let freshDataDir = false;
+  try { freshDataDir = localConfig() == null; } catch (error) { freshDataDir = error?.code === "ENOENT"; }
+  ipcMain.on("desktop-language:fresh", event => {
+    try { event.returnValue = page(event) === "local" && freshDataDir === true; } catch { event.returnValue = false; }
+  });
   ipcMain.on("desktop-language:read", event => {
     try { event.returnValue = page(event) ? store().language() : null; } catch { event.returnValue = null; }
   });

@@ -14,6 +14,7 @@ import { useInboxOrigin } from "./InboxLine";
 import { yourComputerAsk } from "@/lib/your-computer";
 import { computerAskWords } from "@/lib/computer-ask";
 import { DESKTOP_DOWNLOAD_URL } from "../../shared/computer-ask";
+import { useActiveLocale } from "@/lib/locale-memo";
 
 interface ApprovalLabels {
   [tool: string]: LocaleKey;
@@ -165,6 +166,7 @@ export const PendingApprovalPanel = memo(function PendingApprovalPanel({
   more?: ReactNode;
   locale?: string;
 }) {
+  useActiveLocale();
   const [open, setOpen] = useState(false);
   const outbound = pending.message.card ? outboundSummary(pending.message.card) : undefined;
   const heldNote = outbound?.opaque && pending.heldCode === "approval.held.outbound"

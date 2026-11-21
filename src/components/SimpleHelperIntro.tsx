@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 import { introChips, introStaged, stageIntro, useWelcomingBot } from "@/lib/default-bot";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import { detectSetupWithin, localSetupImport, setupImportApi } from "@/lib/setup-import";
 import { api, useStore, type Bot, type InstanceInfo, type Message } from "@/state/store";
 import { useTeamPeople, type TeamPeople } from "@/state/team-people";
@@ -37,7 +37,7 @@ export function introLines(input: { name: string; chief: boolean; person?: strin
 
 /** The follow-up in the viewer's language. */
 export function followupLine(facts: HelperFollowupFacts): string {
-  return followupText(facts, (key, params) => t(key, params), (items) => new Intl.ListFormat(activeLocale(), { style: "long", type: "conjunction" }).format(items));
+  return followupText(facts, (key, params) => t(key, params), (items) => new Intl.ListFormat(intlTag(activeLocale()), { style: "long", type: "conjunction" }).format(items));
 }
 
 /** Who a User reads connects the AI, once the team's people are known; nothing for someone who can connect one themselves. */

@@ -94,12 +94,12 @@ function WatchFullScreen({ frame, name, takeDisabled, error, onClose, onTakeCont
   const label = t("computer.screenOf", { name });
   return (
     <div ref={dialogRef} tabIndex={-1} data-watch-full-screen role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-[65] flex flex-col bg-app outline-none">
-      <header {...dragProps} className={cn("flex shrink-0 flex-wrap items-center gap-2 border-b border-hairline/40 bg-panel px-3 py-2", macInset && "pl-[86px]")}>
+      <header {...dragProps} className={cn("flex shrink-0 flex-wrap items-center gap-2 border-b border-hairline/40 bg-panel px-3 py-2", macInset && "ps-[86px]")}>
         <span className="min-w-0 truncate text-[13px] font-medium text-ink">{label}</span>
         <span className="pointer-events-none rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-medium text-white shadow-sm">
           {t("computer.watchingBotWorks")}
         </span>
-        <button ref={exitRef} type="button" style={noDragStyle} onClick={onClose} aria-label={t("desktopViewer.exitFullscreen")} className={cn(iconButton, "ml-auto bg-control text-ink hover:bg-raised-hover")}>
+        <button ref={exitRef} type="button" style={noDragStyle} onClick={onClose} aria-label={t("desktopViewer.exitFullscreen")} className={cn(iconButton, "ms-auto bg-control text-ink hover:bg-raised-hover")}>
           <Minimize2 size={14} aria-hidden="true" />
           <span className="max-sm:hidden">{t("desktopViewer.exitFullscreen")}</span>
         </button>

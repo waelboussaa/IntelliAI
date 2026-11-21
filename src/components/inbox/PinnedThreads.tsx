@@ -50,7 +50,7 @@ export function PinnedThreads({ bots, groups, queued, now, current, onOpen, onUn
             <button type="button" aria-label={label} title={label} data-pinned-row
               aria-current={open ? "page" : undefined} data-open-thread={open || undefined}
               onClick={() => onOpen(row)}
-              className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] text-ink hover:bg-menu-hover", open && openThreadRow)}>
+              className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 text-start text-[13px] text-ink hover:bg-menu-hover", open && openThreadRow)}>
               {active
                 ? <Icon size={16} aria-hidden="true" className={cn("shrink-0", colorClass)} />
                 : <Pin size={16} aria-hidden="true" className="shrink-0 text-ink-tertiary" />}
@@ -63,7 +63,7 @@ export function PinnedThreads({ bots, groups, queued, now, current, onOpen, onUn
             </button>
             <button type="button" data-inbox-unpin aria-label={t("sidebar.bot.unpin")} title={t("sidebar.bot.unpin")}
               onClick={() => onUnpin(row)}
-              className="mr-1 flex size-6 shrink-0 items-center justify-center rounded text-ink-secondary opacity-0 hover:bg-raised hover:text-ink focus-visible:opacity-100 group-hover/pinned:opacity-100 max-md:opacity-70 touch:opacity-70">
+              className="me-1 flex size-6 shrink-0 items-center justify-center rounded text-ink-secondary opacity-0 hover:bg-raised hover:text-ink focus-visible:opacity-100 group-hover/pinned:opacity-100 max-md:opacity-70 touch:opacity-70">
               <PinOff size={13} aria-hidden="true" />
             </button>
           </div>

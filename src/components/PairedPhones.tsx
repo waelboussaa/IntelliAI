@@ -28,7 +28,7 @@ export function phoneSubtitle(device: PhoneDevice, connected: boolean, e2eEnable
 export function PhoneStatus({ device, connected }: { device: PhoneDevice; connected: boolean }) {
   const route = device.route === "wifi" ? t("devices.route.wifi") : device.route === "relay" ? t("remote.devices.anywhere") : device.route === "tailscale" ? "Tailscale" : null;
   if (!route && !connected) return <>{t("remote.devices.lastSeen", { when: relative(device.lastSeenAt) })}</>;
-  return <>{route && <>{route}{" · "}</>}<span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-success align-middle" />{t("remote.devices.connectedNow")}</>;
+  return <>{route && <>{route}{" · "}</>}<span aria-hidden="true" className="me-1.5 inline-block size-1.5 rounded-full bg-success align-middle" />{t("remote.devices.connectedNow")}</>;
 }
 
 export function PhoneRow({ device, connected, state, c, onRemoved, onPairAgain, defaultOpen = false }: {
@@ -81,7 +81,7 @@ export function PhoneRow({ device, connected, state, c, onRemoved, onPairAgain, 
         </button>
       </div>
       {open && (
-        <div className="flex flex-col gap-3 px-4 pb-3 pl-[60px]">
+        <div className="flex flex-col gap-3 px-4 pb-3 ps-[60px]">
           {e2eEnabled && (
             <div className="flex items-center justify-between gap-3">
               <div className="text-[13px] leading-[18px] text-ink">{t("remote.devices.connectFrom")}</div>

@@ -3,7 +3,7 @@ import { Check, ChevronDown, ChevronRight, RefreshCw, Search, Server, TriangleAl
 import { api, useStore, type Bot, type InstanceInfo } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { glassPopupFrameStyle } from "@/lib/glass-popup";
-import { activeLocale, intlLocale, t } from "@/lib/i18n";
+import { activeLocale, intlLocale, t, intlTag } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { readCachedInventory } from "@/lib/connected-apps-cache";
 import { connectorStatusMemory, preloadConnectedApps, rememberConnectorStatus } from "@/lib/connected-apps";
@@ -604,7 +604,7 @@ export function PluginsPanel() {
               )}
             >
               {connectedHosted.length > 0
-                ? t("hostedMcp.otherAppsSetup", { services: new Intl.ListFormat(activeLocale(), { style: "long", type: "conjunction" }).format(connectedHosted.map((app) => app.label)) })
+                ? t("hostedMcp.otherAppsSetup", { services: new Intl.ListFormat(intlTag(activeLocale()), { style: "long", type: "conjunction" }).format(connectedHosted.map((app) => app.label)) })
                 : t(setupNotice.key)}{" "}
               <button
                 className={cn(

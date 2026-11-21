@@ -108,9 +108,13 @@ export function BotContextMenu({
     const element = menuRef.current;
     if (!element || !shown) return;
     const place = () => {
-      const { width, height } = element.getBoundingClientRect();
+      // Layout size, not getBoundingClientRect: the opening animation scales the sheet down, which would let its last
+      // rows (and its far edge) end up past the window.
+      const width = element.offsetWidth, height = element.offsetHeight;
+      // Right to left, the sheet opens toward the left of the pointer.
+      const x = document.documentElement?.dir === "rtl" ? shown.x - width : shown.x;
       element.style.top = `${Math.max(8, Math.min(shown.y, window.innerHeight - height - 8))}px`;
-      element.style.left = `${Math.max(8, Math.min(shown.x, window.innerWidth - width - 8))}px`;
+      element.style.left = `${Math.max(8, Math.min(x, window.innerWidth - width - 8))}px`;
     };
     place();
     window.addEventListener("resize", place);

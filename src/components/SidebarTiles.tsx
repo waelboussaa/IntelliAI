@@ -19,12 +19,14 @@ import { sidebarBotStatus } from "./SidebarBotActivity";
 import { SIMPLE_ROW_FOCUS } from "./SidebarSimpleTop";
 import { useBotUnread } from "./unread-notice";
 import { BusyOrb } from "@/components/WorkingIndicator";
+import { useActiveLocale } from "@/lib/locale-memo";
 
 const RING = "ring-2 ring-[var(--tile)]";
 
 type TileProps = BotRowProps & PinnedCircleDragProps & { primary?: boolean };
 
 export const SidebarBotTile = memo(function SidebarBotTile({ primary = false, drag, dragging, drop, prevId, nextId, ...row }: TileProps) {
+  useActiveLocale();
   const { bot, selected, deleting, mascotMotion, pendingQueued, instances, liveCall, dispatch, onMenu, renameRequest } = row;
   const showThreads = useShowThreads();
   const liveMedia = useLiveMedia();
@@ -58,7 +60,7 @@ export const SidebarBotTile = memo(function SidebarBotTile({ primary = false, dr
       reorder.onKeyDown?.(event);
     }
   };
-  const dot = (testId: string, tone: string) => <span data-testid={testId} aria-hidden="true" className={cn("absolute -right-0.5 -top-0.5 size-3 rounded-full", tone, RING)} />;
+  const dot = (testId: string, tone: string) => <span data-testid={testId} aria-hidden="true" className={cn("absolute -end-0.5 -top-0.5 size-3 rounded-full", tone, RING)} />;
   return (
     <div
       role={renaming ? undefined : "button"}
@@ -91,16 +93,16 @@ export const SidebarBotTile = memo(function SidebarBotTile({ primary = false, dr
           animated
         />
         {primary && bot.chiefOfStaff && (
-          <span data-testid="chief-badge" className={cn("absolute -bottom-px -right-px flex size-4 items-center justify-center rounded-full bg-[#E8993A] text-white", RING)}>
+          <span data-testid="chief-badge" className={cn("absolute -bottom-px -end-px flex size-4 items-center justify-center rounded-full bg-[#E8993A] text-white", RING)}>
             <Crown size={10} strokeWidth={1.5} fill="currentColor" aria-hidden="true" />
           </span>
         )}
         {onLiveCall ? (
-          <span data-testid="live-call-badge" className={cn("absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-success", RING)}>
+          <span data-testid="live-call-badge" className={cn("absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-success", RING)}>
             <Phone size={9} strokeWidth={2.5} aria-hidden="true" />
           </span>
         ) : waiting ? (
-          <span data-testid="waiting-dot" aria-hidden="true" className={cn("absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-warning text-[11px] font-black leading-none text-panel", RING)}>!</span>
+          <span data-testid="waiting-dot" aria-hidden="true" className={cn("absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-warning text-[11px] font-black leading-none text-panel", RING)}>!</span>
         ) : working ? dot("working-dot", "bg-success")
           : failed ? dot("failed-dot", "bg-danger")
           : teammateWait ? dot("teammate-wait-dot", "bg-accent")

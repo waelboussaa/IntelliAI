@@ -461,11 +461,11 @@ function ProviderRow({ instance, ready, open, onToggle, compact, children }: {
         <span className="truncate text-[14px] leading-5 text-ink">{instance.displayName}</span>
         {!(compact && !ready && !status.tone) && <span className="truncate text-[13px] leading-[18px] text-ink-secondary"><StatusDot tone={status.tone} />{status.text}</span>}
       </span>
-      <button type="button" aria-expanded={open} className="ui-button ml-3 shrink-0" onClick={onToggle}>
+      <button type="button" aria-expanded={open} className="ui-button ms-3 shrink-0" onClick={onToggle}>
         {t(open ? "common.close" : ready ? "settings.simple.ai.manage" : "settings.simple.ai.setUp")}
       </button>
     </div>
-    {open && <div data-provider-fold={instance.instanceId} className="pb-4 pl-[60px] pr-4 pt-3">{children}</div>}
+    {open && <div data-provider-fold={instance.instanceId} className="pb-4 ps-[60px] pe-4 pt-3">{children}</div>}
   </>;
 }
 
@@ -477,11 +477,11 @@ function GeminiProviderRow({ open, onToggle }: { open: boolean; onToggle: () => 
     <div data-simple-engine="google-ai-studio" className="flex min-h-11 items-center gap-3 px-4 py-1.5">
       <SettingsMark><InstanceProviderMark instance={GOOGLE_MARK} size={18} subtle /></SettingsMark>
       <span className="min-w-0 flex-1 truncate text-[14px] leading-5 text-ink">{t("geminiServer.title")}</span>
-      <button type="button" aria-expanded={open} className="ui-button ml-3 shrink-0" onClick={onToggle}>
+      <button type="button" aria-expanded={open} className="ui-button ms-3 shrink-0" onClick={onToggle}>
         {t(open ? "common.close" : "settings.simple.ai.setUp")}
       </button>
     </div>
-    {open && <div data-provider-fold="google-ai-studio" className="pb-4 pl-[60px] pr-4 pt-3"><GeminiServer /></div>}
+    {open && <div data-provider-fold="google-ai-studio" className="pb-4 ps-[60px] pe-4 pt-3"><GeminiServer /></div>}
   </>;
 }
 

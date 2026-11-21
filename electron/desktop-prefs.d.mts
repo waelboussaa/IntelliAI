@@ -22,6 +22,8 @@ export interface DesktopLanguageBridge {
   onChange(listener: (language: string) => void): () => void;
   /** The language this page shows, so menus, tray and dialogs never read in another one beside it. Older desktop apps lack it. */
   shown?(language: string): void;
+  /** True on a first launch (a data dir with no config yet), on this computer's page. Older desktop apps lack it. */
+  freshStart?(): boolean;
 }
 export interface DesktopPrefs {
   seen(): string[];

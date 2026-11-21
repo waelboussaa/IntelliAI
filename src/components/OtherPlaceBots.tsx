@@ -50,14 +50,14 @@ function OtherPlaceBotRow({ row, dim, iconOnly, simple }: { row: PlaceBotRow; di
   return (
     <button type="button" data-placed-bot={placedKey(row.home, row.id)} data-bot-home={row.home} data-bot-address={row.address} title={iconOnly ? label : undefined} aria-label={label}
       onClick={() => openOtherPlaceBot(row.id)}
-      className={cn("flex w-full items-center rounded-xl text-left transition-colors duration-150 hover:bg-raised/50", SIMPLE_ROW_FOCUS,
-        iconOnly ? "justify-center px-1 py-1.5" : simple ? "gap-2 rounded-[8px] px-2 py-2" : "gap-3 py-2 pl-2.5 pr-3", dim && "opacity-60")}>
+      className={cn("flex w-full items-center rounded-xl text-start transition-colors duration-150 hover:bg-raised/50", SIMPLE_ROW_FOCUS,
+        iconOnly ? "justify-center px-1 py-1.5" : simple ? "gap-2 rounded-[8px] px-2 py-2" : "gap-3 py-2 ps-2.5 pe-3", dim && "opacity-60")}>
       <span className="relative flex shrink-0">
         <BotAvatar bot={avatarOf(row)} state="idle" size={iconOnly || !simple ? 44 : 36} motion="none" animated={false} />
         {row.home === "cloud" && iconOnly && (
-          <span className="absolute -bottom-0.5 -left-0.5 flex size-[18px] items-center justify-center rounded-full border-2 border-panel bg-panel"><CloudBotMark /></span>
+          <span className="absolute -bottom-0.5 -start-0.5 flex size-[18px] items-center justify-center rounded-full border-2 border-panel bg-panel"><CloudBotMark /></span>
         )}
-        {(row.waiting || row.working) && <span aria-hidden="true" className={cn("absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-panel", row.waiting ? "bg-warning" : "bg-success")} />}
+        {(row.waiting || row.working) && <span aria-hidden="true" className={cn("absolute -bottom-0.5 -end-0.5 size-2.5 rounded-full border-2 border-panel", row.waiting ? "bg-warning" : "bg-success")} />}
       </span>
       {!iconOnly && (
         <span className="flex min-w-0 flex-1 flex-col">

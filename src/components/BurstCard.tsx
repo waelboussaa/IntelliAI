@@ -186,7 +186,7 @@ export function BurstRows({ botId, rows }: { botId: string; rows: BurstChildRow[
           <li key={row.seq}>
             {row.threadId ? (
               <button type="button" title={row.error ?? t("chat.openThread", { title: row.title })} onClick={() => openThread(dispatch, { botId, threadId: row.threadId! }, state, showThreads)}
-                className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-[12px] text-ink-secondary hover:bg-raised hover:text-ink">{label}</button>
+                className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-start text-[12px] text-ink-secondary hover:bg-raised hover:text-ink">{label}</button>
             ) : (
               <div className="flex w-full items-center gap-2 px-1.5 py-1 text-[12px] text-ink-secondary">{label}</div>
             )}

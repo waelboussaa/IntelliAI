@@ -46,7 +46,7 @@ export function PeerCompactRow({ preview, onOpen }: { preview: string; onOpen: (
       onClick={onOpen}
       title={t("chat.showFull")}
       data-testid="peer-compact"
-      className="flex w-fit max-w-[min(var(--chat-bubble-max),var(--chat-bubble-pct))] items-center gap-1.5 rounded-xl bg-card px-3 py-1.5 text-left text-[14px] text-ink-secondary hover:text-ink"
+      className="flex w-fit max-w-[min(var(--chat-bubble-max),var(--chat-bubble-pct))] items-center gap-1.5 rounded-xl bg-card px-3 py-1.5 text-start text-[14px] text-ink-secondary hover:text-ink"
     >
       <ChevronRight size={14} className="shrink-0" />
       <span className="truncate">{preview}</span>
@@ -65,7 +65,7 @@ interface PeerContext {
 export function PeerOpenedActions({ onFold, ...context }: PeerContext & { onFold: () => void }) {
   const [viewing, setViewing] = useState(false);
   return (
-    <div className="mt-1 flex items-center gap-3 pl-0.5 text-[13px] text-ink-secondary">
+    <div className="mt-1 flex items-center gap-3 ps-0.5 text-[13px] text-ink-secondary">
       <button type="button" onClick={onFold} className="hover:text-ink">{t("chat.showLess")}</button>
       <button type="button" onClick={() => setViewing(true)} className="flex items-center gap-1 hover:text-ink" data-testid="peer-view-exchange">
         <MessagesSquare size={13} />
@@ -99,7 +99,7 @@ export function PeerExchangeView({ lines, peerName, peerBot, botName, self, onCl
   useModalDialog(dialogRef, onClose);
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <aside ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} data-testid="peer-exchange" className="flex h-full w-[min(440px,100vw)] flex-col border-l border-hairline/50 bg-panel shadow-2xl shadow-black/50">
+      <aside ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} data-testid="peer-exchange" className="flex h-full w-[min(440px,100vw)] flex-col border-s border-hairline/50 bg-panel shadow-2xl shadow-black/50">
         <header className="flex items-center justify-between gap-3 border-b border-hairline/40 px-4 py-3">
           <h2 className="truncate text-[14px] font-medium text-ink">{title}</h2>
           <button type="button" onClick={onClose} title={t("common.close")} aria-label={t("common.close")} className="rounded p-1 text-ink-secondary hover:bg-raised hover:text-ink">
@@ -132,7 +132,7 @@ export function PeerLabel({ peer, bots }: { peer: PeerLine; bots: readonly Bot[]
   const author = authorOf(bots, peer);
   const how = t(PEER_HOW[peer.delivery]);
   return (
-    <div className="mb-1 flex items-center gap-1.5 pl-0.5" data-testid="peer-label">
+    <div className="mb-1 flex items-center gap-1.5 ps-0.5" data-testid="peer-label">
       <BotAvatar
         bot={author ?? { name: peer.name, color: "blue" }}
         state={normalizeState(author?.mascotExpression) ?? "happy"}

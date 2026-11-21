@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import type { HomeView, HomeBridge } from "../../electron/home-window.mjs";
 import { CloudSetupSteps } from "./CloudSetupSteps";
@@ -18,7 +18,7 @@ export type HomeAction = "sign-in" | "manage" | "retry" | "buy" | "continue" | "
 /** A day as this person reads it: "November 1", with the year once it isn't this one. */
 export function homeDay(at: number, now = Date.now()): string {
   const year = new Date(at).getFullYear() !== new Date(now).getFullYear();
-  return new Intl.DateTimeFormat(activeLocale(), { day: "numeric", month: "long", ...(year ? { year: "numeric" } : {}) }).format(new Date(at));
+  return new Intl.DateTimeFormat(intlTag(activeLocale()), { day: "numeric", month: "long", ...(year ? { year: "numeric" } : {}) }).format(new Date(at));
 }
 
 /** The words for what the window is waiting on, and whether the person has anything to press. */

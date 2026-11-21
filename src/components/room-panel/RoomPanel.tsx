@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { ChevronRight, FileText, Folder, MessagesSquare, Users, X } from "lucide-react";
 
 import { cn } from "@/lib/cn";
-import { t } from "@/lib/i18n";
+import { t, fieldDir } from "@/lib/i18n";
 import { closeRoomPanel } from "@/lib/room-panel";
 import { responderShortLabel } from "@/lib/room-responder";
 import type { LocaleKey } from "@/locales";
@@ -63,7 +63,7 @@ function InstructionsRow({ group }: { group: Group }) {
         <RowText title={t("room.panel.instructions")} />
         <textarea
           autoFocus
-          dir="auto"
+          dir={fieldDir(bulletin.draft)}
           aria-label={t("room.panel.instructions")}
           value={bulletin.draft}
           onChange={(event) => bulletin.setDraft(event.target.value)}
@@ -99,7 +99,7 @@ function InstructionsRow({ group }: { group: Group }) {
       data-panel-edit="instructions"
       aria-label={`${t("botSettings.simple.edit")}: ${t("room.panel.instructions")}`}
       onClick={bulletin.start}
-      className={cn(rowCls, "w-full text-left hover:bg-ink/[0.03]")}
+      className={cn(rowCls, "w-full text-start hover:bg-ink/[0.03]")}
     >
       <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-ink/[0.05] text-ink-secondary max-md:size-8 max-md:rounded-full" aria-hidden="true">
         <FileText size={15} />

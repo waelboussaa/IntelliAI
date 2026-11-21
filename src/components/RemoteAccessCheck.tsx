@@ -30,7 +30,7 @@ export function RemoteAccessSteps({ diagnosis, className }: { diagnosis: RemoteA
     if (result !== "empty") setCopied(result);
   };
   return (
-    <div className={cn("flex flex-col gap-3 text-left", className)} data-remote-access-check="">
+    <div className={cn("flex flex-col gap-3 text-start", className)} data-remote-access-check="">
       <ol className="flex flex-col gap-2">
         {diagnosis.steps.map((step) => {
           const Icon = ICON[step.result];

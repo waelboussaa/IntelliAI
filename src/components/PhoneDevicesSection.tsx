@@ -252,7 +252,7 @@ function RouteCard({ route, chosen, disabled, onChoose, needs, action, hint }: {
           {hint && <span className="mt-1 text-[12px] leading-4 text-ink-secondary">{hint}</span>}
         </span>
       </label>
-      {action && <div className="pl-7">{action}</div>}
+      {action && <div className="ps-7">{action}</div>}
     </div>
   );
 }
@@ -554,7 +554,7 @@ export function StepRow({ step, title, subtitle, reason, children }: { step: num
           <span className="text-[13px] leading-[18px] text-ink-secondary">{subtitle}</span>
           {reason && <span className="text-[12px] leading-4 text-ink-secondary">{reason}</span>}
         </div>
-        {children != null && <div className="ml-auto flex shrink-0 items-center gap-2">{children}</div>}
+        {children != null && <div className="ms-auto flex shrink-0 items-center gap-2">{children}</div>}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
 // store's schedules (routines), webhooks and runs, so the Automations page, its panel and the chat card never disagree.
 import { cronPresetText, cronText } from "@/lib/cron-text";
 import { clockOptions } from "@/lib/clock-time";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { ROUTINE_HANDOFF_WAIT, isCountedSkip, isRoutineProblemRun, type Routine, type RoutineRun, type RoutineSchedule } from "@/lib/routines";
 import type { WebhookAttempt, WebhookTrigger } from "@/lib/webhooks";
@@ -96,7 +96,7 @@ export function cardAutomation(card: OptionCardData): { kind: AutomationKind; id
 
 const DAY_MS = 24 * 60 * 60_000;
 const startOfDay = (at: number) => { const day = new Date(at); day.setHours(0, 0, 0, 0); return day.getTime(); };
-const locale = () => activeLocale();
+const locale = () => intlTag(activeLocale());
 
 /** 9 AM on the hour, 9:30 AM otherwise, in the person's language. */
 export function clock(at: number, dropZeroMinutes = false): string {

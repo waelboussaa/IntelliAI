@@ -8,6 +8,9 @@ const ENGLISH = "en";
 const LOCALE_ALIASES = Object.freeze({ pt: "pt-br", "zh-hant": "zh-tw", "zh-hk": "zh-tw", "zh-mo": "zh-tw", "ar-tn": "aeb", "aeb-arab": "aeb" });
 /** The packs a missing key is looked up in before English; the same chains as packFallbacks in src/locales/index.ts. */
 const LOCALE_FALLBACKS = Object.freeze({ aeb: Object.freeze(["ar"]), "aeb-latn": Object.freeze(["fr"]) });
+// The tag Intl writes dates and numbers with where it does not know the pack's own (src/lib/i18n.ts INTL_TAGS): Arabizi as
+// Tunisian French, never Arabic.
+const LOCALE_INTL_TAGS = Object.freeze({ aeb: "ar-TN", "aeb-latn": "fr-TN" });
 const SHARED_KEYS = new Set(["place.local", "rail.thisComputer", "rail.thisMac", "rail.thisPc", "rail.remove", "cloudHome.tryAgain", "computer.windows.start", "mcp.turnOn", "cloudSetup.myCloud", "computer.badge.local", "room.aBot"]);
 const kept = (key) => key.startsWith("native.") || key.startsWith("teamMove.") || SHARED_KEYS.has(key);
 
@@ -66,6 +69,7 @@ function createNativeText({ dir = LOCALES_DIR, saved = null, system = () => "", 
   const language = () => chosen ?? shown ?? resolveLanguage(systemTag(), available()) ?? ENGLISH;
   const intlTag = () => {
     const code = language(), tag = systemTag();
+    if (LOCALE_INTL_TAGS[code]) return LOCALE_INTL_TAGS[code];
     if (tag && resolveLanguage(tag, available()) === code) {
       try { return Intl.getCanonicalLocales(tag)[0]; } catch {}
     }
@@ -108,4 +112,4 @@ function nativeLanguage(code, dir = LOCALES_DIR) {
   return resolveLanguage(code, listed.get(dir));
 }
 
-module.exports = { LOCALE_ALIASES, LOCALE_FALLBACKS, LOCALES_DIR, createNativeText, englishText, nativeLanguage, resolveLanguage };
+module.exports = { LOCALE_ALIASES, LOCALE_FALLBACKS, LOCALE_INTL_TAGS, LOCALES_DIR, createNativeText, englishText, nativeLanguage, resolveLanguage };

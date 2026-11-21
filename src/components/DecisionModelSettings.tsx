@@ -395,7 +395,7 @@ export function DecisionModelSettings() {
             </p>
           </div>
           <SettingsFormFoot status={<span className="flex flex-col gap-1">
-            <span role="status" className="flex items-center"><StatusDot tone={configured ? "success" : null} />{!configured && <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-ink/20" />}{keyStatus}</span>
+            <span role="status" className="flex items-center"><StatusDot tone={configured ? "success" : null} />{!configured && <span aria-hidden="true" className="me-1.5 inline-block size-1.5 rounded-full bg-ink/20" />}{keyStatus}</span>
             {error && <span role="alert" className="text-danger">{error}</span>}
             {verdict && <span role="status" className={verdict.ok ? "text-ink-secondary" : "text-danger"}>{verdict.text}</span>}
           </span>}>

@@ -1,5 +1,5 @@
 import { isCountedSkip, type Routine, type RoutineRun } from "./routines";
-import { activeLocale, t } from "./i18n";
+import { activeLocale, t, intlTag } from "./i18n";
 import { routineLineText } from "./activity-text";
 import { clockOptions } from "./clock-time";
 
@@ -33,7 +33,7 @@ export function routineRunTone(run: RoutineRun): string {
 }
 
 export function routineDateTime(at: number): string {
-  return new Date(at).toLocaleString(activeLocale(), { month: "short", day: "numeric", ...clockOptions(activeLocale()) });
+  return new Date(at).toLocaleString(intlTag(activeLocale()), { month: "short", day: "numeric", ...clockOptions(activeLocale()) });
 }
 
 export function routineFinished(routine: Routine): boolean {

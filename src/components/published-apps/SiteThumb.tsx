@@ -67,7 +67,7 @@ export function SiteThumb({ url, title, loginOnly, sayLogin = false, unloadOffSc
           referrerPolicy="no-referrer"
           onLoad={() => setLoaded(true)}
           style={{ width: SITE_WIDTH, height: SITE_HEIGHT, transform: `scale(${scale})`, transformOrigin: "0 0", opacity: loaded ? 1 : 0 }}
-          className="pointer-events-none absolute left-0 top-0 select-none border-0 bg-white transition-opacity duration-300"
+          className="pointer-events-none absolute start-0 top-0 select-none border-0 bg-white transition-opacity duration-300"
         />
       )}
     </div>

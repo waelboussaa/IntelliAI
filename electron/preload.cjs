@@ -770,6 +770,7 @@ const bridge = {
       return () => { languageListeners.delete(listener); };
     },
     shown: language => { ipcRenderer.send("desktop-language:shown", String(language)); },
+    freshStart: () => { try { return ipcRenderer.sendSync("desktop-language:fresh") === true; } catch { return false; } },
   },
 };
 

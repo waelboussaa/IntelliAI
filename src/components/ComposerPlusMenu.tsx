@@ -60,7 +60,7 @@ export function GoalToggle({ on, onToggle, solo = false, compact = false }: { on
       )}
     >
       <Target size={14} aria-hidden="true" />
-      {on ? "/goal" : t("composer.goal.chip")}
+      {on ? <bdi dir="ltr">/goal</bdi> : t("composer.goal.chip")}
     </button>
   );
 }

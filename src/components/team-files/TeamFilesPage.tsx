@@ -210,7 +210,7 @@ export function TeamFilesPage() {
                 return (
                   <li key={entry.path} data-team-file={entry.path} className="flex items-center gap-3 px-3 py-2.5">
                     <Icon size={18} className="shrink-0 text-ink-secondary" aria-hidden />
-                    <button type="button" className="min-w-0 flex-1 text-left" aria-label={t("teamFiles.open", { name: entry.name })} onClick={() => void open(entry)}>
+                    <button type="button" className="min-w-0 flex-1 text-start" aria-label={t("teamFiles.open", { name: entry.name })} onClick={() => void open(entry)}>
                       <span className="block truncate text-[14px] text-ink">{entry.name}</span>
                       <span className="block truncate text-[12px] text-ink-secondary">{[entry.kind === "file" ? formatSize(entry.size) : "", line].filter(Boolean).join(" · ")}</span>
                     </button>

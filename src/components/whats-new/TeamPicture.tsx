@@ -5,6 +5,7 @@ import { MausAvatar } from "@/components/Avatar";
 import { t } from "@/lib/i18n";
 import type { MausColor, MausState } from "@/lib/mascot";
 import { useLiveMotion } from "../cloud-buy/live-motion";
+import { useActiveLocale } from "@/lib/locale-memo";
 
 type Person = { name: string; color: MausColor; chief: MausColor; x: number; y: number; right: boolean; path: string };
 const CHIP = { width: 126, height: 44 };
@@ -51,6 +52,7 @@ function PersonCard({ person, moving }: { person: Person; moving: boolean }) {
 }
 
 export const TeamPicture = memo(function TeamPicture({ active }: { active: boolean }) {
+  useActiveLocale();
   const root = useRef<HTMLDivElement>(null);
   const moving = useLiveMotion(root) && active;
   const id = useId(), glow = `${id}-glow`;

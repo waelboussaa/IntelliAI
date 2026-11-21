@@ -1,4 +1,4 @@
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { api } from "@/state/store";
 import {
@@ -51,7 +51,7 @@ export function detectSetupWithin(client: SetupImportClient, ms = DETECT_TIME_BO
   };
 }
 
-const list = (parts: string[]) => new Intl.ListFormat(activeLocale(), { style: "long", type: "conjunction" }).format(parts);
+const list = (parts: string[]) => new Intl.ListFormat(intlTag(activeLocale()), { style: "long", type: "conjunction" }).format(parts);
 
 export function sourceNames(sources: readonly SetupSource[]): string {
   return list(sources.map((source) => t(`onboarding.import.source.${source}` as LocaleKey)));

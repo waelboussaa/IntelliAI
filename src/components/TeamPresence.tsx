@@ -2,7 +2,7 @@
 // chat open, at the right of its header. Nothing in a private chat, and nothing at all against a server that sends no
 // presence.
 import { cn } from "@/lib/cn";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import { useThreadPresence } from "@/state/team-presence";
 import { PersonFace } from "./TeamOwner";
 
@@ -10,12 +10,12 @@ import { PersonFace } from "./TeamOwner";
 export function HereDot({ size, edge = "panel" }: { size: number; edge?: "panel" | "app" }) {
   const dot = Math.max(7, Math.round(size * 0.3));
   return <span aria-hidden="true" data-here-dot style={{ width: dot, height: dot }}
-    className={cn("absolute -bottom-px -right-px rounded-full bg-success ring-2", edge === "app" ? "ring-app" : "ring-panel")} />;
+    className={cn("absolute -bottom-px -end-px rounded-full bg-success ring-2", edge === "app" ? "ring-app" : "ring-panel")} />;
 }
 
 const FACES = 3;
 const FACE = 24;
-const names = (people: ReadonlyArray<{ name: string }>) => new Intl.ListFormat(activeLocale(), { type: "conjunction" }).format(people.map((person) => person.name));
+const names = (people: ReadonlyArray<{ name: string }>) => new Intl.ListFormat(intlTag(activeLocale()), { type: "conjunction" }).format(people.map((person) => person.name));
 
 /** At the right of a shared conversation's header: the faces of the others who have it open now. */
 export function ThreadPresenceFaces({ threadId }: { threadId: string }) {

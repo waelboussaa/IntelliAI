@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
 
 import { landOnSearchHit } from "@/lib/focus-message";
-import { t } from "@/lib/i18n";
+import { t, fieldDir } from "@/lib/i18n";
 import { imeComposing } from "@/lib/send-key";
 import type { SearchHit } from "@/lib/search-hit";
 import { useShowThreads } from "@/lib/thread-preferences";
@@ -91,7 +91,7 @@ export function ChatFindBar({ threadId, onClose, inForkPanel = false }: { thread
         <Search size={15} className="shrink-0 text-ink-secondary" />
         <input
           ref={inputRef}
-          dir="auto"
+          dir={fieldDir(query)}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
@@ -108,7 +108,7 @@ export function ChatFindBar({ threadId, onClose, inForkPanel = false }: { thread
           aria-label={t("chat.find.placeholder")}
           className="min-w-0 flex-1 bg-transparent px-1 text-[13px] text-ink outline-none placeholder:text-ink-tertiary"
         />
-        <span className="min-w-[58px] text-right text-[12px] tabular-nums text-ink-secondary">
+        <span className="min-w-[58px] text-end text-[12px] tabular-nums text-ink-secondary">
           {loading
             ? t("chat.find.searching")
             : query.trim()

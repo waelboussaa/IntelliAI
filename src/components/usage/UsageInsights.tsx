@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { activeLocale, documentLanguage, t } from "@/lib/i18n";
+import { activeLocale, documentLanguage, t, intlTag } from "@/lib/i18n";
 import { modelColor, modelFamily } from "@/lib/model-color";
 import { formatTokens, usdText } from "@/lib/usage";
 import { formatCost, formatDuration } from "@/lib/usage-trace";
@@ -51,7 +51,7 @@ function useUsageInsights(range: { from: string; to: string }, version: number):
   return { data: state.data, error: state.error, loading: state.key !== key };
 }
 
-const locale = () => documentLanguage(activeLocale());
+const locale = () => intlTag(documentLanguage(activeLocale()));
 const tokensOf = (value: Pick<InsightTotals, "input" | "cachedInput" | "output">) => value.input + value.cachedInput + value.output;
 const cacheRate = (value: Pick<InsightTotals, "input" | "cachedInput">) => value.input + value.cachedInput > 0 ? value.cachedInput / (value.input + value.cachedInput) : null;
 const percent = (share: number) => share > 0 && share < 0.01 ? "<1%" : `${Math.round(share * 100)}%`;
@@ -191,7 +191,7 @@ function Delta({ now, before }: { now: number; before: number }) {
     <span className="inline-flex items-center gap-0.5 text-[12px] font-medium tabular-nums text-ink-secondary" title={t("insights.vsPrevious")}>
       <Icon size={13} aria-hidden="true" />
       {percent(Math.abs(change))}
-      <span className="ml-1 font-normal text-ink-tertiary">{t("insights.vsPreviousShort")}</span>
+      <span className="ms-1 font-normal text-ink-tertiary">{t("insights.vsPreviousShort")}</span>
     </span>
   );
 }
@@ -315,7 +315,7 @@ function Overview({ data, metric }: { data: UsageInsights; metric: InsightMetric
                 <span className="min-w-0 flex-1 truncate text-ink">{provider.label}</span>
                 <span className="font-medium tabular-nums text-ink">{metricText(metric, size(provider))}</span>
               </span>
-              <span className="pl-4 text-[11px] leading-4 tabular-nums text-ink-tertiary">
+              <span className="ps-4 text-[11px] leading-4 tabular-nums text-ink-tertiary">
                 {t(metric === "cost" ? "insights.shareOfSpend" : "insights.shareOfTokens", { share: whole > 0 ? percent(size(provider) / whole) : "0%" })}
                 {" · "}{metric === "cost" ? t("insights.tokensCount", { tokens: formatTokens(provider.tokens) }) : t("insights.turnsCount", { count: String(provider.turns) })}
               </span>
@@ -373,7 +373,7 @@ function InsightTiles({ data }: { data: UsageInsights }) {
   };
   const costPerTurn = perTurn(totals);
   return (
-    <dl data-testid="usage-totals" className="grid grid-cols-2 @min-[720px]/insights:grid-cols-4 [&>*]:border-(--settings-edge) [&>*:nth-child(even)]:border-l-[0.5px] [&>*:nth-child(n+3)]:border-t-[0.5px] @min-[720px]/insights:[&>*:nth-child(n+2)]:border-l-[0.5px] @min-[720px]/insights:[&>*:nth-child(n+3)]:border-t-0">
+    <dl data-testid="usage-totals" className="grid grid-cols-2 @min-[720px]/insights:grid-cols-4 [&>*]:border-(--settings-edge) [&>*:nth-child(even)]:border-s-[0.5px] [&>*:nth-child(n+3)]:border-t-[0.5px] @min-[720px]/insights:[&>*:nth-child(n+2)]:border-s-[0.5px] @min-[720px]/insights:[&>*:nth-child(n+3)]:border-t-0">
       <Tile label={t("insights.turns")} value={totals.turns.toLocaleString(locale())}
         sub={<Delta now={totals.turns} before={previous.turns} />} spark={buckets.map((bucket) => bucket.turns)} />
       <Tile label={t("insights.costPerTurn")} value={formatCost(costPerTurn)}
@@ -463,9 +463,9 @@ function ActivityHeatmap({ data }: { data: UsageInsights }) {
         </div>
       </div>
       <div className="flex items-center justify-end gap-1 text-[11px] text-ink-tertiary" aria-hidden="true">
-        <span className="mr-1">{t("insights.less")}</span>
+        <span className="me-1">{t("insights.less")}</span>
         {fills.map((fill) => <span key={fill} className="size-2.5 rounded-[3px]" style={{ backgroundColor: fill }} />)}
-        <span className="ml-1">{t("insights.more")}</span>
+        <span className="ms-1">{t("insights.more")}</span>
       </div>
       {hover && (
         <Tooltip left={Math.max(0, hover.left)} top={hover.top}>
@@ -493,7 +493,7 @@ function ShareBar({ title, parts, format, testId, empty = t("insights.empty") }:
           <div className="flex h-2 gap-0.5" role="img" aria-label={visible.map((part) => `${part.label} ${percent(part.value / whole)}`).join(", ")}>
             {visible.map((part) => (
               <span key={part.key} title={`${part.label} · ${format(part.value)} · ${percent(part.value / whole)}`}
-                className="h-full min-w-1 rounded-[2px] first:rounded-l-full last:rounded-r-full" style={{ flex: `${part.value} 1 0`, backgroundColor: part.color }} />
+                className="h-full min-w-1 rounded-[2px] first:rounded-s-full last:rounded-e-full" style={{ flex: `${part.value} 1 0`, backgroundColor: part.color }} />
             ))}
           </div>
           <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
@@ -571,13 +571,13 @@ function Breakdown({ data, metric, groupLabel }: { data: UsageInsights; metric: 
     const buckets = [...data.buckets].reverse().filter((bucket) => bucket.turns > 0);
     rows = buckets.map((bucket, index) => (
       <div role="row" key={bucket.start} className={cn(header, "rounded-lg px-1 py-2 text-[13px] hover:bg-menu-hover")}>
-        <span role="cell" className="text-right text-[11px] tabular-nums text-ink-tertiary">{index + 1}</span>
+        <span role="cell" className="text-end text-[11px] tabular-nums text-ink-tertiary">{index + 1}</span>
         <span role="cell" className="truncate text-ink">{bucketLabel(bucket.start, "long")}</span>
-        <span role="cell" className="text-right tabular-nums text-ink-secondary">{bucket.turns}</span>
-        <span role="cell" className={cn(wide, "text-right tabular-nums text-ink-secondary")}>{bucket.errors || "—"}</span>
-        <span role="cell" className={cn(wide, "text-right tabular-nums text-ink-secondary")}>{percent(cacheRate(bucket) ?? 0)}</span>
-        <span role="cell" className={cn(wide, "text-right tabular-nums text-ink-secondary")}>{formatTokens(tokensOf(bucket))}</span>
-        <span role="cell" className="text-right font-medium tabular-nums text-ink">{formatCost(bucket.costUsd)}</span>
+        <span role="cell" className="text-end tabular-nums text-ink-secondary">{bucket.turns}</span>
+        <span role="cell" className={cn(wide, "text-end tabular-nums text-ink-secondary")}>{bucket.errors || "—"}</span>
+        <span role="cell" className={cn(wide, "text-end tabular-nums text-ink-secondary")}>{percent(cacheRate(bucket) ?? 0)}</span>
+        <span role="cell" className={cn(wide, "text-end tabular-nums text-ink-secondary")}>{formatTokens(tokensOf(bucket))}</span>
+        <span role="cell" className="text-end font-medium tabular-nums text-ink">{formatCost(bucket.costUsd)}</span>
       </div>
     ));
   } else {
@@ -590,7 +590,7 @@ function Breakdown({ data, metric, groupLabel }: { data: UsageInsights; metric: 
       const label = bot?.name ?? entryLabel(board, entry, state.instances, groupLabel);
       return (
         <div role="row" key={entry.key} className={cn(header, "rounded-lg px-1 py-2 text-[13px] hover:bg-menu-hover")}>
-          <span role="cell" className="text-right text-[11px] tabular-nums text-ink-tertiary">{index + 1}</span>
+          <span role="cell" className="text-end text-[11px] tabular-nums text-ink-tertiary">{index + 1}</span>
           <span role="cell" className="flex min-w-0 flex-col gap-1.5">
             <span className="flex min-w-0 items-center gap-2 text-ink" title={board === "models" ? `${label} · ${modelFamily(entry.key).label}` : label}>
               {bot ? <BotAvatar bot={bot} state="idle" size={18} animated={false} />
@@ -601,11 +601,11 @@ function Breakdown({ data, metric, groupLabel }: { data: UsageInsights; metric: 
               <span className="block h-full rounded-full" style={{ width: `max(0.5rem, ${peak > 0 ? (size(entry) / peak) * 100 : 0}%)`, backgroundColor: color }} />
             </span>
           </span>
-          <span role="cell" className="text-right tabular-nums text-ink-secondary">{entry.turns}</span>
-          <span role="cell" className={cn(wide, "text-right tabular-nums text-ink-secondary")}>{entry.errors || "—"}</span>
-          <span role="cell" className={cn(wide, "text-right tabular-nums text-ink-secondary")}>{whole > 0 ? percent(size(entry) / whole) : "—"}</span>
-          <span role="cell" className={cn(wide, "text-right tabular-nums text-ink-secondary")}>{metric === "cost" ? formatTokens(tokensOf(entry)) : formatCost(entry.costUsd)}</span>
-          <span role="cell" className="text-right font-medium tabular-nums text-ink">{metricText(metric, size(entry))}</span>
+          <span role="cell" className="text-end tabular-nums text-ink-secondary">{entry.turns}</span>
+          <span role="cell" className={cn(wide, "text-end tabular-nums text-ink-secondary")}>{entry.errors || "—"}</span>
+          <span role="cell" className={cn(wide, "text-end tabular-nums text-ink-secondary")}>{whole > 0 ? percent(size(entry) / whole) : "—"}</span>
+          <span role="cell" className={cn(wide, "text-end tabular-nums text-ink-secondary")}>{metric === "cost" ? formatTokens(tokensOf(entry)) : formatCost(entry.costUsd)}</span>
+          <span role="cell" className="text-end font-medium tabular-nums text-ink">{metricText(metric, size(entry))}</span>
         </div>
       );
     });
@@ -623,10 +623,10 @@ function Breakdown({ data, metric, groupLabel }: { data: UsageInsights; metric: 
       </div>
       <div role="table" aria-label={boardLabel(board)} className="flex flex-col" data-testid="insight-breakdown">
         <div role="row" className={cn(header, "border-b-[0.5px] border-(--settings-edge) px-1 pb-2 text-[11px] text-ink-tertiary")}>
-          <span role="columnheader" className="text-right">#</span>
+          <span role="columnheader" className="text-end">#</span>
           <span role="columnheader">{boardLabel(board)}</span>
           {columns.map((column, index) => (
-            <span key={column} role="columnheader" className={cn("text-right", index > 0 && index < 4 && wide)}>{column}</span>
+            <span key={column} role="columnheader" className={cn("text-end", index > 0 && index < 4 && wide)}>{column}</span>
           ))}
         </div>
         {rows.length > 0 ? rows : <p className="px-1 py-3 text-[13px] text-ink-secondary">{t("insights.empty")}</p>}

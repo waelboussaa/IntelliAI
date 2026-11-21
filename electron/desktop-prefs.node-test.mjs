@@ -266,7 +266,7 @@ test("the preload gives every page of the window the notices, and no usage-analy
 test("the preload gives every page of the window the app language this computer keeps", async () => {
   for (const origin of [LOCAL, CLOUD, VPS]) {
     const page = preload(origin, { language: "de" });
-    assert.deepEqual(Object.keys(page.bridge.desktopLanguage), ["choice", "set", "onChange", "shown"], origin);
+    assert.deepEqual(Object.keys(page.bridge.desktopLanguage), ["choice", "set", "onChange", "shown", "freshStart"], origin);
     const asked = () => page.synced.filter(channel => channel.startsWith("desktop-"));
     assert.deepEqual(asked(), [], "nothing is asked until the language is");
     assert.equal(page.bridge.desktopLanguage.choice(), "de", origin);
@@ -431,4 +431,20 @@ test("Settings reads and changes the window's frame on any page of the window; o
   assert.deepEqual(await handlers.get("window-frame:set")({}, false), { on: false, restart: false }, "no window yet");
   asking = null;
   assert.throws(() => handlers.get("window-frame:set")({}, true), /only available in this app's window/);
+});
+
+test("main tells this computer's page whether this launch started on a data dir with no config yet", () => {
+  const answer = (localConfig, page = "local") => {
+    const listeners = new Map();
+    registerDesktopPrefs({ prefs: createDesktopPrefs({ read: () => null, write: () => {} }), localConfig, page: () => page, cloudOffered: async () => false,
+      ipcMain: { handle: () => {}, on: (channel, listener) => listeners.set(channel, listener) } });
+    const event = {};
+    listeners.get("desktop-language:fresh")(event);
+    return event.returnValue;
+  };
+  const missing = () => { throw Object.assign(new Error("no such file"), { code: "ENOENT" }); };
+  assert.equal(answer(missing), true, "no config.json: a first launch");
+  assert.equal(answer(() => ({ language: "fr" })), false, "a config.json from an earlier run");
+  assert.equal(answer(() => { throw new SyntaxError("broken"); }), false, "an unreadable config is not a first launch");
+  assert.equal(answer(missing, "cloud"), false, "only this computer's page is told");
 });

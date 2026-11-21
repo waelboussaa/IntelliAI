@@ -2,7 +2,7 @@
 // plan fixes it (the session's `cloud.room`); its Upgrade goes through the usual preview and confirmation.
 import type { CloudRoom, CloudUsage } from "../../electron/cloud-home.mjs";
 import { cloudPlanLabel, usd } from "@/lib/cloud-plan";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import { TEAM_TIERS, trialChargeIsNear } from "@/lib/usage-meter";
 
 export interface RoomCardView {
@@ -17,7 +17,7 @@ export interface RoomCardView {
 }
 
 const count = (value: number, one: Parameters<typeof t>[0], many: Parameters<typeof t>[0]) => value === 1 ? t(one) : t(many, { count: String(value) });
-const gb = (value: number) => new Intl.NumberFormat(activeLocale(), { maximumFractionDigits: 1 }).format(value);
+const gb = (value: number) => new Intl.NumberFormat(intlTag(activeLocale()), { maximumFractionDigits: 1 }).format(value);
 
 export function roomCauseText(cause: CloudRoom["cause"]): string {
   if (cause.kind === "disk") return t("roomCard.cause.disk", { used: gb(cause.usedGb), cap: gb(cause.capGb) });

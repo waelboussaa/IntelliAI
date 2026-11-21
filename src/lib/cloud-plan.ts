@@ -1,7 +1,7 @@
 import type { CloudAccountState, CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
 import type { CloudCredit, CloudOffer, CloudOfferPlan, CloudPlanAllowances, CloudSetupStep, CloudTrial, CloudTrialState } from "../../electron/cloud-home.mjs";
 import { planTeam, teamPlan } from "../../electron/cloud-team-plan.mjs";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 
 const PLAN_LABEL: Record<string, string> = { starter: "Starter", personal: "Personal", pro: "Pro", max: "Max" };
@@ -76,7 +76,7 @@ export function trialRunning(trial: CloudTrial | undefined): boolean {
   return trial?.state === "active" || trial?.state === "ending" || trial?.state === "processing";
 }
 
-const shortDate = (value: number) => new Intl.DateTimeFormat(activeLocale(), { day: "numeric", month: "short" }).format(new Date(value));
+const shortDate = (value: number) => new Intl.DateTimeFormat(intlTag(activeLocale()), { day: "numeric", month: "short" }).format(new Date(value));
 
 export function usd(dollars: number): string {
   const cents = Math.round(dollars * 100);
@@ -173,7 +173,7 @@ export interface CloudPlanCard {
   action: string | null; terms: string | null; rows: CloudPlanCardRow[];
 }
 const PROMISE: Record<string, LocaleKey> = { starter: "cloudBuy.promise.starter", pro: "cloudBuy.promise.pro", max: "cloudBuy.promise.max" };
-const amount = (value: number) => new Intl.NumberFormat(activeLocale(), { maximumFractionDigits: 1 }).format(value);
+const amount = (value: number) => new Intl.NumberFormat(intlTag(activeLocale()), { maximumFractionDigits: 1 }).format(value);
 const gb = (mb: number) => amount(Math.round(mb / 102.4) / 10);
 /** About a thousand characters of speech a minute. */
 function voiceLine(characters: number): string {
