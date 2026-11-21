@@ -62,7 +62,10 @@
                     "pl",
                     "ru",
                     "it",
-                    "ko"
+                    "ko",
+                    "ar",
+                    "aeb",
+                    "aeb-latn"
                   ]
                 },
                 "additionalProperties": {
@@ -100,7 +103,10 @@
                     "pl",
                     "ru",
                     "it",
-                    "ko"
+                    "ko",
+                    "ar",
+                    "aeb",
+                    "aeb-latn"
                   ]
                 },
                 "additionalProperties": {
@@ -138,7 +144,10 @@
                     "pl",
                     "ru",
                     "it",
-                    "ko"
+                    "ko",
+                    "ar",
+                    "aeb",
+                    "aeb-latn"
                   ]
                 },
                 "additionalProperties": {
@@ -185,7 +194,10 @@
                             "pl",
                             "ru",
                             "it",
-                            "ko"
+                            "ko",
+                            "ar",
+                            "aeb",
+                            "aeb-latn"
                           ]
                         },
                         "additionalProperties": {
@@ -257,7 +269,10 @@
                         "pl",
                         "ru",
                         "it",
-                        "ko"
+                        "ko",
+                        "ar",
+                        "aeb",
+                        "aeb-latn"
                       ]
                     },
                     "additionalProperties": {
@@ -341,7 +356,10 @@
                         "pl",
                         "ru",
                         "it",
-                        "ko"
+                        "ko",
+                        "ar",
+                        "aeb",
+                        "aeb-latn"
                       ]
                     },
                     "additionalProperties": {
@@ -466,7 +484,7 @@
               },
               "languages": {
                 "minItems": 1,
-                "maxItems": 16,
+                "maxItems": 19,
                 "type": "array",
                 "items": {
                   "type": "string",
@@ -486,7 +504,10 @@
                     "pl",
                     "ru",
                     "it",
-                    "ko"
+                    "ko",
+                    "ar",
+                    "aeb",
+                    "aeb-latn"
                   ]
                 }
               },

@@ -82,7 +82,11 @@ jobs:
         shell: bash
         run: rm -rf dist dist-server release
       # The app is built without any signing secret in reach; only the installer step below gets them.
-      - run: pnpm package:win:stage
+      - name: Build the app (no signing secrets)
+        env:
+          # vite build of the renderer passes Node's default ~2 GB heap on windows-latest (out of memory on ce606ec)
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: pnpm package:win:stage
       - name: Installer (signed when WIN_SIGNING is set)
         env:
           # Signing is off unless the repository variable WIN_SIGNING picks a path (docs/releasing.md, "Code signing").

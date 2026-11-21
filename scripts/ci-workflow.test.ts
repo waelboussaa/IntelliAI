@@ -241,7 +241,8 @@ describe("Release", () => {
     const upload = at((step) => step.uses?.startsWith("actions/upload-artifact@") ?? false);
     expect([sign, verify]).toEqual([stage + 1, stage + 2]);
     expect(upload).toBeGreaterThan(verify);
-    expect(list[stage]!.env).toBeUndefined();
+    // only a bigger heap for vite build; no signing secret or variable
+    expect(list[stage]!.env).toEqual({ NODE_OPTIONS: "--max-old-space-size=6144" });
     expect(list[sign]!.run).toBe("pnpm package:win:build");
     // off by default: WIN_SIGNING is a repository variable, and unset it builds unsigned with no secret
     expect(list[sign]!.env!.WIN_SIGNING).toBe("${{ vars.WIN_SIGNING }}");
