@@ -1921,6 +1921,12 @@ body {
   background-size: calc(100% - 76px) 0.5px;
   background-position: 60px 0;
 }
+/* Right to left, the icon column is on the right: the hairline starts 60 in from there and ends 16 from the left. */
+[dir="rtl"] [data-settings-rows][data-settings-icons] > :not([hidden]) ~ :not([hidden], .contents),
+[dir="rtl"] [data-settings-rows][data-settings-icons] > :not([hidden]) ~ .contents > :first-child,
+[dir="rtl"] [data-settings-rows][data-settings-icons] > .contents > :not([hidden]) ~ :not([hidden], .contents) {
+  background-position: right 60px top 0;
+}
 /* Narrow cards (§6.12): below 480 a select, a segmented control or a wide button (one marked data-settings-drop, such as
    Pair a phone) drops under its text, 8 below the description and at the text's left edge; a select takes the full
    width. Switches and small buttons stay on the right. */

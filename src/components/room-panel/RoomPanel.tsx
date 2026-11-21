@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { ChevronRight, FileText, Folder, MessagesSquare, Users, X } from "lucide-react";
 
 import { cn } from "@/lib/cn";
-import { t } from "@/lib/i18n";
+import { t, fieldDir } from "@/lib/i18n";
 import { closeRoomPanel } from "@/lib/room-panel";
 import { responderShortLabel } from "@/lib/room-responder";
 import type { LocaleKey } from "@/locales";
@@ -63,7 +63,7 @@ function InstructionsRow({ group }: { group: Group }) {
         <RowText title={t("room.panel.instructions")} />
         <textarea
           autoFocus
-          dir="auto"
+          dir={fieldDir(bulletin.draft)}
           aria-label={t("room.panel.instructions")}
           value={bulletin.draft}
           onChange={(event) => bulletin.setDraft(event.target.value)}

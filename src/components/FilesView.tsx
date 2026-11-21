@@ -4,7 +4,7 @@ import { Folder, FolderOpen, MoreHorizontal } from "lucide-react";
 import type { CloudFilesBridge, CloudFilesDisk, CloudFilesState, FolderCheck, SharedFolder } from "../../electron/cloud-sync.mjs";
 import { cn } from "@/lib/cn";
 import { cloudFilesBridge, useCloudFiles } from "@/lib/cloud-files";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { useStore } from "@/state/store";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -20,10 +20,10 @@ const SETTINGS = { type: "toggleAppSettings", open: true, section: "cloudAccount
 type Run = (action: () => Promise<CloudFilesState | void>) => Promise<void>;
 type Ask = { kind: "share"; check: FolderCheck } | { kind: "stop"; folder: SharedFolder } | { kind: "suggest"; checks: FolderCheck[]; chosen: string[] };
 
-const count = (value: number) => new Intl.NumberFormat(activeLocale()).format(value);
+const count = (value: number) => new Intl.NumberFormat(intlTag(activeLocale())).format(value);
 const formatBytes = (value: number) => {
   const power = value >= 1024 ** 3 ? 3 : value >= 1024 ** 2 ? 2 : 1;
-  return `${new Intl.NumberFormat(activeLocale(), { maximumFractionDigits: power === 3 ? 1 : 0 }).format(value / 1024 ** power)} ${["", "KB", "MB", "GB"][power]}`;
+  return `${new Intl.NumberFormat(intlTag(activeLocale()), { maximumFractionDigits: power === 3 ? 1 : 0 }).format(value / 1024 ** power)} ${["", "KB", "MB", "GB"][power]}`;
 };
 
 export function folderSize(check: FolderCheck): string {

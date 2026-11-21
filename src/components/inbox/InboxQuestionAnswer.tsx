@@ -3,7 +3,7 @@ import { ArrowUp, Check, X } from "lucide-react";
 import { formatQuestionAnswers, MAX_CUSTOM_ANSWER, type AskQuestion } from "../../../shared/ask-question";
 import type { InboxRow } from "../../../shared/inbox";
 import { cn } from "@/lib/cn";
-import { t } from "@/lib/i18n";
+import { t, fieldDir } from "@/lib/i18n";
 import { imeComposing } from "@/lib/send-key";
 import type { CardResponse } from "@/lib/card-answer";
 import { askPrimary, ASK_ICON_SHAPE, AskError, type Asker } from "../AskCard";
@@ -106,7 +106,7 @@ export function InboxQuestionAnswer({ row, question, asker, onAnswer }: {
       )}
       <form className="mt-1 flex items-end gap-2 px-1.5" onSubmit={(event) => { event.preventDefault(); send(); }}>
         {freeText ? (
-          <textarea dir="auto" rows={1} value={note} maxLength={MAX_CUSTOM_ANSWER} disabled={sending}
+          <textarea dir={fieldDir(note)} rows={1} value={note} maxLength={MAX_CUSTOM_ANSWER} disabled={sending}
             aria-label={question.options.length ? t("inbox.note") : question.question}
             placeholder={question.options.length ? t("inbox.note") : t("question.answerPlaceholder")}
             onChange={(event) => setNote(event.target.value)}

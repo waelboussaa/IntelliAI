@@ -1,5 +1,5 @@
 import { productName } from "@/lib/brand";
-import { en, loadLocalePack, localeChoices, localePacks, locales, packChain, RTL_PACKS, type LocaleKey, type LocalePack } from "@/locales";
+import { en, loadLocalePack, localeChoices, localePacks, locales, packChain, RTL_PACKS, type LocaleKey, type LocalePack, type PackName } from "@/locales";
 
 export function resolveLocale(tag: string | undefined, available: ReadonlySet<string>): string {
   if (!tag) return "en";
@@ -22,6 +22,12 @@ export function localeDirection(code: string): "rtl" | "ltr" {
   if (pack) return RTL_PACKS.has(pack) ? "rtl" : "ltr";
   const [language, ...rest] = tag.split("-");
   return RTL_LANGUAGES.has(language!) && !rest.includes("latn") ? "rtl" : "ltr";
+}
+
+/** `dir` for a field a person types in: "auto" once it holds text, so it follows what is typed; the page's own direction
+ * while it is empty, because "auto" reads an empty field (and its placeholder and caret) as left to right. */
+export function fieldDir(value: string | null | undefined): "auto" | "rtl" | "ltr" {
+  return value && /\S/.test(value) ? "auto" : localeDirection(active);
 }
 
 /** The loaded packs `resolved` shows, in lookup order, ending with English. */
@@ -51,9 +57,14 @@ export async function loadLocale(tag: string | undefined): Promise<string> {
 }
 
 function show(resolved: string): string {
-  activePack = locales[resolved] ?? en;
+  const pack = locales[resolved] ?? en, changed = resolved !== active || pack !== activePack;
+  activePack = pack;
   activeChain = chainFor(resolved);
   active = resolved;
+  if (changed) {
+    shownVersion += 1;
+    for (const listener of localeListeners) listener();
+  }
   // Screen readers choose pronunciation from <html lang>, and index.html ships "en".
   const root = typeof document === "undefined" ? undefined : document?.documentElement;
   if (root) {
@@ -81,7 +92,19 @@ export function activeLocale(): string {
   return active;
 }
 
+/** The tag dates, times, numbers and lists are written with, for packs whose own tag Intl does not know: Derja in Arabic
+ * script as Tunisian Arabic, Derja in Latin script (Arabizi) as Tunisian French, never Arabic. */
+const INTL_TAGS: Readonly<Partial<Record<PackName, string>>> = { aeb: "ar-TN", "aeb-latn": "fr-TN" };
+
+/** The Intl tag for an app locale code (activeLocale()): itself, unless its pack writes dates with another (INTL_TAGS). */
+export function intlTag(code: string): string {
+  const pack = localePacks[code.toLowerCase()];
+  return (pack && INTL_TAGS[pack]) || code;
+}
+
 export function intlLocale(system: string | undefined = globalThis.navigator?.language): string {
+  const pack = localePacks[active], mapped = pack && INTL_TAGS[pack];
+  if (mapped) return mapped;
   const tag = documentLanguage(active);
   if (tag.includes("-") || !system) return tag;
   let canonical: string | undefined;
@@ -91,6 +114,21 @@ export function intlLocale(system: string | undefined = globalThis.navigator?.la
     return tag;
   }
   return canonical?.toLowerCase().split("-")[0] === tag ? canonical : tag;
+}
+
+const localeListeners = new Set<() => void>();
+let shownVersion = 0;
+
+/** Calls `listener` each time the page shows another language (or its pack arrives). useActiveLocale draws memoized
+ * components again with it, which a draw of their parent cannot reach. */
+export function subscribeLocale(listener: () => void): () => void {
+  localeListeners.add(listener);
+  return () => localeListeners.delete(listener);
+}
+
+/** Grows by one each time the page shows another language or pack. */
+export function localeVersion(): number {
+  return shownVersion;
 }
 
 let active = "en";

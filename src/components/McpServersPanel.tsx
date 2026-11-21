@@ -3,7 +3,7 @@ import { Check, CheckCircle2, ExternalLink, FlaskConical, Globe, LogIn, LogOut, 
 
 import { openExternalLink } from "@/lib/app-links";
 import { cn } from "@/lib/cn";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { updateMcpServers } from "@/lib/mcp-servers";
 import { reserveConnectionPage } from "@/lib/connector-oauth";
@@ -71,7 +71,7 @@ function failureReason(server: McpServerListing, result: ProbeResult): string {
   if (result.reason !== "keys" || !isRemoteMcpListing(server)) return result.error ?? "";
   const reason = result.status ? `HTTP ${result.status}` : t("mcp.check.unauthorized");
   if (!server.headerKeys.length) return t("mcp.check.keysNeeded", { reason });
-  return t("mcp.check.keysRefused", { reason, names: new Intl.ListFormat(activeLocale(), { style: "long", type: "conjunction" }).format(server.headerKeys) });
+  return t("mcp.check.keysRefused", { reason, names: new Intl.ListFormat(intlTag(activeLocale()), { style: "long", type: "conjunction" }).format(server.headerKeys) });
 }
 
 /** The test's answer, with what the server's tool count alone does to an AI that takes a limited number of tools. */

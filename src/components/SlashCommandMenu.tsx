@@ -51,7 +51,8 @@ export function SlashCommandMenu({ listRef, motion, commands, highlight, onPick,
           </span>
           <span className="min-w-0 flex-1">
             <span className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-[14px] font-medium text-accent">{command.label}</span>
+              {/* A command reads left to right in any language: "/goal", never "goal/". */}
+              <bdi dir="ltr" data-slash-command className="truncate text-[14px] font-medium text-accent">{command.label}</bdi>
               {command.kind === "skill" && (
                 <span className="shrink-0 rounded-full bg-accent/10 px-1.5 text-[11px] font-medium leading-4 text-accent">{t("composer.command.skillTag")}</span>
               )}

@@ -27,7 +27,7 @@ import { cloudColor } from "@/lib/cloud-look";
 import { cn } from "@/lib/cn";
 import { meterPercent, resetLine } from "@/lib/usage-meter";
 import type { CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import { FEEDBACK_URL, HELP_CENTER_URL, RELEASES_URL, appVersion, openExternalLink } from "@/lib/app-links";
 import { pageIsThisComputer } from "@/lib/companion-bridge";
 import { cloudPlanLabel } from "@/lib/cloud-plan";
@@ -366,7 +366,7 @@ export interface UsageSummary {
 export function resetsIn(at: number | null, now: number): string | undefined {
   if (at === null || !Number.isFinite(at) || at <= now) return undefined;
   const hours = (at - now) / 3_600_000;
-  const format = new Intl.RelativeTimeFormat(activeLocale(), { numeric: "auto" });
+  const format = new Intl.RelativeTimeFormat(intlTag(activeLocale()), { numeric: "auto" });
   return t("sidebar.menu.resets", { when: hours < 24 ? format.format(Math.max(1, Math.round(hours)), "hour") : format.format(Math.round(hours / 24), "day") });
 }
 

@@ -5,7 +5,7 @@ import { planTeam, teamPlan } from "../../electron/cloud-team-plan.mjs";
 import { teamPeoplePage } from "@/lib/app-links";
 import { cloudFilesBridge } from "@/lib/cloud-files";
 import { moveLine } from "@/lib/cloud-send";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import { buyOfferAllowed, cloudCreditLine, cloudPlanLabel, cloudPlanLine, cloudPlanView, cloudTrialView, moneyBackLine, offerTrialDays, trialRunning, type CloudPlanView } from "@/lib/cloud-plan";
 import { useCloudOffer } from "@/lib/use-cloud-offer";
 import type { LocaleKey } from "@/locales";
@@ -33,8 +33,8 @@ const MACHINE_TEXT = {
   failed: "cloudHome.failed",
 } as const;
 
-const time = (value: number) => new Intl.DateTimeFormat(activeLocale(), { timeStyle: "short" }).format(new Date(value));
-const day = (value: number) => new Intl.DateTimeFormat(activeLocale(), { dateStyle: "medium" }).format(new Date(value));
+const time = (value: number) => new Intl.DateTimeFormat(intlTag(activeLocale()), { timeStyle: "short" }).format(new Date(value));
+const day = (value: number) => new Intl.DateTimeFormat(intlTag(activeLocale()), { dateStyle: "medium" }).format(new Date(value));
 
 function trialLines(trial: CloudTrial | undefined, credit: CloudCredit | undefined) {
   if (!trial && !credit) return null;

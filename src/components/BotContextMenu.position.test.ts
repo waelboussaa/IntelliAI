@@ -64,7 +64,8 @@ function layoutEffects() {
   return () => cleanups.forEach((cleanup) => cleanup?.());
 }
 function measuredMenu(width: number, height: number) {
-  const element = { style: { top: "", left: "" }, getBoundingClientRect: () => ({ width, height }) };
+  // Mid pop-in the sheet is scaled down: its box on screen is smaller than its layout size, which placement must use.
+  const element = { style: { top: "", left: "" }, offsetWidth: width, offsetHeight: height, getBoundingClientRect: () => ({ width: width * 0.9, height: height * 0.9 }) };
   fixture.portal!.node.props.ref.current = element as unknown as HTMLDivElement;
   return element;
 }
@@ -109,6 +110,19 @@ describe("bot actions menu viewport placement", () => {
     const negative = measuredMenu(228, 468);
     layoutEffects();
     expect(negative.style).toEqual({ top: "8px", left: "8px" });
+  });
+
+  it("opens toward the left of the pointer right to left, and stays inside the window", () => {
+    vi.stubGlobal("document", { body: {}, documentElement: { dir: "rtl" } });
+    render(600, 258);
+    const element = measuredMenu(228, 551);
+    layoutEffects();
+    expect(element.style).toEqual({ top: "241px", left: "372px" });
+    fixture.effects = [];
+    render(100, 258);
+    const nearEdge = measuredMenu(228, 551);
+    layoutEffects();
+    expect(nearEdge.style.left).toBe("8px");
   });
 
   it("lets Simple pin or unpin a bot first, and offers no folders", () => {

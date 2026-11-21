@@ -5,7 +5,7 @@ import { rankByName } from "@/lib/palette-rank";
 import { imeComposing } from "@/lib/send-key";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { usePopoverDismiss } from "@/hooks/use-popover-dismiss";
-import { t } from "@/lib/i18n";
+import { t, fieldDir } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { BotAvatar } from "./Avatar";
 
@@ -149,7 +149,7 @@ export function SidebarNewChatPanel({
         <input
           id="new-chat-to"
           autoFocus
-          dir="auto"
+          dir={fieldDir(query)}
           value={query}
           onChange={(event) => { setQuery(event.target.value); setCursor(actions.length); }}
           placeholder={t("sidebar.newChat.placeholder")}

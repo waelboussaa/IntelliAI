@@ -1,5 +1,5 @@
 import type { Message } from "@/state/store";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import { lastNonReceipt } from "@/lib/receipts";
 import { noticeText } from "@/lib/activity-text";
 import type { ServerTextParams } from "../../shared/server-text";
@@ -50,7 +50,7 @@ export function dayLabel(at: number, today = localDay(Date.now())): string {
   if (daysAgo === 1) return t("chat.day.yesterday");
   // toLocaleDateString's output, where Intl.DateTimeFormat.format would throw
   if (Number.isNaN(daysAgo)) return "Invalid Date";
-  const locale = activeLocale();
+  const locale = intlTag(activeLocale());
   if (dates?.locale !== locale) {
     const formatter = new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric" });
     dates = { locale, format: (value) => formatter.format(value) };

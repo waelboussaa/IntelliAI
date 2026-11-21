@@ -2,7 +2,7 @@
 // chat open, at the right of its header. Nothing in a private chat, and nothing at all against a server that sends no
 // presence.
 import { cn } from "@/lib/cn";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import { useThreadPresence } from "@/state/team-presence";
 import { PersonFace } from "./TeamOwner";
 
@@ -15,7 +15,7 @@ export function HereDot({ size, edge = "panel" }: { size: number; edge?: "panel"
 
 const FACES = 3;
 const FACE = 24;
-const names = (people: ReadonlyArray<{ name: string }>) => new Intl.ListFormat(activeLocale(), { type: "conjunction" }).format(people.map((person) => person.name));
+const names = (people: ReadonlyArray<{ name: string }>) => new Intl.ListFormat(intlTag(activeLocale()), { type: "conjunction" }).format(people.map((person) => person.name));
 
 /** At the right of a shared conversation's header: the faces of the others who have it open now. */
 export function ThreadPresenceFaces({ threadId }: { threadId: string }) {

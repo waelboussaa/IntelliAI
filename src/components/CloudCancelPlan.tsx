@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import type { CloudCancelAnswer, CloudCancelSurvey, CloudRenewalResult } from "../../electron/cloud-account.mjs";
 import type { CloudRenewal } from "../../electron/cloud-list.mjs";
 import { cn } from "@/lib/cn";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 
 export const CLOUD_CALL_URL = "https://cal.com/milind-soni-002qed/30min";
@@ -22,7 +22,7 @@ export interface CloudRenewalActions {
   keep(): Promise<CloudRenewalResult>;
 }
 
-const day = (value: number) => new Intl.DateTimeFormat(activeLocale(), { dateStyle: "medium" }).format(new Date(value));
+const day = (value: number) => new Intl.DateTimeFormat(intlTag(activeLocale()), { dateStyle: "medium" }).format(new Date(value));
 const endsAt = (renewal: CloudRenewal) => renewal.endsAt ?? renewal.renewsAt;
 
 export function endedLine(renewal: CloudRenewal): string {

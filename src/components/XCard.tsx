@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ExternalLink } from "lucide-react";
 
 import { api, useStore, type ConfigStatus } from "@/state/store";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import { xResearchAction } from "@/lib/cloud-plan";
 import { isXConnectorStatus, type XConnectorStatus, type XIncludedUsage } from "../../shared/x-connector";
 import { looksLikeKey, saveCredential, tregVerdict } from "./keys/key-save";
@@ -25,8 +25,8 @@ export function XIcon() {
   );
 }
 
-const day = (iso: string) => new Intl.DateTimeFormat(activeLocale(), { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(iso));
-const number = (value: number) => value.toLocaleString(activeLocale());
+const day = (iso: string) => new Intl.DateTimeFormat(intlTag(activeLocale()), { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(iso));
+const number = (value: number) => value.toLocaleString(intlTag(activeLocale()));
 
 /** The plan's included calls this month in words: "312 of 5,000 X calls this month", or that they are used up and when they come back. */
 export function xUsageLines(usage: XIncludedUsage): { line: string; usedUp: boolean } {

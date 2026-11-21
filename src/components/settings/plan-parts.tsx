@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { CloudRenewal } from "../../../electron/cloud-list.mjs";
 import type { CloudUsage } from "../../../electron/cloud-home.mjs";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import { meterAmounts, meterLabel, meterPercent, resetLine } from "@/lib/usage-meter";
 import { CloudCancelSheet, endedLine, type CloudRenewalActions } from "../CloudCancelPlan";
 import { MeterBar, UpgradeButton, type UpgradeUi } from "../CloudUsageMeter";
@@ -9,7 +9,7 @@ import { ProCompareRow } from "../ProIntroduction";
 import { SettingRow, SettingsGroup, SettingsRows } from "../SettingsPrimitives";
 import { fetchTraces, formatCost, usagePeriodRange } from "@/lib/usage-trace";
 
-const day = (value: number) => new Intl.DateTimeFormat(activeLocale(), { month: "short", day: "numeric" }).format(new Date(value));
+const day = (value: number) => new Intl.DateTimeFormat(intlTag(activeLocale()), { month: "short", day: "numeric" }).format(new Date(value));
 
 /** "Pro", "Pro · ends Dec 3", "Pro free trial". */
 export function planTitle(label: string, renewal?: CloudRenewal | null, trial = false): string {

@@ -19,6 +19,7 @@ import { sidebarSectionAttention } from "@/lib/sidebar-attention";
 import { SidebarSectionHeader } from "./SidebarSectionHeader";
 import { BotListItem, BotThreadList, type BotRowProps } from "./Sidebar";
 import { useUnreadNotice } from "./unread-notice";
+import { useActiveLocale } from "@/lib/locale-memo";
 
 function useVisibleMessages(bot: Bot): Message[] {
   const { messages, activeLeafId } = bot;
@@ -176,6 +177,7 @@ export const PinnedBotCircle = memo(function PinnedBotCircle({
   nextId,
   ...props
 }: BotRowProps & PinnedCircleDragProps & { threadPanelHost?: HTMLElement | null }) {
+  useActiveLocale();
   const { bot, selected, mascotMotion, pendingQueued, reveal, density, query, dispatch, onMenu } = props;
   const showThreads = useShowThreads();
   const visible = useVisibleMessages(bot);

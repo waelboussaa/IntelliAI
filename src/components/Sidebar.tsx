@@ -112,6 +112,7 @@ export { ArchivedBotRow, ArchivedBotsPanel, archivedDeleteAllCopy, botConfirmCop
 import { roomDeleteCopy } from "./room-delete-copy"; export { roomDeleteCopy };
 import { BusyOrb } from "@/components/WorkingIndicator";
 import { upstreamOff } from "@/lib/upstream";
+import { useActiveLocale } from "@/lib/locale-memo";
 
 /** The centre of macOS's traffic lights (14px tall) with the window's frame off, where the window puts them at 16,16. */
 export const MAC_TRAFFIC_LIGHT_CENTER_Y = 23;
@@ -150,6 +151,7 @@ export const GroupListItem = memo(function GroupListItem({
   query?: string;
   onMenu: (menu: { groupId: string; x: number; y: number }) => void;
 }) {
+  useActiveLocale();
   const dispatch = useStoreDispatch(), bots = useStoreSelector((s) => s.bots, sameDrawnBots), instances = useStoreSelector((s) => s.instances);
   const advanced = useAdvancedMode();
   const selected = useStoreSelector((s) => s.activeView === "chat" && s.selectedId === group.id);
@@ -698,6 +700,7 @@ export function useVisibleMessages(bot: Bot): Message[] {
 }
 
 export const BotListItem = memo(function BotListItem(props: BotRowProps) {
+  useActiveLocale();
   const advanced = useAdvancedMode();
   const { bot, selected, deleting, mascotMotion, reveal, pendingQueued, instances, liveCall, density, query, dispatch, onMenu, renameRequest, botDrag: drag, botDrop: drop, botDragging: dragging } = props;
   const showThreads = useShowThreads();
@@ -925,6 +928,7 @@ export const Sidebar = memo(function Sidebar({ open, onClose, collapseToIcons = 
   onClose: () => void;
   collapseToIcons?: boolean;
 }) {
+  useActiveLocale();
   const state = useStoreSelector(sidebarState, sameFields), dispatch = useStoreDispatch();
   const now = useRelativeNow();
   const cloudOwner = useCloudOwner(state.config?.cloudHome === true);

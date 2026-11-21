@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ManagedDesktopState, ManagedMessageCode } from "../../electron/managed-desktop.mjs";
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { Card, LearnMore, SETTINGS_INPUT, SettingRow, SettingsField, SettingsFoldRow, SettingsRows } from "./SettingsPrimitives";
 import { CompanyModels } from "./CompanyModels";
@@ -102,7 +102,7 @@ export function OrganizationSettings({ simple = false }: { simple?: boolean } = 
   const expiry = connection?.enrollment?.expiresAt ?? connection?.expiresAt;
   const date = typeof expiry === "number" && Number.isFinite(expiry) ? new Date(expiry) : null;
   const dateLabel = date && Number.isFinite(date.getTime())
-    ? new Intl.DateTimeFormat(activeLocale(), { dateStyle: "medium", timeStyle: "short" }).format(date) : null;
+    ? new Intl.DateTimeFormat(intlTag(activeLocale()), { dateStyle: "medium", timeStyle: "short" }).format(date) : null;
   if (connection?.status === "signed-out" && simple) return <div data-settings-rows="" hidden />;
   if (connection?.status === "signed-out") {
     // One row: sign in with a work email; the long notes behind Learn more, the custom address behind a fold.

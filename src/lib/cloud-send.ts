@@ -3,12 +3,12 @@ import type { BotMoveView, CloudSendCounts } from "../../electron/cloud-send.mjs
 import type { OneHomeCounts, OneHomeNotCarried, OneHomeStayed, OneHomeView } from "../../electron/one-home.mjs";
 import type { TeamMoveRefusal, TeamMoveRefusalCode, TeamMoveView } from "../../electron/team-move.mjs";
 import type { LocaleKey } from "@/locales";
-import { activeLocale, t, tFromServer } from "@/lib/i18n";
+import { activeLocale, t, tFromServer, intlLocale } from "@/lib/i18n";
 import { serverErrorText } from "@/lib/server-error";
 
 const counted = (count: number, one: LocaleKey, many: LocaleKey) => t(count === 1 ? one : many, { count });
 
-export const listOf = (parts: string[]) => new Intl.ListFormat(activeLocale(), { type: "conjunction" }).format(parts);
+export const listOf = (parts: string[]) => new Intl.ListFormat(intlLocale(), { type: "conjunction" }).format(parts);
 
 /** Refusals the preload sends before main is asked: it has no catalog, so they come in English. */
 const BRIDGE_REFUSALS: Readonly<Record<string, LocaleKey>> = {
@@ -70,7 +70,7 @@ const stayedHere = (items: OneHomeStayed[] | undefined) => (items ?? []).map((it
   ? t("cloudSend.move.stayedNeeds", { name: item.name, program: item.needs })
   : t("cloudSend.move.stayedHere", { name: item.name })));
 
-const atTime = (at: number) => new Intl.DateTimeFormat(activeLocale(), { timeStyle: "short" }).format(at);
+const atTime = (at: number) => new Intl.DateTimeFormat(intlLocale(), { timeStyle: "short" }).format(at);
 const percent = (done: number, total: number) => Math.min(100, Math.floor((done / Math.max(1, total)) * 100));
 
 /** What a move that is under way waits for or checks now, when it says: My Cloud slow to answer, another computer moving
@@ -111,7 +111,7 @@ export function moveLine(move: OneHomeView, page: "local" | "cloud"): { kind: "s
     const elsewhere = move.phase === "back" ? move.elsewhere : undefined;
     if (elsewhere) {
       return { kind: "done", extra: [], text: elsewhere.since
-        ? t("cloudSend.move.elsewhere", { name: elsewhere.name, date: new Intl.DateTimeFormat(activeLocale(), { dateStyle: "long" }).format(elsewhere.since) })
+        ? t("cloudSend.move.elsewhere", { name: elsewhere.name, date: new Intl.DateTimeFormat(intlLocale(), { dateStyle: "long" }).format(elsewhere.since) })
         : t("cloudSend.move.elsewhereEmpty", { name: elsewhere.name }) };
     }
     return { kind: "done", text: t(move.phase === "home-again" ? "cloudSend.move.homeAgain" : move.lost ? "cloudSend.move.backLost" : "cloudSend.move.back"), extra: [] };

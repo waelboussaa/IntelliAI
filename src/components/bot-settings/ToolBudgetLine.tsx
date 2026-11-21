@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { activeLocale, t } from "@/lib/i18n";
+import { activeLocale, t, intlTag } from "@/lib/i18n";
 import { api } from "@/state/store";
 import type { ToolBudget } from "../../../shared/tool-budget";
 
@@ -11,7 +11,7 @@ export function ToolBudgetView({ budget }: { budget: ToolBudget & { limit: numbe
       <div>{t("botAccess.tools.budget", { listed: budget.listed, limit: budget.limit })}</div>
       {searched.length > 0 && (
         <div data-tool-budget-searched className="mt-0.5">
-          {t("botAccess.tools.budgetSearched", { names: new Intl.ListFormat(activeLocale(), { type: "conjunction" }).format(searched) })}
+          {t("botAccess.tools.budgetSearched", { names: new Intl.ListFormat(intlTag(activeLocale()), { type: "conjunction" }).format(searched) })}
         </div>
       )}
     </div>

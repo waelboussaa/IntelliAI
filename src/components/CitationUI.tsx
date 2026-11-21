@@ -14,7 +14,7 @@ import {
 import { captureCitationSelection, citationShortcutHint, citationTabShortcut, isCitationShortcut } from "@/lib/citations-dom";
 import { isMacPlatform } from "@/lib/keyboard-shortcuts";
 import { sendsMessage, useSendKey } from "@/lib/send-key";
-import { intlLocale, t } from "@/lib/i18n";
+import { intlLocale, t, fieldDir } from "@/lib/i18n";
 
 type Point = { left: number; top: number };
 
@@ -81,7 +81,7 @@ function CitationEditor({
       </div>
       <textarea
         ref={inputRef}
-        dir="auto"
+        dir={fieldDir(comment)}
         value={comment}
         rows={3}
         aria-label={t("chat.citation.commentLabel")}

@@ -8,6 +8,7 @@ import { MONITOR_HEIGHT, MONITOR_WIDTH } from "@/lib/team-canvas-computers";
 import type { MapComputer, MapComputerState } from "../../shared/map-computer";
 import { BotAvatar } from "./Avatar";
 import { BusyOrb } from "@/components/WorkingIndicator";
+import { useActiveLocale } from "@/lib/locale-memo";
 
 const STATE_LABEL: Record<MapComputerState, LocaleKey> = {
   starting: "mapComputer.state.starting",
@@ -37,6 +38,7 @@ export const ComputerNode = memo(function ComputerNode({ computer, bots, frameUr
   y: number;
   onOpen?: () => void;
 }) {
+  useActiveLocale();
   const live = state === "working";
   const name = computer.kind === "team" ? computer.name : t("mapComputer.botComputer", { name: computer.name });
   return <div data-computer-node={computer.id} className="absolute" style={{ left: x, top: y, width: MONITOR_WIDTH, height: MONITOR_HEIGHT }}>

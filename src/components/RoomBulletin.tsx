@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Pin } from "lucide-react";
 
 import { cn } from "@/lib/cn";
-import { t } from "@/lib/i18n";
+import { t, fieldDir } from "@/lib/i18n";
 import { useStore, type Group } from "@/state/store";
 
 export function useBulletinEditor(group: Group) {
@@ -44,7 +44,7 @@ export function RoomBulletin({ group, remoteClient }: { group: Group; remoteClie
         <div className="mb-1 rounded-lg border border-hairline/40 bg-panel p-2">
           <textarea
             autoFocus
-            dir="auto"
+            dir={fieldDir(bulletin.draft)}
             value={bulletin.draft}
             onChange={(e) => bulletin.setDraft(e.target.value)}
             onBlur={bulletin.save}
