@@ -78,6 +78,12 @@ async function boot(home: string) {
 it("moves nothing on one miss, then the default and the untouched first bot to the AI that answered, and remembers it", async () => {
   const home = freshHome();
   const server = await boot(home);
+  // First run: no test message reaches any AI, so none of the person's quota goes, until they write to a bot.
+  await new Promise((resolve) => setTimeout(resolve, 3_000));
+  expect(await server.tests()).toEqual({ claude: null, spare: null });
+  expect([server.sent("claude").length, server.sent("spare").length]).toEqual([0, 0]);
+  const helper = (await server.api("POST", "/api/bots", { name: "Another bot" })).bot as { id: string };
+  await server.api("POST", `/api/bots/${helper.id}/messages`, { text: "hello" });
   await expect.poll(server.tests, { timeout: 30_000, interval: 250 }).toEqual({ claude: "failed", spare: null });
   expect(server.sent("claude")).toEqual(["This is a connection check. Reply with the single word OK."]);
   const failed = (await server.api("GET", "/api/instances")).instances.find((instance: { instanceId: string }) => instance.instanceId === "claude");

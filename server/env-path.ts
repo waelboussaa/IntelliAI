@@ -2,8 +2,8 @@
 // so every agent CLI spawn goes through augmentedPath().
 import { spawn } from "node:child_process";
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync, readdirSync } from "node:fs";
-import { homedir } from "node:os";
-import { basename, delimiter, dirname, extname, join } from "node:path";
+import { homedir, userInfo } from "node:os";
+import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
 import { homeProgramsDistrusted, serverMayRunFrom } from "./bot-box/program-trust.ts";
 import { resolvePortableHermes } from "./portable-hermes.ts";
 
@@ -462,4 +462,22 @@ export function resolveCliSpawn(cli: string, args: string[], env?: NodeJS.Proces
     return resolveWord(head, [...fixed, ...args], env);
   }
   return resolveWord(cli, args, env);
+}
+
+/**
+ * Codex's CLI finds its home from the operating system's own profile on Windows, not from USERPROFILE or HOME, so a run
+ * given another home (a test fixture, a sealed data dir) would still read the person's real Codex login. When this
+ * process's home is not the account's own and CODEX_HOME is unset, it names that home's `.codex`, so every Codex the
+ * server starts uses the same home the server reads. The person's real home leaves CODEX_HOME unset, as before.
+ */
+/** The account's own profile folder, from the system rather than USERPROFILE or HOME (which os.homedir reads). */
+function accountHomeDir(): string {
+  try { return userInfo().homedir || homedir(); } catch { return homedir(); }
+}
+
+export function pinCodexHome(env: Record<string, string | undefined> = process.env, accountHome = accountHomeDir()): void {
+  if (env.CODEX_HOME) return;
+  const home = userHome(env);
+  if (!home || resolve(home) === resolve(accountHome)) return;
+  env.CODEX_HOME = join(home, ".codex");
 }
