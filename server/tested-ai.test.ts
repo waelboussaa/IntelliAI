@@ -98,6 +98,7 @@ describe("testing an AI with one tiny message before a new bot's default trusts 
     forBot: (selection) => ({ ...selection, effort: "high" }),
     changed: async () => refresh(),
     background: true,
+    acted: () => true,
     file: join(data, "ai-checks.json"),
     now: () => clock,
     after: (ms, run) => {
@@ -143,6 +144,20 @@ describe("testing an AI with one tiny message before a new bot's default trusts 
   afterEach(() => {
     vi.useRealTimers();
     rmSync(data, { recursive: true, force: true });
+  });
+
+  it("sends no test message, so spends none of the person's quota, until they have written to a bot", async () => {
+    tested = make({ acted: undefined });
+    await boot();
+    expect(pick.instanceId).not.toBe("");
+    await wait(30 * 60_000);
+    refresh();
+    await settled();
+    expect(sent("grok") + sent("claude")).toBe(0);
+    store.say("chief-main", "user");
+    refresh();
+    await settled();
+    expect(sent("grok") + sent("claude")).toBe(1);
   });
 
   it("picks by ranking at once, tests the pick in the background, and keeps it when it answers", async () => {

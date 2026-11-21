@@ -39,6 +39,8 @@ export interface TestedAiDeps {
   identity?(instanceId: string): string;
   /** Where the results and the follower are kept; none keeps them in memory. */
   file?: string;
+  /** Whether the person has written to a bot yet; read from the store when absent. */
+  acted?(): boolean;
   /** Whether tests start on their own (backgroundAiChecks); a check asked for always runs. */
   background?: boolean;
   timeoutMs?: number;
@@ -109,6 +111,13 @@ export function createTestedAi(deps: TestedAiDeps) {
     return { cancel: () => clearTimeout(timer) };
   });
   const saved = load(deps.file, now());
+  /** No test message spends the person's quota, or sends anything to a model, before they have written to a bot
+   * themselves: until then the default comes from the ranking alone. Once true, it stays true. */
+  let acted = false;
+  const personActed = () => acted ||= deps.acted ? deps.acted() : (() => {
+    const store = deps.store();
+    return store.bots.some((bot) => store.tasks(bot.id).some((task) => store.messagesFor(task.threadId).some((message) => message.role === "user")));
+  })();
   const running = new Map<string, { key: string; run: Promise<EngineCheck> }>();
   const startedAt = new Map<string, number>();
   const retries = new Map<string, { cancel(): void }>();
@@ -240,7 +249,7 @@ export function createTestedAi(deps: TestedAiDeps) {
   /** The person's own AIs, in the default's order, one at a time; an organization's models and the trial credit are theirs
    * to look after. One miss waits for its retry; two hand over to the next AI. */
   const sweep = () => {
-    if (!background || fixed()) return;
+    if (!background || fixed() || !personActed()) return;
     const own = lastInstances.filter((instance) => readyToRun(instance, deps.context) && hasModel(instance)
       && deps.context.company?.(instance.instanceId) !== true);
     for (const instance of rankAis(own)) {

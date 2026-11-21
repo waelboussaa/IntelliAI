@@ -6,6 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { DESCRIPTION_MAX, isSkillName, readSkillFrontmatter, SKILL_FILE_MAX_BYTES } from "../shared/skill-md.ts";
 import { nativeSkillFolders, readFileNoFollow, skillIndexBlock, type ImportedSkillView, type SkillTurnEngine } from "./imported-skills.ts";
 import { isInside, resolveThroughLinks } from "./sentinel/paths.ts";
+import { accountHomeDir } from "./env-path.ts";
 import { entryExistsWithoutFollowing } from "./skill-storage.ts";
 import type { SkillListing } from "./skills.ts";
 
@@ -19,9 +20,12 @@ export interface NativeSkill extends ImportedSkillView {
 
 /** A turn's folder and each folder above it, up to the nearest git root, never the home folder, which holds the person's
  * own skills: where Claude Code (2.1.304) looks for `.claude/skills`. */
-function projectLevels(cwd: string, home: string): string[] {
+function projectLevels(cwd: string, home: string, accountHome = accountHomeDir()): string[] {
   const levels: string[] = [];
-  for (let at = resolve(cwd); at !== resolve(home); at = dirname(at)) {
+  // The account's own profile folder stops the climb too: with HOME pointed elsewhere (a sealed run), its .claude/skills
+  // is still the person's own, never a project's.
+  const stops = new Set([resolve(home), resolve(accountHome)]);
+  for (let at = resolve(cwd); !stops.has(at); at = dirname(at)) {
     levels.push(at);
     if (entryExistsWithoutFollowing(join(at, ".git")) || dirname(at) === at) break;
   }
@@ -85,10 +89,10 @@ const ENGINE_PROJECT_DIRS: Record<string, string> = { claudeAgent: ".claude/skil
  * folder wins a name, as in Claude Code, then the nearer project folder. */
 export function nativeSkills(
   engine: SkillTurnEngine,
-  options: { claudeUserSkills: boolean; cwd: string | null; home?: string },
+  options: { claudeUserSkills: boolean; cwd: string | null; home?: string; accountHome?: string },
 ): NativeSkill[] {
   const dir = ENGINE_PROJECT_DIRS[engine.driverKind];
-  const project = dir && options.cwd ? projectLevels(options.cwd, options.home ?? homedir()).map((level) => join(level, dir)) : [];
+  const project = dir && options.cwd ? projectLevels(options.cwd, options.home ?? homedir(), options.accountHome).map((level) => join(level, dir)) : [];
   return skillsIn([...nativeSkillFolders(engine, options), ...project]);
 }
 
@@ -98,11 +102,11 @@ const PROJECT_SKILL_DIRS = [".agents/skills", "agents/skills", ".claude/skills"]
  * nearest git root, or in `cwd` alone outside a repository, so a folder above the project never counts as part of it;
  * the nearer folder wins a name. None from inside `dataDir`, links followed: those folders are the app's own, and hold
  * links to the bot's own skills. None through a link that leaves the project either. */
-export function projectSkills(engine: SkillTurnEngine, options: { cwd: string; dataDir: string; home?: string }): NativeSkill[] {
+export function projectSkills(engine: SkillTurnEngine, options: { cwd: string; dataDir: string; home?: string; accountHome?: string }): NativeSkill[] {
   const dataDir = resolveThroughLinks(options.dataDir);
   if (isInside(resolveThroughLinks(options.cwd), dataDir)) return [];
   const dirs = PROJECT_SKILL_DIRS.filter((dir) => dir !== ENGINE_PROJECT_DIRS[engine.driverKind]);
-  const levels = projectLevels(options.cwd, options.home ?? homedir());
+  const levels = projectLevels(options.cwd, options.home ?? homedir(), options.accountHome);
   const inRepo = levels.some((level) => entryExistsWithoutFollowing(join(level, ".git")));
   const used = inRepo ? levels : levels.slice(0, 1);
   const top = used.at(-1);
