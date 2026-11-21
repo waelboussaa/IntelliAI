@@ -32,19 +32,20 @@ function render(cloudAdd: AppState["cloudAdd"], ogb?: unknown): { opened: Return
 
 afterEach(() => { delete (window as { ogb?: unknown }).ogb; vi.unstubAllGlobals(); });
 
-it("in a browser, Try Cloud opens the Cloud website's checkout in the same tap, counts it and leaves nothing waiting", () => {
+// The local-only edition has no Cloud (src/lib/upstream.ts): a Try Cloud request opens nothing and is closed.
+it("in a browser, Try Cloud opens no Cloud website and leaves nothing waiting", () => {
   const { opened, done } = render({ source: "app_onboarding" });
   try {
-    expect(opened).toHaveBeenCalledExactlyOnceWith("https://cloud.openmausbot.com/pro/buy?src=app_onboarding", "_blank", "noopener,noreferrer");
+    expect(opened).not.toHaveBeenCalled();
     expect(dispatched).toContainEqual({ type: "closeCloudAdd" });
   } finally { done(); }
 });
 
-it("on a desktop showing another computer, it goes through main to the browser", () => {
+it("on a desktop showing another computer, it opens nothing through main either", () => {
   const openExternal = vi.fn(async () => {});
   const { opened, done } = render({ source: "app_card" }, { remoteClient: { active: true }, cloudAccount: {}, openExternal });
   try {
-    expect(openExternal).toHaveBeenCalledExactlyOnceWith("https://cloud.openmausbot.com/pro/buy?src=app_card");
+    expect(openExternal).not.toHaveBeenCalled();
     expect(opened).not.toHaveBeenCalled();
     expect(dispatched).toContainEqual({ type: "closeCloudAdd" });
   } finally { done(); }

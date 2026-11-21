@@ -110,8 +110,10 @@ describe("QuestionCard answered in one step", () => {
     mount(card([name]));
     expect(host.querySelector('[role="radiogroup"]')).toBeNull();
     const field = host.querySelector("textarea")!;
-    expect(field.getAttribute("dir")).toBe("auto");
+    // Empty, it starts on the page's side; once it holds text it follows what is typed.
+    expect(field.getAttribute("dir")).toBe("ltr");
     type(field, "omb-preview");
+    expect(field.getAttribute("dir")).toBe("auto");
     press(field, { key: "Enter", shiftKey: true });
     expect(dispatch).not.toHaveBeenCalled();
     press(field, { key: "Enter" });
