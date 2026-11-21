@@ -27,11 +27,13 @@ function storedChoice(): string | null {
   }
 }
 
-/** A pick saved in this page's storage before the app kept one becomes the app's pick. */
+/** A pick saved in this page's storage before the app kept one becomes the app's pick, except on a first launch: the
+ * Electron profile can keep a page's storage from another data dir, whose pick is not this person's. */
 function desktopChoice(bridge: NonNullable<ReturnType<typeof desktop>>): string | null {
   const saved = bridge.choice();
   if (saved !== null || storedChoiceOffered) return saved;
   storedChoiceOffered = true;
+  if (bridge.freshStart?.() === true) return null;
   const earlier = storedChoice();
   if (earlier !== null) void bridge.set(earlier).catch(() => undefined);
   return earlier;

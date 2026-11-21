@@ -22,6 +22,24 @@ describe("a first launch", () => {
     expect(set).not.toHaveBeenCalled();
   });
 
+  it("ignores a pick left in the page's storage by another data dir on a first launch, and keeps it on a later one", async () => {
+    vi.stubGlobal("navigator", { language: "en-US", languages: PREFERRED });
+    vi.stubGlobal("localStorage", { getItem: (key: string) => (key === "omb-language" ? "aeb" : null), setItem: () => {} });
+    const set = vi.fn(async () => true);
+    const bridge = (fresh: boolean) => ({ ogb: { desktopLanguage: { choice: () => null, set, onChange: () => () => {}, freshStart: () => fresh } } });
+    vi.stubGlobal("window", bridge(true));
+    const first = await import("./language-preference");
+    expect(first.languageChoice()).toBeNull();
+    expect(await first.loadPageLanguage()).toBe("en");
+    expect(set).not.toHaveBeenCalled();
+
+    vi.resetModules();
+    vi.stubGlobal("window", bridge(false));
+    const later = await import("./language-preference");
+    expect(later.languageChoice()).toBe("aeb");
+    expect(set).toHaveBeenCalledWith("aeb");
+  });
+
   it("menus, tray and dialogs follow the system locale too, never ar-TN", () => {
     const { createNativeText } = createRequire(import.meta.url)("../../electron/native-text.cjs") as {
       createNativeText(options: { saved: string | null; system: () => string }): { language(): string };
