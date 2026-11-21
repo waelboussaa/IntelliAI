@@ -133,8 +133,8 @@ export function SidebarResizeHandle({ sizing, sidebarRef, avatars, avatarsWidth,
       aria-valuenow={avatars ? avatarsWidth : sizing.valueNow}
       tabIndex={0}
       data-sidebar-resize={dragging ? "dragging" : ""}
-      className={cn("absolute inset-y-0 -right-1.5 z-20 hidden w-3 cursor-col-resize touch-none outline-none md:block",
-        "after:absolute after:inset-y-0 after:left-[5px] after:w-0.5 focus-visible:after:bg-focus")}
+      className={cn("absolute inset-y-0 -end-1.5 z-20 hidden w-3 cursor-col-resize touch-none outline-none md:block",
+        "after:absolute after:inset-y-0 after:start-[5px] after:w-0.5 focus-visible:after:bg-focus")}
       style={style}
       onPointerDown={(event) => {
         if (event.button !== 0) return;

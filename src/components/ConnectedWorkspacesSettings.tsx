@@ -119,7 +119,7 @@ export function ConnectedWorkspacesSettings({ label, description }: { label?: st
                 </>}
               </SettingRow>
               {confirming && forgetEntry && (
-                <div data-env-forget="" className="flex flex-col gap-2 py-3 pl-[60px] pr-4">
+                <div data-env-forget="" className="flex flex-col gap-2 py-3 ps-[60px] pe-4">
                   <span className="flex items-center justify-between gap-6 text-[12px] leading-4 text-ink-secondary">
                     {t("connectedWorkspaces.forgetPurge", { path: forgetEntry.dataDir ?? "" })}
                     <Switch checked={envPurge} disabled={busy} aria-label={t("connectedWorkspaces.forgetPurge", { path: forgetEntry.dataDir ?? "" })} onClick={() => setEnvPurge(!envPurge)} />
@@ -138,7 +138,7 @@ export function ConnectedWorkspacesSettings({ label, description }: { label?: st
           })}
           <SettingsFoldRow id="new-environment" title={t("connectedWorkspaces.newEnvironment")} open={newOpen} onToggle={() => setNewOpen(!newOpen)}
             leading={<span aria-hidden="true" className="flex size-8 items-center justify-center rounded-full bg-ink/[0.05] text-ink-secondary"><Plus size={18} strokeWidth={1.75} /></span>}>
-            <form className="flex flex-col gap-3 py-3 pl-[60px] pr-4" onSubmit={(event) => {
+            <form className="flex flex-col gap-3 py-3 ps-[60px] pe-4" onSubmit={(event) => {
               event.preventDefault();
               if (!envName.trim()) return;
               void perform(async () => {

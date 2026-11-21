@@ -8,7 +8,7 @@ import { bulkDeleteBody, bulkDeleteOutcome, deleteThreadsInBulk } from "./BulkSe
 import { ConfirmDialog } from "./ConfirmDialog";
 import { BusyOrb } from "@/components/WorkingIndicator";
 
-export function BotDeleteMenuItem({ deleting, onClick, className = "flex w-full items-center gap-3 px-3.5 py-2 text-left text-[14px]" }: { deleting: boolean; onClick: () => void; className?: string }) {
+export function BotDeleteMenuItem({ deleting, onClick, className = "flex w-full items-center gap-3 px-3.5 py-2 text-start text-[14px]" }: { deleting: boolean; onClick: () => void; className?: string }) {
   return (
     <button
       type="button"

@@ -62,7 +62,7 @@ export function SavedKeyLine({ id }: { id: KeyId }) {
 }
 
 /** Where a key row's content starts: past the 32 px leading slot and its 12 px gap, so it shares the title's edge. */
-export const KEY_CONTENT = "pl-11";
+export const KEY_CONTENT = "ps-11";
 
 export function RowHeading({ entry, status, titleId }: { entry: KeyEntry; status: KeyStatus; titleId?: string }) {
   return (
@@ -372,14 +372,14 @@ export function KeyRow({
           aria-label={label}
           autoComplete="off"
           spellCheck={false}
-          className={cn(KEY_FIELD, "pr-9")}
+          className={cn(KEY_FIELD, "pe-9")}
         />
         <button
           type="button"
           onClick={() => setShown((current) => !current)}
           aria-label={shown ? t("keys.row.hide") : t("keys.row.show")}
           aria-pressed={shown}
-          className="absolute right-0.5 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-ink-tertiary transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/60"
+          className="absolute end-0.5 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-ink-tertiary transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/60"
         >
           {shown ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
         </button>

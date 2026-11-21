@@ -69,7 +69,7 @@ describe("the window frame's top bar", () => {
     const classes = bar()!.className.split(" ");
     expect(classes).toEqual(expect.arrayContaining(["h-7", "bg-frame", "grid"]));
     expect(bar()!.hasAttribute("data-window-drag"), "the drag region every header marks (window-drag-regions.test.ts)").toBe(true);
-    expect(host.querySelector("[data-frame-bar-start]")!.className).toContain("pl-20");
+    expect(host.querySelector("[data-frame-bar-start]")!.className).toContain("ps-20");
     const buttons = [...bar()!.querySelectorAll("button")].map((button) => button.getAttribute("aria-label"));
     expect(buttons, "the rail's button, then the app's settings; no update while there is none").toEqual(["Hide your computers", "Settings"]);
     expect(bar()!.querySelector("[data-rail-toggle]")!.className).toContain("size-[22px]");
@@ -120,7 +120,7 @@ describe("the window frame's top bar", () => {
     fixture.windowChrome = "win-caption";
     await mount(createElement(WindowFrameBar));
     expect(host.querySelector("[data-frame-bar-start]")!.className).toContain("pl-[calc(var(--rail-beside,0px)+8px)]");
-    expect(host.querySelector("[data-frame-bar-end]")!.className).toContain("pr-[140px]");
+    expect(host.querySelector("[data-frame-bar-end]")!.className).toContain("pe-[140px]");
     await act(async () => root!.unmount());
     fixture.windowChrome = "native";
     await mount(createElement(WindowFrameBar));

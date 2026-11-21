@@ -111,7 +111,7 @@ export function WorkersAiKeyCard({ failureText }: { failureText: (result: { reas
           </p>
         </div>
         <SettingsFormFoot status={<span className="flex flex-col gap-1">
-          <span role="status" className="flex items-center">{saved ? <StatusDot tone="success" /> : <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-ink/20" />}{t(saved ? "decider.status.connected" : "decider.status.notSetUpShort")}</span>
+          <span role="status" className="flex items-center">{saved ? <StatusDot tone="success" /> : <span aria-hidden="true" className="me-1.5 inline-block size-1.5 rounded-full bg-ink/20" />}{t(saved ? "decider.status.connected" : "decider.status.notSetUpShort")}</span>
           {error && <span role="alert" className="text-danger">{error}</span>}
           {verdict && <span role="status" className={verdict.ok ? "text-ink-secondary" : "text-danger"}>{verdict.text}</span>}
         </span>}>

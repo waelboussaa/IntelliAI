@@ -10,7 +10,7 @@ import { PersonFace } from "./TeamOwner";
 export function HereDot({ size, edge = "panel" }: { size: number; edge?: "panel" | "app" }) {
   const dot = Math.max(7, Math.round(size * 0.3));
   return <span aria-hidden="true" data-here-dot style={{ width: dot, height: dot }}
-    className={cn("absolute -bottom-px -right-px rounded-full bg-success ring-2", edge === "app" ? "ring-app" : "ring-panel")} />;
+    className={cn("absolute -bottom-px -end-px rounded-full bg-success ring-2", edge === "app" ? "ring-app" : "ring-panel")} />;
 }
 
 const FACES = 3;

@@ -67,7 +67,7 @@ function ThemeEditor({ id, act, onClose, onDelete }: { id: string; act: Act; onC
           aria-label={t("settings.customThemes.css")} value={file.css ?? ""} onChange={(event) => setFile({ ...file, css: event.target.value })} />
       </SettingsField>
       <SettingsFormFoot status={status}>
-        <div className="mr-auto flex flex-wrap gap-1.5">
+        <div className="me-auto flex flex-wrap gap-1.5">
           <button type="button" className="ui-button ui-button-sm"
             onClick={() => void act(() => api(`/api/themes/${id}/duplicate`, { method: "POST", body: JSON.stringify({ name: t("settings.customThemes.copyName", { name: file.name }).slice(0, 60) }) }))}>
             {t("settings.customThemes.duplicate")}

@@ -3881,3 +3881,24 @@ button:disabled.bg-danger {
   0%, 100% { transform: translateY(0); opacity: 0.85; }
   50% { transform: translateY(-2px); opacity: 1; }
 }
+
+/* Right-to-left (Arabic, Tunisian Derja in Arabic script). Layout uses logical classes (ms/me/ps/pe/start/end). */
+/* Icons that point along the reading direction turn around; `scale` composes with any rotate/translate a class sets. */
+[dir="rtl"] :is(.lucide-chevron-left, .lucide-chevron-right, .lucide-chevrons-left, .lucide-chevrons-right, .lucide-arrow-left,
+  .lucide-arrow-right, .lucide-arrow-up-right, .lucide-arrow-up-left, .lucide-move-right, .lucide-move-left, .lucide-send,
+  .lucide-send-horizontal, .lucide-corner-down-left, .lucide-corner-down-right, .lucide-undo-2, .lucide-redo-2, .lucide-log-out,
+  .lucide-log-in, .lucide-external-link, .lucide-reply, .lucide-forward, .lucide-panel-left, .lucide-panel-right, .lucide-list) {
+  scale: -1 1;
+}
+/* Code, terminals, keys, paths and addresses read left to right inside right-to-left text. */
+[dir="rtl"] :is(pre, code, kbd, samp, .xterm, [data-ltr]) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+[dir="rtl"] pre {
+  text-align: left;
+}
+/* What a person or a bot writes takes its own direction from its first strong letter (dir="auto"), in either layout. */
+:is(textarea, input:not([type]), input[type="text"], input[type="search"], [contenteditable="true"]) {
+  unicode-bidi: plaintext;
+}

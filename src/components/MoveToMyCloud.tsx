@@ -146,7 +146,7 @@ export function MovedToMyCloudRow({ bots }: { bots: readonly Bot[] }) {
   const page = bridge();
   return <div className="flex flex-col px-2 pb-1">
     <button type="button" data-moved-to-my-cloud={moved.length} disabled={!page?.openMyCloud} onClick={() => { void page?.openMyCloud?.().catch(() => {}); }}
-      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] text-ink-secondary enabled:hover:bg-menu-hover enabled:hover:text-ink">
+      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-[13px] text-ink-secondary enabled:hover:bg-menu-hover enabled:hover:text-ink">
       <ArrowRightLeft size={14} aria-hidden="true" className="shrink-0" />
       <span className="truncate" dir="auto">{moved.length === 1 ? t("cloudSend.botMove.movedOne", { bot: moved[0]!.name }) : t("cloudSend.botMove.movedMany", { count: moved.length })}</span>
     </button>

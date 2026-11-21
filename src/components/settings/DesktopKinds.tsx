@@ -39,7 +39,7 @@ function PrivateSetup({ status, onCheck, onClose }: { status: PrivateStatus; onC
   return (
     <SettingsDialog title={t("settings.desktops.setupTitle")} onClose={onClose}
       footer={<>
-        <button type="button" className="ui-button mr-auto" onClick={() => setDetails((open) => !open)}>{t(details ? "settings.desktops.hideDetails" : "settings.desktops.details")}</button>
+        <button type="button" className="ui-button me-auto" onClick={() => setDetails((open) => !open)}>{t(details ? "settings.desktops.hideDetails" : "settings.desktops.details")}</button>
         <button type="button" className="ui-button" onClick={onClose}>{t("common.close")}</button>
         <button type="button" className="ui-button ui-button-primary" onClick={onCheck}>{t("settings.desktops.checkAgain")}</button>
       </>}>

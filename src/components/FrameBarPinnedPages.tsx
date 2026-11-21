@@ -109,7 +109,7 @@ export function FrameBarPinnedPages() {
 /** The names at their natural width, invisible and out of the bar's layout: what the bar would need to show them. */
 function MeasureRow({ refEl, panels }: { refEl: RefObject<HTMLDivElement | null>; panels: WebPanel[] }): ReactNode {
   // No text is read from it, so it is hidden from assistive tech and from the mouse.
-  return <div ref={refEl} aria-hidden="true" data-frame-bar-pages-measure className="pointer-events-none invisible absolute left-0 top-0 flex items-center gap-0.5 whitespace-nowrap">
+  return <div ref={refEl} aria-hidden="true" data-frame-bar-pages-measure className="pointer-events-none invisible absolute start-0 top-0 flex items-center gap-0.5 whitespace-nowrap">
     {panels.map((panel) => <span key={panel.id} className={PAGE_CHIP}><PageIcon panel={panel} size={14} /><span>{panel.name}</span></span>)}
   </div>;
 }

@@ -244,7 +244,7 @@ export function ServerPairingCard({ initialSession = null, initialPairingCodes =
           )}
           <div className="flex items-center justify-end gap-2">
             {!expired && link && !forOtherComputer && (
-              <button type="button" onClick={() => void copyLink()} className="ui-button mr-auto">
+              <button type="button" onClick={() => void copyLink()} className="ui-button me-auto">
                 {t(copied === "copied" ? "remote.serverPairing.copied" : copied === "failed" ? "common.copyFailed" : "remote.serverPairing.copyLink")}
               </button>
             )}

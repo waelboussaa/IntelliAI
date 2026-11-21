@@ -110,7 +110,7 @@ export function ImageGenerationSettings() {
       <SettingsGroup label={t("settings.ai.images")} block="images"
         description={<>{t("imageGen.introShort")}{" "}<LearnMore onClick={() => setMore((open) => !open)} /></>}
         footnote={<span role="status" data-testid="image-gen-status" className="inline-flex items-center">
-          {status?.ready ? <StatusDot tone={primary.configured ? "success" : "warning"} /> : <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-ink/20" />}
+          {status?.ready ? <StatusDot tone={primary.configured ? "success" : "warning"} /> : <span aria-hidden="true" className="me-1.5 inline-block size-1.5 rounded-full bg-ink/20" />}
           {statusText}
         </span>}>
         {more && <p data-image-gen-more="" className="px-4 text-[12px] leading-4 text-ink-secondary">{t("imageGen.intro")}</p>}
@@ -251,7 +251,7 @@ function ModelRow({ slot, slotLabel, provider, model, openrouterModels, disabled
             aria-label={t("imageGen.model.idLabel", { slot: slotLabel })}
             autoComplete="off"
             spellCheck={false}
-            className={cn(SETTINGS_INLINE_INPUT, "w-[200px] text-left")}
+            className={cn(SETTINGS_INLINE_INPUT, "w-[200px] text-start")}
           />
         )}
       </div>
@@ -266,7 +266,7 @@ function HiggsfieldCard({ connected }: { connected: boolean }) {
       <SettingsRows>
         <div className="flex flex-col gap-2 px-4 pb-4 pt-3" data-image-higgsfield="">
           <span role="status" className="flex items-center text-[13px] leading-[18px] text-ink-secondary">
-            {connected ? <StatusDot tone="success" /> : <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-ink/20" />}
+            {connected ? <StatusDot tone="success" /> : <span aria-hidden="true" className="me-1.5 inline-block size-1.5 rounded-full bg-ink/20" />}
             {t(connected ? "imageGen.higgsfield.connected" : "imageGen.higgsfield.notConnected")}
           </span>
           <p className="text-[13px] leading-[18px] text-ink-secondary">{t("imageGen.higgsfield.help", { app: productName() })}</p>
@@ -358,7 +358,7 @@ function ProviderKeyCard({ provider, status }: { provider: ImageProvider; status
             </SettingsField>
           )}
           <SettingsField label={t("imageGen.key.label")} hint={<span className="flex flex-col gap-1">
-            <span role="status" className="flex items-center">{configured ? <StatusDot tone="success" /> : <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-ink/20" />}{keyState}</span>
+            <span role="status" className="flex items-center">{configured ? <StatusDot tone="success" /> : <span aria-hidden="true" className="me-1.5 inline-block size-1.5 rounded-full bg-ink/20" />}{keyState}</span>
             {verdict && <span role="status" className={verdict.ok ? "text-ink-secondary" : "text-danger"}>{verdict.text}</span>}
             {error && <span role="alert" className="text-danger">{error}</span>}
           </span>}>
@@ -384,7 +384,7 @@ function ProviderKeyCard({ provider, status }: { provider: ImageProvider; status
             {KEY_URL[provider] && <a href={KEY_URL[provider]} target="_blank" rel="noreferrer" className="text-accent-text hover:underline focus-visible:underline">{t("imageGen.key.get")}</a>}
           </p>
           <div className="flex items-center justify-end gap-2" data-settings-form-foot="">
-            {configured && <button type="button" onClick={() => void saveKey("")} disabled={saving} data-danger="" className="settings-quiet mr-auto -ms-1.5 cursor-pointer">{t("keys.removeKey")}</button>}
+            {configured && <button type="button" onClick={() => void saveKey("")} disabled={saving} data-danger="" className="settings-quiet me-auto -ms-1.5 cursor-pointer">{t("keys.removeKey")}</button>}
             {configured && <button type="button" onClick={() => void test()} disabled={testing || saving} className="ui-button ui-button-md cursor-pointer rounded-full">{testing ? t("keys.testing") : t("keys.test")}</button>}
             <button type="button" onClick={() => void saveKey(value.trim())} disabled={saving || !value.trim()} className="ui-button ui-button-md cursor-pointer rounded-full">
               {saving ? t("settings.threads.saving") : t("common.save")}

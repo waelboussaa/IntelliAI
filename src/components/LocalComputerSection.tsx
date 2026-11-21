@@ -739,7 +739,7 @@ export function LocalVmIdleTimeoutSetting({
 function ShowCommand({ label, command }: { label: string; command: string }) {
   const [open, setOpen] = useState(false);
   return <div className="flex w-full flex-col gap-2">
-    <button type="button" aria-expanded={open} className="settings-quiet -ml-1.5 cursor-pointer self-start" onClick={() => setOpen((value) => !value)}>{label}</button>
+    <button type="button" aria-expanded={open} className="settings-quiet -ms-1.5 cursor-pointer self-start" onClick={() => setOpen((value) => !value)}>{label}</button>
     {open && <CommandLine command={command} />}
   </div>;
 }
@@ -1215,8 +1215,8 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
           : t("vm.main.sharedSubtitle", { host })}
       >
         <div className="flex flex-wrap items-center gap-2">
-          <span aria-live="polite" className="mr-auto flex items-center text-[13px] leading-[18px] text-ink-secondary">
-            {loading ? <BusyOrb size={12} className="mr-1.5" /> : <StatusDot tone={headerReady ? "success" : null} />}
+          <span aria-live="polite" className="me-auto flex items-center text-[13px] leading-[18px] text-ink-secondary">
+            {loading ? <BusyOrb size={12} className="me-1.5" /> : <StatusDot tone={headerReady ? "success" : null} />}
             {loading
               ? t("common.checking")
               : unavailable

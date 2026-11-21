@@ -92,7 +92,7 @@ export function ActivitySection() {
         <SettingsRows>
           <SettingRow title={t("activity.who")}>
             <input value={filters.who} onChange={(e) => set({ who: e.target.value })} placeholder={t("activity.whoPlaceholder")} aria-label={t("activity.who")}
-              className={cn(SETTINGS_INLINE_INPUT, "w-[200px] text-left")} />
+              className={cn(SETTINGS_INLINE_INPUT, "w-[200px] text-start")} />
           </SettingRow>
           <SettingRow title={t("activity.what")}>
             <Select value={filters.what} onChange={(e) => set({ what: e.target.value as ActivityWhat })} aria-label={t("activity.what")}>
@@ -101,9 +101,9 @@ export function ActivitySection() {
           </SettingRow>
           <SettingRow title={t("activity.dates")}>
             <input type="date" value={filters.from} max={filters.to || undefined} onChange={(e) => set({ from: e.target.value })} aria-label={t("activity.from")}
-              className={cn(SETTINGS_INLINE_INPUT, "w-[140px] text-left")} />
+              className={cn(SETTINGS_INLINE_INPUT, "w-[140px] text-start")} />
             <input type="date" value={filters.to} min={filters.from || undefined} onChange={(e) => set({ to: e.target.value })} aria-label={t("activity.to")}
-              className={cn(SETTINGS_INLINE_INPUT, "w-[140px] text-left")} />
+              className={cn(SETTINGS_INLINE_INPUT, "w-[140px] text-start")} />
           </SettingRow>
           <SettingsFormFoot status={error ? <span role="alert" className="text-danger">{t("activity.error", { message: error })}</span>
             : total > entries.length ? t("activity.more", { shown: String(entries.length), total: String(total) }) : undefined}>
