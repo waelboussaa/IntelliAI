@@ -37,6 +37,7 @@ require.cache[electronEntry] = {
   loaded: true,
   exports: fakeElectron,
 };
+process.argv.push("--omb-full-edition-tests");
 require("./preload.cjs");
 
 const emit = (channel, ...args) => {

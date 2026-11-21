@@ -4,6 +4,8 @@ import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale } from "@/lib/i18n";
+// The full edition: these cases cover the Cloud, phone and pages flows the local-only edition switches off (src/lib/upstream.test.ts).
+vi.mock("../../shared/edition", async (original) => ({ ...await original<typeof import("../../shared/edition")>(), LOCAL_ONLY: false }));
 
 const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), scrolled: [] as Element[], section: "overview" }));
 vi.mock("@/lib/scroll-within", () => ({ scrollWithin: (_scroller: unknown, target: Element) => { fixture.scrolled.push(target); }, scrollParent: () => null }));

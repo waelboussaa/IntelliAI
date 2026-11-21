@@ -13,6 +13,7 @@ import { SidebarBottomButtons, SidebarFooterNav } from "./SidebarFooterNav";
 import { phoneSettingsAction, SidebarPhoneButton } from "./SidebarPhoneButton";
 import { SidebarProfileMenu, useSimpleAccount, type ArchivedBots } from "./SidebarProfileMenu";
 import { UpdateIndicator } from "./UpdateIndicator";
+import { upstreamOff } from "@/lib/upstream";
 
 export function useSimplePlace(): WorkspacePlace {
   const { state, dispatch } = useStore();
@@ -63,7 +64,7 @@ export function SidebarFooter({ density, simple = false, owner = null, archived,
       <SidebarFooterNav density={density} collapsed={toolsCollapsed} onToggleCollapsed={onToggleTools} />
       {density === "icons" ? (
         <>
-          <SidebarPhoneButton density={density} onOpen={() => dispatch(phoneSettingsAction())} />
+          {!upstreamOff("phoneLink") && <SidebarPhoneButton density={density} onOpen={() => dispatch(phoneSettingsAction())} />}
           <div className="flex flex-col items-center justify-center gap-1">
             <UpdateIndicator />
             <SidebarProfileMenu iconOnly />

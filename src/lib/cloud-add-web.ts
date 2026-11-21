@@ -1,6 +1,7 @@
 import { CLOUD_PLAN_URL, openExternalLink, withSource } from "@/lib/app-links";
 import type { CloudSource } from "@/lib/cloud-plan";
 import { WHATS_NEW_SOURCES } from "@/lib/whats-new";
+import { upstreamOff } from "@/lib/upstream";
 
 export type CloudAddRequest = { source: CloudSource; signIn?: true };
 
@@ -24,6 +25,7 @@ export function cloudWebHop(request: CloudAddRequest, place: { cloudHome: boolea
 }
 
 export function openCloudOnWeb(request: CloudAddRequest, place: { cloudHome: boolean; teamCloudPage?: string }): void {
+  if (upstreamOff("cloudAccount")) return;
   const hop = cloudWebHop(request, place);
   void openExternalLink(hop.url).catch(() => {});
 }

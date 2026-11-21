@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { useStore } from "@/state/store";
 import { localDesktopPage } from "./onboarding/WelcomeGate";
 import { useCloudPlan } from "./ProIntroduction";
+import { upstreamOff } from "@/lib/upstream";
 
 export type SchedulePlace = { kind: "cloud" } | { kind: "server" } | { kind: "local"; next: "add-cloud" | "open-cloud" | null };
 
@@ -27,7 +28,7 @@ export function RoutineScheduleNote() {
   return <p data-routine-schedule-note={place.kind === "local" ? place.next ?? "local" : place.kind} className="text-[11px] leading-relaxed text-ink-secondary">
     {place.kind === "cloud" ? t("routines.scheduleNote.cloud") : place.kind === "server" ? t("routines.scheduleNote.server") : <>
       {t("routines.scheduleNote.local")}
-      {place.next === "add-cloud" && <> <button type="button" className={link} onClick={() => dispatch({ type: "openCloudAdd", source: "app_routines" })}>{t("routines.scheduleNote.addCloud")}</button></>}
+      {place.next === "add-cloud" && !upstreamOff("cloudAccount") && <> <button type="button" className={link} onClick={() => dispatch({ type: "openCloudAdd", source: "app_routines" })}>{t("routines.scheduleNote.addCloud")}</button></>}
       {place.next === "open-cloud" && <> {t("routines.scheduleNote.openCloud")} <button type="button" className={link} onClick={openCloud}>{t("cloudHome.connect")}</button></>}
     </>}
   </p>;

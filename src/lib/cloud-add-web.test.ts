@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CLOUD_SOURCES } from "@/lib/cloud-plan";
 import { cloudAccountBridge, cloudWebHop, openCloudOnWeb } from "./cloud-add-web";
+// The full edition: these cases cover the Cloud, phone and pages flows the local-only edition switches off (src/lib/upstream.test.ts).
+vi.mock("../../shared/edition", async (original) => ({ ...await original<typeof import("../../shared/edition")>(), LOCAL_ONLY: false }));
 
 const away = { cloudHome: false };
 

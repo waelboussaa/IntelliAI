@@ -213,6 +213,13 @@ export function isMacPlatform(): boolean {
   return true;
 }
 
+/** A shortcut as words in a sentence: "Ctrl+K" on Windows and Linux, "⌘K" on a Mac. */
+export function shortcutText(id: string, isMac: boolean = isMacPlatform()): string {
+  const item = SHORTCUT_GROUPS.flatMap((group) => group.items).find((entry) => entry.id === id);
+  if (!item) return "";
+  return isMac ? item.macKeys.join("") : item.winKeys.join("+");
+}
+
 export function shortcutKeysForPlatform(
   item: ShortcutItem,
   isMac: boolean = isMacPlatform(),

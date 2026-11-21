@@ -29,6 +29,8 @@ vi.mock("../SettingsPrimitives", async (importOriginal) => {
 
 import { SettingsModal } from "../SettingsModal";
 import { profileMenuItems } from "../SidebarProfileMenu";
+// The full edition: these cases cover the Cloud, phone and pages flows the local-only edition switches off (src/lib/upstream.test.ts).
+vi.mock("../../../shared/edition", async (original) => ({ ...await original<typeof import("../../../shared/edition")>(), LOCAL_ONLY: false }));
 
 const COMPANION = { state: () => new Promise(() => {}) };
 const desktopHere = (extra: Record<string, unknown> = {}) => ({ ogb: { platform: "darwin", companion: COMPANION, environments: { state: () => new Promise(() => {}) }, ...extra } });

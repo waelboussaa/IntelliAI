@@ -13,7 +13,6 @@ const THIS_FILE = "shared/no-analytics.test.ts";
 const MAY_NAME_POSTHOG_HOST = new Set([
   "shared/edition.ts",
   "electron/edition.mjs",
-  "electron/edition.node-test.mjs",
   "server/composio.ts",
 ]);
 
@@ -42,8 +41,10 @@ describe("no usage analytics", () => {
     expect(files.filter((file) => loads.test(read(file))).map((file) => relative(ROOT, join(ROOT, file)).split(sep).join("/"))).toEqual([]);
   });
 
-  it("no code names a PostHog host outside the block list and the connected-apps catalog", () => {
-    expect(files.filter((file) => !MAY_NAME_POSTHOG_HOST.has(file) && /posthog\.com/i.test(read(file)))).toEqual([]);
+  it("no shipped code names a PostHog host outside the block list and the connected-apps catalog", () => {
+    // Tests may name it: they prove the block list refuses it.
+    const shipped = files.filter((file) => !/\.(?:node-)?test\.[cm]?[jt]sx?$/.test(file));
+    expect(shipped.filter((file) => !MAY_NAME_POSTHOG_HOST.has(file) && /posthog\.com/i.test(read(file)))).toEqual([]);
   });
 
   it("no PostHog package is a dependency", () => {

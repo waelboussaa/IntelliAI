@@ -111,6 +111,7 @@ export { PinnedBotCircle, PinnedCircleThreadPanel, PinnedCircleThreadSection } f
 export { ArchivedBotRow, ArchivedBotsPanel, archivedDeleteAllCopy, botConfirmCopy, type BotConfirmKind } from "./ArchivedBotsPanel";
 import { roomDeleteCopy } from "./room-delete-copy"; export { roomDeleteCopy };
 import { BusyOrb } from "@/components/WorkingIndicator";
+import { upstreamOff } from "@/lib/upstream";
 
 /** The centre of macOS's traffic lights (14px tall) with the window's frame off, where the window puts them at 16,16. */
 export const MAC_TRAFFIC_LIGHT_CENTER_Y = 23;
@@ -1196,7 +1197,7 @@ export const Sidebar = memo(function Sidebar({ open, onClose, collapseToIcons = 
             <FolderPlus size={16} className="text-ink-secondary" />{t("sidebar.addDepartment")}
           </button>}
           {!remoteClient && <>
-          {teamSettingsAllowed !== false && <button
+          {teamSettingsAllowed !== false && !upstreamOff("teamLibrary", state.config) && <button
             onClick={() => { setPlusOpen(false); setTeamLibraryOpen(true); }}
             role="menuitem"
             className={plusItem}

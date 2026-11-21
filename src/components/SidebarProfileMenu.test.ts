@@ -200,8 +200,8 @@ describe("outward links", () => {
     expect(DOCS_URL).toBe("https://github.com/waelboussaa/IntelliAI/tree/main/docs");
   });
 
-  it("sends Send Feedback to the Discord community", () => {
-    expect(FEEDBACK_URL).toBe("https://discord.gg/9Wb8MEpXRs");
+  it("sends Send Feedback to IntelliAI's GitHub issues", () => {
+    expect(FEEDBACK_URL).toBe("https://github.com/waelboussaa/IntelliAI/issues/new/choose");
   });
 });
 
