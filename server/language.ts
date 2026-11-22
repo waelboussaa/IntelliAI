@@ -1,10 +1,15 @@
-const ALIASES: Record<string, string> = { pt: "pt-br", "zh-hant": "zh-tw", "zh-hk": "zh-tw", "zh-mo": "zh-tw" };
+const ALIASES: Record<string, string> = { pt: "pt-br", "zh-hant": "zh-tw", "zh-hk": "zh-tw", "zh-mo": "zh-tw", "ar-tn": "aeb", "aeb-arab": "aeb" };
+/** As the app's own packs fall back (src/locales/index.ts): Tunisian Derja in Arabic script reads Arabic, in Latin
+ * script French, before English. */
+const FALLBACKS: Record<string, string> = { aeb: "ar", "aeb-latn": "fr" };
 
-/** The entry for the language set in Settings, else for its parent ("pt-br" → "pt"), else English. */
+/** The entry for the language set in Settings, else its fallback language ("aeb" → "ar"), else for its parent
+ * ("pt-br" → "pt"), else English. */
 export function byLanguage<T>(table: { en: T } & Partial<Record<string, T>>, language: string | undefined): T {
   let candidate = language?.trim().toLowerCase() || "en";
   while (candidate) {
-    const entry = table[ALIASES[candidate] ?? candidate];
+    const code = ALIASES[candidate] ?? candidate;
+    const entry = table[code] ?? (FALLBACKS[code] ? table[FALLBACKS[code]] : undefined);
     if (entry !== undefined) return entry;
     const separator = candidate.lastIndexOf("-");
     if (separator < 0) break;

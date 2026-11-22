@@ -10,6 +10,10 @@ const GREETINGS: { en: Greeting } & Record<string, Greeting> = {
   "pt-br": (name, person) => `Oi${person ? ` ${person}` : ""}, eu sou ${name}. O que você gostaria que eu fizesse?`,
   ko: (name, person) => `안녕하세요${person ? `, ${person}님` : ""}. 저는 ${name}입니다. 무엇을 도와드릴까요?`,
   "zh-tw": (name, person) => `嗨${person ? ` ${person}` : ""}，我是 ${name}。你想要我幫你做什麼？`,
+  fr: (name, person) => `Bonjour${person ? ` ${person}` : ""}, je suis ${name}. Que voulez-vous que je fasse ?`,
+  ar: (name, person) => `مرحبا${person ? ` ${person}` : ""}، أنا ${name}. كيف يمكنني المساعدة؟`,
+  aeb: (name, person) => `عسلامة${person ? ` ${person}` : ""}، أنا ${name}. شنوّة تحب نعملك؟`,
+  "aeb-latn": (name, person) => `3aslema${person ? ` ${person}` : ""}, ena ${name}. Chnowa t7eb na3mlek?`,
 };
 
 /** What the bot says the moment Set me up is pressed: no model is asked, so it is written here. */
@@ -19,6 +23,10 @@ const SETUP_REQUEST_LINES: { en: string } & Record<string, string> = {
   "pt-br": "Ótimo. Me conte com suas palavras em que você gostaria de ajuda e eu me preparo para isso. Por exemplo: \"organize minha caixa de entrada toda manhã\" ou \"pesquise nossos concorrentes toda semana\".",
   ko: "좋아요. 도움이 필요한 일을 편하게 말씀해 주시면 거기에 맞게 제가 설정할게요. 예: \"매일 아침 받은편지함 정리해 줘\", \"매주 경쟁사 조사해 줘\".",
   "zh-tw": "好的。用你自己的話告訴我想要幫忙的事，我會照著設定好自己。例如：「每天早上整理我的收件匣」或「每週研究我們的競爭對手」。",
+  fr: "Parfait. Dites-moi avec vos propres mots pour quoi vous aimeriez de l'aide, et je me configure pour ça. Par exemple : « trier ma boîte de réception chaque matin » ou « étudier nos concurrents chaque semaine ».",
+  ar: "رائع. يمكنك أن تكتب بكلماتك ما تحتاج المساعدة فيه، وسأعد نفسي لذلك. على سبيل المثال: «رتب صندوق الوارد كل صباح» أو «ابحث عن منافسينا كل أسبوع».",
+  aeb: "باهي. قلّي بكلامك في شنوّة تحب نعاونك، ونحضّر روحي ليه. مثلا: «رتّبلي صندوق الوارد كل صباح» ولا «اعمل بحث على المنافسين متاعنا كل جمعة».",
+  "aeb-latn": "Behi. 9olli b kalmek fi chnowa t7eb n3awnek, w n7adhher rou7i lih. Mathalan: \"rattebli el boîte de réception kol sba7\" walla \"a3mel ba7th 3al concurrents mte3na kol jem3a\".",
 };
 
 /** The answers a blank bot's greeting offers on its setup card. Picking one sets the bot up for its words, as
@@ -34,6 +42,14 @@ const SETUP_CHOICES: { en: readonly string[] } & Record<string, readonly string[
     "예약, 쇼핑, 심부름", "데이터, 스프레드시트, 보고서"],
   "zh-tw": ["研究與深入探討主題", "幫我留意各種事情", "電子郵件、行事曆和訊息",
     "預約、購物和跑腿", "資料、試算表和報告"],
+  fr: ["Recherche et analyse approfondie de sujets", "Surveiller des choses pour moi", "E-mails, agenda et messages",
+    "Réservations, achats et courses", "Données, tableurs et rapports"],
+  ar: ["البحث والتعمق في المواضيع", "متابعة الأمور نيابة عني", "البريد الإلكتروني والتقويم والرسائل",
+    "الحجوزات والتسوق والمهام", "البيانات وجداول البيانات والتقارير"],
+  aeb: ["البحث والتعمّق في المواضيع", "يتبّعلي الحاجات", "الإيميل والأجندة والميساجات",
+    "الحجوزات والشرية والقضيان", "الداتا والجداول والتقارير"],
+  "aeb-latn": ["El ba7th w el ta3ammo9 fel mawadhi3", "Yetba33li el 7ajet", "Email, agenda w messages",
+    "El 7ajzet, el chriya w el 9adhyen", "Data, tableaux w rapports"],
 };
 
 export function setupChoices(language?: string): string[] {
