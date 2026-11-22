@@ -45,8 +45,13 @@ jobs:
       - name: AppImage and deb
         run: pnpm exec electron-builder --linux --x64 --publish never
       - name: Inspect the packages (report)
+        # A report, not a gate: a failed check here must never stop the upload of the packages.
+        continue-on-error: true
         run: |
-          set -u
+          set +e -u
+          # @electron/asar is not a direct dependency (pnpm does not hoist it): resolve it through electron-builder.
+          ASAR=$(node -e 'const { createRequire } = require("module"); const eb = createRequire(require.resolve("electron-builder")); console.log(createRequire(eb.resolve("app-builder-lib")).resolve("@electron/asar"))')
+          export ASAR
           out=release/linux-package-report.txt
           deb=$(ls release/*.deb); img=$(ls release/*.AppImage)
           work=$(mktemp -d)
@@ -62,9 +67,9 @@ jobs:
             echo; echo "## resources dir: ${res#"$work"/deb}"; ls "$res"
             echo; echo "## app-update.yml"; cat "$res/app-update.yml" 2>/dev/null || echo "(none)"
             echo; echo "## app.asar: edition flag"
-            node -e 'const a=require("@electron/asar"); const f=process.argv[1]; const s=a.extractFile(f,"electron/edition.mjs").toString(); console.log(s.split("\n").filter(l=>/LOCAL_ONLY|BLOCK|blocked/i.test(l)).slice(0,6).join("\n"))' "$res/app.asar"
+            node -e 'const a=require(process.env.ASAR); const f=process.argv[1]; const s=a.extractFile(f,"electron/edition.mjs").toString(); console.log(s.split("\n").filter(l=>/LOCAL_ONLY|BLOCK|blocked/i.test(l)).slice(0,6).join("\n"))' "$res/app.asar"
             echo; echo "## app.asar: package.json name/productName"
-            node -e 'const a=require("@electron/asar"); const p=JSON.parse(a.extractFile(process.argv[1],"package.json")); console.log(JSON.stringify({name:p.name,productName:p.productName,version:p.version,description:p.description}))' "$res/app.asar"
+            node -e 'const a=require(process.env.ASAR); const p=JSON.parse(a.extractFile(process.argv[1],"package.json")); console.log(JSON.stringify({name:p.name,productName:p.productName,version:p.version,description:p.description}))' "$res/app.asar"
             echo; echo "## server bundle: upstream-host guard present"
             grep -rlE "isBlockedUpstreamUrl|blockedUpstream|UPSTREAM_HOSTS" "$res/server" | head -3 || echo "(not found)"
             echo; echo "## UI locale assets"
