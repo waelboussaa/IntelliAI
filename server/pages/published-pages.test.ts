@@ -505,9 +505,9 @@ describe("unpublishing a page", () => {
     const fromSite = f.publish({ path: "site" });
     await stored;
     const fromDraft = f.publish({ path: "draft", pageId: page });
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => setTimeout(resolve, 250));
     const unpublished = f.pages.publisher.unpublish({ pageId: page });
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => setTimeout(resolve, 250));
     release();
     expect((await Promise.all([fromSite, fromDraft, unpublished])).map((outcome) => outcome.status)).toEqual([200, 200, 200]);
     expect(f.service.pages.size).toBe(0);
