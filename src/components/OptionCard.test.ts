@@ -74,7 +74,8 @@ describe("OptionCard", () => {
     const card = msg({ id: "quiz", kind: "options", card: { title: "Pick one", subtitle: "", options: ["A thing"] } });
     const markup = renderToStaticMarkup(createElement(StoreProvider, null, createElement(OptionCard, { botId: "atlas", message: card })));
     expect(markup).toContain(`aria-label="${t("onboarding.card.dismiss")}"`);
-    expect(markup).toContain('<textarea dir="auto"');
+    // Empty, the field takes the page's direction (English: ltr); it turns to dir="auto" once something is typed.
+    expect(markup).toContain('<textarea dir="ltr"');
   });
 
   const render = (card: Message["card"]) => renderToStaticMarkup(

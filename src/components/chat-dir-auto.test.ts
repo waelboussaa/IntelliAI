@@ -8,7 +8,8 @@ function expectDirAuto(file: string, marker: string) {
   const at = text.indexOf(marker);
   expect(at, `${file} missing ${marker}`).toBeGreaterThan(-1);
   const window = text.slice(Math.max(0, at - 280), at + marker.length);
-  expect(window, `${file} near ${marker}`).toContain('dir="auto"');
+  // A typed field takes the page's direction while empty and dir="auto" once it holds text (fieldDir, src/lib/i18n.ts).
+  expect(window, `${file} near ${marker}`).toMatch(/dir="auto"|dir=\{fieldDir\(/);
 }
 
 describe("chat text follows the writer's direction", () => {
