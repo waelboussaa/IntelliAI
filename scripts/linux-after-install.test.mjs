@@ -438,6 +438,31 @@ describe.skipIf(process.platform !== "linux")("Linux DEB intelliai command", () 
     expect(fs.readlinkSync(link(systemRoot))).toBe(other);
   });
 
+  it("leaves another program's symlink alone even when update-alternatives is present, on install and remove", () => {
+    const { appRoot, systemRoot } = fixture();
+    const log = fakeAlternatives(systemRoot);
+    const other = path.join(systemRoot, "foreign-intelliai");
+    fs.writeFileSync(other, "other", { mode: 0o755 });
+    fs.symlinkSync(other, link(systemRoot));
+    const installed = runHook(appRoot);
+    expect(installed.status, installed.stderr).toBe(0);
+    expect(installed.stderr).toContain("points elsewhere");
+    expect(fs.existsSync(log)).toBe(false);
+    expect(fs.readlinkSync(link(systemRoot))).toBe(other);
+    const removed = runRemoveHook(appRoot, "remove");
+    expect(removed.status, removed.stderr).toBe(0);
+    expect(fs.readlinkSync(link(systemRoot))).toBe(other);
+  });
+
+  it("re-registers through update-alternatives when the command already uses the alternatives link", () => {
+    const { appRoot, systemRoot } = fixture();
+    const log = fakeAlternatives(systemRoot);
+    fs.symlinkSync(path.join(systemRoot, "alternatives", "intelliai"), link(systemRoot));
+    const result = runHook(appRoot);
+    expect(result.status, result.stderr).toBe(0);
+    expect(fs.readFileSync(log, "utf8")).toBe(`--install ${link(systemRoot)} intelliai ${path.join(appRoot, "intelliai")} 100\n`);
+  });
+
   it("unregisters the command through update-alternatives on remove", () => {
     const { appRoot, systemRoot } = fixture();
     const log = fakeAlternatives(systemRoot);
