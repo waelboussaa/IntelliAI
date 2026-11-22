@@ -10462,7 +10462,8 @@
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
       "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
-      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5"
+      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     },
     "fr": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -21726,7 +21727,8 @@
       "onboarding.tour.done": "47f0b9689ed955053d5f6b20f04df4fc94cc8802c1d0a1cb9067aa27048bb947",
       "engineSetup.chatgpt.description": "c215b74424dd9abda88228d81c51248cf6593bd5409f4f1595bc9a6169c3072b",
       "onboarding.spot.composer": "4611d712999af5b6060373c4528e67a5d35697f255284a0e82337172592208f8",
-      "onboarding.tour.apps-panel": "438e45b2751b63644769de60c58010e21e5e5d4debdb8e36c3d8bce06b467922"
+      "onboarding.tour.apps-panel": "438e45b2751b63644769de60c58010e21e5e5d4debdb8e36c3d8bce06b467922",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     },
     "hi": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -33356,7 +33358,8 @@
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
       "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
-      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5"
+      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     },
     "pt-br": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -44625,7 +44628,8 @@
       "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
       "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6",
       "page.broken.copy": "ec7ee2826c849564576c1de2ff4bb666e39c191c746d2325d0ab110921491a96",
-      "page.broken.copied": "8d525e5f158b9afe05f3122af363ac67763bdc4e1395b46597b320c289766ce3"
+      "page.broken.copied": "8d525e5f158b9afe05f3122af363ac67763bdc4e1395b46597b320c289766ce3",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     },
     "zh": {
       "hostedMcp.otherAppsSetup": "b1dbc7573965f26789d835d7476b43d982daa02816580baf60e11da042e0d071",
@@ -54708,7 +54712,8 @@
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
-      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6"
+      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     },
     "zh-tw": {
       "connectedWorkspaces.localTitle": "7d6deafeab011d734c3fdd1bfd6f69544fbb746a004019269bdb48544b01164b",
@@ -64890,7 +64895,8 @@
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
       "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
       "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
-      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6"
+      "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     },
     "uk": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -68986,7 +68992,8 @@
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
       "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
-      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5"
+      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     },
     "vi": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -74901,7 +74908,8 @@
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
       "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
-      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5"
+      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     },
     "tr": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -80816,7 +80824,8 @@
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
       "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
-      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5"
+      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     },
     "pl": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -87933,7 +87942,8 @@
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
       "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
-      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5"
+      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     },
     "ru": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -95104,7 +95114,8 @@
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
       "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
-      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5"
+      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     },
     "it": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -102087,7 +102098,8 @@
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
       "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
-      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5"
+      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     },
     "ko": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -109734,7 +109746,8 @@
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
       "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
-      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5"
+      "settings.language.subtitleFallback": "05b68f21356e12cd044b3a8f1c9f8497f9ae57d87af914eded8e5509656ee3d5",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     },
     "aeb-latn": {
       "notice.notNow": "a0e63d7c7125d29af84d6919af5550529be77c327324940c98c4b2cb13a99c8c",
@@ -124784,7 +124797,8 @@
       "insights.share": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223",
       "about.openSourceLicenses": "c9f6d0ff74eb7ba56cc77b4deedb9105d4a6e41c4dc8e8b8d7a1ca90a70778c6",
       "page.broken.copy": "ec7ee2826c849564576c1de2ff4bb666e39c191c746d2325d0ab110921491a96",
-      "page.broken.copied": "8d525e5f158b9afe05f3122af363ac67763bdc4e1395b46597b320c289766ce3"
+      "page.broken.copied": "8d525e5f158b9afe05f3122af363ac67763bdc4e1395b46597b320c289766ce3",
+      "settings.domain.serverOnlyLocal": "73d3c42dc8f952577d8dd843b70a1705097d561965bbb4babbd767b3e1c415af"
     }
   }
 }

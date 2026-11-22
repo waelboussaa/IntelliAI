@@ -5242,6 +5242,7 @@
   "settings.domain.subtitle": "주소를 입력한 뒤 DNS 레코드를 도메인 업체에 복사하세요.",
   "settings.domain.loading": "서버 주소 불러오는 중…",
   "settings.domain.serverOnly": "사용자 지정 도메인은 직접 호스팅하는 {app} 서버용이에요. 이 데스크톱 앱의 휴대폰 연결은 아래에서 따로 관리해요.",
+  "settings.domain.serverOnlyLocal": "사용자 지정 도메인은 직접 호스팅하는 {app} 서버용이에요.",
   "settings.domain.current": "현재 공개 주소",
   "settings.domain.guide": "고급 서버 설정",
   "settings.domain.enterDomain": "DNS 값을 보려면 bots.yourcompany.com 같은 주소를 입력하세요.",

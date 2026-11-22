@@ -3863,6 +3863,7 @@
   "settings.domain.subtitle": "Adresinizi girin, ardından DNS kaydını alan adı sağlayıcınıza kopyalayın.",
   "settings.domain.loading": "Sunucu adresi yükleniyor…",
   "settings.domain.serverOnly": "Özel alan adları, kendi barındırdığınız bir {app} sunucusu içindir. Bu masaüstü uygulamasının telefon bağlantısı aşağıda ayrıca yönetilir.",
+  "settings.domain.serverOnlyLocal": "Özel alan adları, kendi barındırdığınız bir {app} sunucusu içindir.",
   "settings.domain.current": "Geçerli genel adres",
   "settings.domain.guide": "Gelişmiş sunucu kurulumu",
   "settings.domain.enterDomain": "DNS değerlerini görmek için bots.sirketiniz.com gibi bir adres girin.",

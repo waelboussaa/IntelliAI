@@ -6238,6 +6238,7 @@
   "settings.domain.subtitle": "يمكنك إدخال العنوان، ثم نسخ سجل DNS إلى مزوّد خدمة النطاق.",
   "settings.domain.loading": "جارٍ تحميل عنوان الخادم…",
   "settings.domain.serverOnly": "النطاقات المخصصة لخادم {app} المستضاف ذاتيا فقط. تتم إدارة اتصال الهاتف لتطبيق سطح المكتب هذا بشكل منفصل أدناه.",
+  "settings.domain.serverOnlyLocal": "النطاقات المخصصة لخادم {app} المستضاف ذاتيا فقط.",
   "settings.domain.current": "العنوان العام الحالي",
   "settings.domain.guide": "إعداد متقدم للخادم",
   "settings.domain.enterDomain": "يمكنك إدخال عنوان مثل bots.yourcompany.com لعرض قيم DNS.",

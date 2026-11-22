@@ -5919,6 +5919,7 @@
   "settings.domain.subtitle": "Digite seu endereço e copie o registro DNS para o seu provedor de domínio.",
   "settings.domain.loading": "Carregando o endereço do servidor…",
   "settings.domain.serverOnly": "Domínios personalizados são para um servidor próprio do app {app}. A conexão deste app para computador com o celular é gerenciada separadamente abaixo.",
+  "settings.domain.serverOnlyLocal": "Domínios personalizados são para um servidor próprio do app {app}.",
   "settings.domain.current": "Endereço público atual",
   "settings.domain.guide": "Configuração avançada do servidor",
   "settings.domain.enterDomain": "Digite um endereço como bots.yourcompany.com para ver os valores de DNS.",

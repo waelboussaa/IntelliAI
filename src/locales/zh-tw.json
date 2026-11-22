@@ -5667,6 +5667,7 @@
   "settings.domain.subtitle": "輸入你的位址，然後將 DNS 記錄複製到你的網域供應商。",
   "settings.domain.loading": "正在載入伺服器位址…",
   "settings.domain.serverOnly": "自訂網域適用於自行架設的 {app} 伺服器。此桌面版 App 的手機連線由下方另行管理。",
+  "settings.domain.serverOnlyLocal": "自訂網域適用於自行架設的 {app} 伺服器。",
   "settings.domain.current": "目前的公開位址",
   "settings.domain.guide": "進階伺服器設定",
   "settings.domain.enterDomain": "請輸入類似 bots.yourcompany.com 的位址，即可查看 DNS 值。",

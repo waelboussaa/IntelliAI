@@ -5,6 +5,7 @@ import { useCopyFeedback } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
 import { LearnMore, SETTINGS_INPUT, SettingRow, SettingsEmptyRow, SettingsField, SettingsGroup, SettingsRows } from "./SettingsPrimitives";
 import { SettingsSkeletonRows } from "./settings/SettingsStates";
+import { upstreamOff } from "@/lib/upstream";
 
 export interface CustomDomainStatus {
   publicUrl: string | null;
@@ -88,7 +89,7 @@ export function customDomainProxyExample(status: Pick<CustomDomainStatus, "appPo
 
 /** The self-hosting guide's section on custom domains: the server steps (DNS, the HTTPS proxy, ports) live there, behind
  * the row's Learn more, never inline in Settings. */
-export const CUSTOM_DOMAIN_GUIDE_URL = "https://github.com/milind-soni/OpenMausBot/blob/main/docs/self-hosting.md#connect-a-custom-domain-in-settings";
+export const CUSTOM_DOMAIN_GUIDE_URL = "https://github.com/waelboussaa/IntelliAI/blob/main/docs/self-hosting.md#connect-a-custom-domain-in-settings";
 
 export function CustomDomainSettings() {
   const [status, setStatus] = useState<CustomDomainStatus | null>(null);
@@ -137,7 +138,7 @@ export function CustomDomainSettings() {
     <SettingsGroup label={t("settings.domain.title")} block="address">
       <SettingsRows>
         {busy === "loading" && <SettingsSkeletonRows />}
-        {status && !status.supported && <SettingsEmptyRow>{t("settings.domain.serverOnly")}</SettingsEmptyRow>}
+        {status && !status.supported && <SettingsEmptyRow>{t(upstreamOff("phoneLink") ? "settings.domain.serverOnlyLocal" : "settings.domain.serverOnly")}</SettingsEmptyRow>}
         {status?.supported && <>
           <SettingRow title={t("settings.domain.label")}
             subtitle={connected && status.publicUrl ? <span className="break-all">{status.publicUrl}</span>

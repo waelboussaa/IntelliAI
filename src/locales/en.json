@@ -6252,6 +6252,7 @@
   "settings.domain.subtitle": "Enter your address, then copy the DNS record to your domain provider.",
   "settings.domain.loading": "Loading server address…",
   "settings.domain.serverOnly": "Custom domains are for a self-hosted {app} server. This desktop app's phone connection is managed separately below.",
+  "settings.domain.serverOnlyLocal": "Custom domains are for a self-hosted {app} server.",
   "settings.domain.current": "Current public address",
   "settings.domain.guide": "Advanced server setup",
   "settings.domain.enterDomain": "Enter an address like bots.yourcompany.com to see the DNS values.",

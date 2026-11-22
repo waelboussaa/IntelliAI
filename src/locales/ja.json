@@ -5463,6 +5463,7 @@
   "settings.domain.subtitle": "アドレスを入力し、DNS レコードをドメインプロバイダーにコピーしてください。",
   "settings.domain.loading": "サーバーアドレスを読み込み中…",
   "settings.domain.serverOnly": "独自ドメインはセルフホストの {app} サーバー向けです。このデスクトップアプリのスマートフォン接続は、下で別途管理します。",
+  "settings.domain.serverOnlyLocal": "独自ドメインはセルフホストの {app} サーバー向けです。",
   "settings.domain.current": "現在の公開アドレス",
   "settings.domain.guide": "サーバーの詳細設定",
   "settings.domain.enterDomain": "bots.yourcompany.com のようなアドレスを入力すると、DNS の値が表示されます。",

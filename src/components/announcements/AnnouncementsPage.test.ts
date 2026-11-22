@@ -10,6 +10,8 @@ import type { Announcements } from "./use-announcements";
 
 const f = vi.hoisted(() => ({ found: null as unknown as Announcements, dispatch: vi.fn(), state: { config: {} as Record<string, unknown> }, remembered: vi.fn() }));
 vi.mock("@/lib/notices", async original => ({ ...await original<typeof import("@/lib/notices")>(), TEAMS_ENABLED: true }));
+// The full edition: the list includes the Grok Bot move the local-only edition hides (src/components/ImportSettings.test.ts).
+vi.mock("../../../shared/edition", async (original) => ({ ...await original<typeof import("../../../shared/edition")>(), LOCAL_ONLY: false }));
 vi.mock("./use-announcements", () => ({ useAnnouncements: () => f.found }));
 vi.mock("@/state/store", () => ({ useStore: () => ({ state: f.state, dispatch: f.dispatch }), api: vi.fn() }));
 vi.mock("@/components/Avatar", () => ({ MausAvatar: () => null }));

@@ -13,6 +13,7 @@ import { GrokBotMark } from "./GrokBotMark";
 import { GrokMoveDialog } from "./lazy-screens";
 import { ClaudeMark, CodexMark, CursorMark, PresetProviderMark } from "./ProviderIcons";
 import { BusyOrb } from "@/components/WorkingIndicator";
+import { LOCAL_ONLY } from "../../shared/edition";
 
 function SourceMarks({ sources }: { sources: readonly SetupSource[] }) {
   const marks = [...new Set(sources.map((source) => (source === "claudeDesktop" ? "claudeCode" : source)))];
@@ -245,7 +246,8 @@ export function ImportSettings({ client = setupImportApi, children }: { client?:
   if (useContext(SettingsLook)) {
     return (
       <SettingsRows>
-        <GrokImportSection />
+        {/* Local-only: no move from the upstream Grok Bot. */}
+        {!LOCAL_ONLY && <GrokImportSection />}
         <AiAppsImport client={client} local={localSetupImport(state.config?.cloudHome === true)} />
         {children}
       </SettingsRows>
@@ -253,7 +255,7 @@ export function ImportSettings({ client = setupImportApi, children }: { client?:
   }
   return (
     <div className="flex flex-col gap-4">
-      <GrokImportSection />
+      {!LOCAL_ONLY && <GrokImportSection />}
       <AiAppsImport client={client} local={localSetupImport(state.config?.cloudHome === true)} />
       {children}
     </div>

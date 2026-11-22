@@ -6247,6 +6247,7 @@
   "settings.domain.subtitle": "Saisissez votre adresse, puis copiez l'enregistrement DNS chez votre fournisseur de domaine.",
   "settings.domain.loading": "Chargement de l'adresse du serveur…",
   "settings.domain.serverOnly": "Les domaines personnalisés sont destinés à un serveur {app} auto-hébergé. La connexion téléphone de cette app de bureau se gère séparément ci-dessous.",
+  "settings.domain.serverOnlyLocal": "Les domaines personnalisés sont destinés à un serveur {app} auto-hébergé.",
   "settings.domain.current": "Adresse publique actuelle",
   "settings.domain.guide": "Configuration avancée du serveur",
   "settings.domain.enterDomain": "Saisissez une adresse comme bots.yourcompany.com pour afficher les valeurs DNS.",
