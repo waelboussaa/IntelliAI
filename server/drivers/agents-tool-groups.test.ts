@@ -8,6 +8,7 @@ import { DATA_TOOLS } from "../data/tools.ts";
 import { EMAIL_TOOLS } from "../email/tools.ts";
 import { availableTools, catalogProfileFromEnv } from "./agents-catalog.ts";
 import { CORE_TOOLS, OWN_SWITCH_TOOLS, serverTurnedOff, TOOL_GROUP_MEMBERS, toolsOffNames } from "./agents-tool-groups.ts";
+import { LOCAL_ONLY } from "../../shared/edition.ts";
 
 /** Every host switch on: a Chief's MausBot on a server with a cloud computer, images, hosting and research. */
 const FULLEST = {
@@ -34,7 +35,9 @@ describe("tool groups on the agents server", () => {
     for (const tool of EVERY_TOOL) {
       expect(buckets.filter(([, members]) => members.has(tool)).map(([bucket]) => bucket), tool).toHaveLength(1);
     }
-    for (const [bucket, members] of buckets) for (const tool of members) expect(EVERY_TOOL.has(tool), `${bucket}: ${tool}`).toBe(true);
+    // report_bug sends @devs reports upstream: the local-only edition's catalog leaves it out.
+    const switchedOff = new Set(LOCAL_ONLY ? ["report_bug"] : []);
+    for (const [bucket, members] of buckets) for (const tool of members) if (!switchedOff.has(tool)) expect(EVERY_TOOL.has(tool), `${bucket}: ${tool}`).toBe(true);
   });
 
   it("leaves out each group's tools and nothing else, the rest byte for byte", () => {

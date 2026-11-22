@@ -219,7 +219,7 @@ describe("IntelliAI, every person's helper", () => {
     const store = new Store(selection);
     const maus = boot(store)!;
     const other = store.createBot({ name: "Writer" });
-    expect(() => store.deleteBot(maus.id)).toThrow(/MausBot can't be deleted or archived/);
+    expect(() => store.deleteBot(maus.id)).toThrow(/IntelliAI can't be deleted or archived/);
     expect(store.bot(maus.id)).toBeTruthy();
     expect(defaultBotPatchRefusal(maus, { hidden: true })).toMatch(/Show IntelliAI in the sidebar/);
     expect(defaultBotPatchRefusal(other, { sidebarHidden: true })).toMatch(/Only IntelliAI/);

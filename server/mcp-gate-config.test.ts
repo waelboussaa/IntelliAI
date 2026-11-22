@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   customServerGate, gateQueryTools, gateServer, hasOwnResultBudget, limitUngatedOutput, mcpStdioServer, resultBudget, serverResultBudget,
   UNGATED_MCP_OUTPUT_TOKENS,
 } from "./mcp-gate-config.ts";
 import { DEFAULT_RESULT_BUDGET } from "./mcp-trim.ts";
+
+afterEach(() => { vi.unstubAllEnvs(); });
 
 const server = { command: "example-mcp", args: ["--stdio"], env: { TOKEN: "disposable-test-token" } };
 const input = { name: "notes", server, threadId: "disposable-thread", budget: 0 };
@@ -57,6 +59,8 @@ describe("tool directory configuration", () => {
   });
 
   it("keeps a shared environment's settings in one private record", () => {
+    // A machine's own CA settings pass through to every MCP proxy; this computer's must not decide the test.
+    for (const name of ["SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS"]) vi.stubEnv(name, undefined);
     const record = `OMB_REMOTE_MCP_CONFIG_${"0".repeat(64)}`;
     const proxy = mcpStdioServer(remote, { nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, directory: { name: "whop" }, configEnvName: record })!;
     expect(proxy.args!.slice(1)).toEqual(["--config-env", record]);

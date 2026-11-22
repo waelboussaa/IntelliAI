@@ -30,7 +30,8 @@ let dataDir: string;
 let logPath: string;
 let base: string;
 const others: Array<{ child: ChildProcess; dataDir: string }> = [];
-const dockerSocket = join(tmpdir(), `omb-relay-e2e-docker-${process.pid}.sock`);
+// Windows listens on a named pipe; a socket file in its temp folder is refused (EACCES).
+const dockerSocket = process.platform === "win32" ? `\\\\.\\pipe\\omb-relay-e2e-docker-${process.pid}` : join(tmpdir(), `omb-relay-e2e-docker-${process.pid}.sock`);
 
 /** A real server in a new data dir, signed in for the relay as `login --relay` leaves it: a credential, no tunnel address. */
 async function boot(extra: Record<string, string> = {}) {
@@ -76,7 +77,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await waitForExit(child, { signal: "SIGTERM", graceMs: 15_000 });
-  rmSync(dockerSocket, { force: true });
+  if (process.platform !== "win32") rmSync(dockerSocket, { force: true });
   for (const other of others) {
     await waitForExit(other.child, { signal: "SIGTERM", graceMs: 15_000 });
     await removeTempDir(other.dataDir);
@@ -136,10 +137,10 @@ describe("serve --relay", () => {
 
   it("stays off on a server that serves a tunnel or runs on a fleet credential, and asks the control plane nothing", async () => {
     const asked = tokenRequests.length;
-    const socket = join(tmpdir(), `omb-relay-e2e-${process.pid}-${Date.now()}.sock`);
+    const socket = process.platform === "win32" ? `\\\\.\\pipe\\omb-relay-e2e-${process.pid}-${Date.now()}` : join(tmpdir(), `omb-relay-e2e-${process.pid}-${Date.now()}.sock`);
     const tunnel = await boot({ OMB_SERVES_TUNNEL: "1", OMB_TUNNEL_SOCKET: socket });
     others.push(tunnel);
-    onTestFinished(() => rmSync(socket, { force: true }));
+    if (process.platform !== "win32") onTestFinished(() => rmSync(socket, { force: true }));
     const fleet = await boot({ OMB_INSTALLATION_CREDENTIAL: credential });
     others.push(fleet);
     for (const server of [tunnel, fleet]) {

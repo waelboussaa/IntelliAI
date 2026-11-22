@@ -5,7 +5,8 @@ import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 
-it("runs every thread of a bot with the bot's settings, and moves its threads to the working folder it is given", async () => {
+// The guard hook is a POSIX shell command (pwd -P); a Windows server runs hooks through cmd.
+it.skipIf(process.platform === "win32")("runs every thread of a bot with the bot's settings, and moves its threads to the working folder it is given", async () => {
   // FAKE_CLAUDE_HOOKS: the fake engine runs the Stop hooks of its --settings file, as Claude Code does.
   const fixture = await launchVerificationServer({ FAKE_CLAUDE_HOOKS: "1" });
   const project = realpathSync(mkdtempSync(join(tmpdir(), "omb-thread-settings-project-")));

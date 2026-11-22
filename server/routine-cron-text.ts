@@ -2,7 +2,7 @@ import { cronPreset, type CronPreset } from "../shared/cron-label.ts";
 import { plainTimeZone } from "../shared/plain-time-zone.ts";
 import type { RoutineCronSchedule } from "../shared/routine-schedule.ts";
 import { byLanguage } from "./language.ts";
-import { serverLine, type ServerLineKey } from "./server-lines.ts";
+import { hasServerLine, serverLine, type ServerLineKey } from "./server-lines.ts";
 
 type Nth = Extract<CronPreset, { kind: "monthlyNth" }>["nth"];
 const NTH: Record<Nth, ServerLineKey> = {
@@ -14,10 +14,13 @@ const NTH_WEEKEND: Record<Nth, ServerLineKey> = {
   4: "server.routines.cron.nthWeekend.fourth", 5: "server.routines.cron.nthWeekend.fifth", last: "server.routines.cron.nthWeekend.last",
 };
 
-/** A Chinese line must name its weekday, the month and the zone in Chinese: the table inside `presetText` has no
- * Chinese entry, so those words came out in English. */
-const lineLocale = (language: string | undefined) =>
-  byLanguage({ en: "en-US", de: "de-DE", "pt-br": "pt-BR", zh: "zh-CN", "zh-tw": "zh-TW" }, language);
+/** The language a line's weekday, month and zone are named in: the line's own. A Chinese, French or Arabic line names
+ * them in its language; a language with no words for these lines yet reads them, and the names, in English. */
+const lineLocale = (language: string | undefined): string => {
+  const mapped = byLanguage({ en: "en-US", de: "de-DE", "pt-br": "pt-BR", zh: "zh-CN", "zh-tw": "zh-TW" }, language);
+  if (mapped !== "en-US" || !language || !hasServerLine(language, "server.routines.cron.weekly")) return mapped;
+  try { return Intl.DateTimeFormat.supportedLocalesOf([language]).length ? language : "en-US"; } catch { return "en-US"; }
+};
 
 function presetText(preset: CronPreset, language: string | undefined): string {
   const locale = byLanguage({ en: "en-US", de: "de-DE", "pt-br": "pt-BR", "zh-tw": "zh-TW" }, language);

@@ -175,7 +175,8 @@ it("keeps a file secret and a ref secret out of every record, and the bot uses e
   expect(secretFile.startsWith(dirname(cardFile)), fileText).toBe(true);
   expect(fileText).toContain("never print, echo, log or copy it anywhere else");
   expect(readFileSync(secretFile, "utf8")).toBe(FILE_CANARY);
-  expect(statSync(secretFile).mode & 0o777).toBe(0o600);
+  // Windows keeps no POSIX mode bits: there the folder's ACL keeps the file private.
+  if (process.platform !== "win32") expect(statSync(secretFile).mode & 0o777).toBe(0o600);
 
   // A one-use secretRef for mcp_server.
   await tools.call("request_credential", { label: "Notion key", reason: "For Notion's MCP server.", delivery: "ref" });

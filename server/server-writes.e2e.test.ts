@@ -54,5 +54,6 @@ it.each(["SIGKILL", "SIGTERM"] as const)("a turn and a routine run cut by %s kee
   const native = read(join(dataDir, "native", `${bot.activeTaskId}.ndjson`)).split("\n").filter(Boolean).map((line) => JSON.parse(line));
   expect(JSON.stringify(native.filter((row) => row.dir === "out"))).toContain("Plan the offsite");
   // An orderly exit writes the lines still held; a kill can lose only those, the last FLUSH_MS of what the engine said.
-  if (signal === "SIGTERM") expect(native.some((row) => row.dir === "in" && row.msg?.subtype === "init")).toBe(true);
+  // Windows has no SIGTERM: Node ends the process at once there, as a kill does.
+  if (signal === "SIGTERM" && process.platform !== "win32") expect(native.some((row) => row.dir === "in" && row.msg?.subtype === "init")).toBe(true);
 }, hostTimeout(90_000));

@@ -40,10 +40,17 @@ describe("cron words on a routine request", () => {
     expect(routineCronText(schedule, "de")).toBe("Montag bis Freitag um 09:00 UTC");
   });
 
-  it("has German words and falls back to complete English for an untranslated language", () => {
+  it("has German words and falls back to complete English for a language without these lines", () => {
     const schedule = { type: "cron" as const, expression: "0 9 * * 1", timeZone: "UTC" };
     expect(routineCronText(schedule, "de")).toBe("Jede Woche am Montag um 09:00 UTC");
-    expect(routineCronText(schedule, "fr")).toBe("Weekly on Monday at 9:00 UTC");
+    expect(routineCronText(schedule, "es")).toBe("Weekly on Monday at 9:00 UTC");
+  });
+
+  it("names the weekday in the line's own language, never an English day inside a French or Arabic line", () => {
+    const schedule = { type: "cron" as const, expression: "0 9 * * 1", timeZone: "UTC" };
+    expect(routineCronText(schedule, "fr")).toMatch(/^Toutes les semaines, le lundi à /);
+    expect(routineCronText(schedule, "ar")).toContain("الاثنين");
+    expect(routineCronText(schedule, "ar")).not.toContain("Monday");
   });
 
   it("uses Traditional Chinese weekday names for zh-TW", () => {
