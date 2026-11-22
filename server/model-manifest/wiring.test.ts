@@ -1,10 +1,18 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, relative, isAbsolute } from "node:path";
 import { expect, it } from "vitest";
 
 import { DATA_DIR } from "../config.ts";
 import { BUNDLED_MODEL_MANIFEST } from "./bundled.ts";
-import { modelManifestCachePath } from "./manifest.ts";
+import { MODEL_MANIFEST_URL, modelManifestCachePath } from "./manifest.ts";
+
+// This file writes at import, before vitest's guards can act: imported any other way (plain node, a script that loads
+// every file) DATA_DIR is the person's real data folder, and this fixture once replaced a real app's Claude list. Refuse.
+const inside = relative(realpathSync(tmpdir()), realpathSync(dirname(DATA_DIR)));
+if (process.env.VITEST === undefined || inside.startsWith("..") || isAbsolute(inside)) {
+  throw new Error(`wiring.test.ts only runs under vitest with a throwaway data folder, not ${DATA_DIR}`);
+}
 
 // The store is one per process and the drivers read it as they load, so its cache is seeded before they are imported,
 // as a later start of the app would find it.
@@ -12,6 +20,7 @@ const newer = new Date(Date.now() + 60_000).toISOString();
 const path = modelManifestCachePath(DATA_DIR);
 mkdirSync(dirname(path), { recursive: true });
 writeFileSync(path, JSON.stringify({
+  source: MODEL_MANIFEST_URL,
   fetchedAtMs: Date.now(),
   manifest: {
     version: 1,

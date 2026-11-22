@@ -1,7 +1,7 @@
 import { agentEndpointAddress, discoverAgentEndpointModels, hasExplicitModel, isGatewayEndpoint } from "../agent-endpoint-models.ts";
 import { codexEndpointSchema, codexEndpointUpdateSchema, newCodexEndpoint, updateCodexEndpoint, withCodexEndpointInfo, isCodexEndpoint } from "../codex-endpoints.ts";
 import { userError, userErrorFields } from "../user-errors.ts";
-import { modelManifest } from "../model-manifest/manifest.ts";
+import { MANIFEST_REBUILT_DRIVERS, modelManifest } from "../model-manifest/manifest.ts";
 import { randomUUID } from "node:crypto";
 import { providerIconError } from "../../shared/provider-icon.ts";
 import {
@@ -351,8 +351,12 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
               await persistProviderInstance(instanceId, instances);
             } finally { providerConfigBusy.set(false); }
           }
+          // Refresh means now: the model list is checked against IntelliAI's release before the engine rebuilds its own,
+          // and the answer says what happened, so a list that cannot update is never a silent no-op.
+          const manifestEngine = MANIFEST_REBUILT_DRIVERS.has(registry.get(instanceId)?.driverKind ?? "");
+          if (manifestEngine) await modelManifest().refresh({ force: true });
           if (!(await registry.refreshModels(instanceId))) return json(res, 404, { error: "unknown instance" });
-          return json(res, 200, { instances: await describeInstances() });
+          return json(res, 200, { instances: await describeInstances(), ...(manifestEngine ? { modelList: modelManifest().lastOutcome() } : {}) });
         }
         if (action === "install") {
           const installed = await registry.installRuntime(instanceId);
