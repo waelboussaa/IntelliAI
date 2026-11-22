@@ -71,7 +71,7 @@ async function serve(extra: Partial<InstanceRouteDeps> = {}, auth: RequestAuth =
     await call("GET", "/api/instances");
     return fake.probes.length;
   };
-  return { sign, call, probesAfterList, base, fake };
+  return { sign, call, probesAfterList, base, fake, registry };
 }
 
 describe("engine sign-in routes", () => {
@@ -356,5 +356,18 @@ describe("looking for Ollama", () => {
     expect((await fetch(`${shell.base}/api/instances/ollama?url=${encodeURIComponent("http://127.0.0.1:9")}`)).status).toBe(403);
     const hosted = await serve({ hostedModels: true });
     expect((await fetch(`${hosted.base}/api/instances/ollama`)).status).toBe(403);
+  });
+});
+
+describe("refreshing an engine's models", () => {
+  it("checks a manifest engine's list now and says what happened; other engines answer as before", async () => {
+    const { call, registry } = await serve();
+    expect((await call("POST", "/api/instances/a/refresh-models")).modelList).toBeUndefined();
+    Object.assign(registry.get("a")!, { driverKind: "claudeAgent" });
+    // Tests never download the list (OMB_DISABLE_MODEL_MANIFEST_FETCH), so the answer is "disabled", from the bundled copy.
+    const answer = await call("POST", "/api/instances/a/refresh-models");
+    expect(answer.modelList).toMatchObject({ result: "disabled", source: "bundled" });
+    expect(typeof answer.modelList.updatedAt).toBe("string");
+    expect(Array.isArray(answer.instances)).toBe(true);
   });
 });
