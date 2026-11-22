@@ -44,7 +44,7 @@ const allNeeds = (result = "success") => Object.fromEntries((ci.jobs.gate.needs 
 
 describe("the workflow set", () => {
   it("is CI, the Windows package, the version bump, the release and the Defender check, nothing more", () => {
-    expect(FILES).toEqual(["ci.yml", "package-win.yml", "prepare-release.yml", "release.yml", "windows-defender-check.yml"]);
+    expect(FILES).toEqual(["ci.yml", "package-linux.yml", "package-win.yml", "prepare-release.yml", "release.yml", "windows-defender-check.yml"]);
   });
 
   it.each(FILES)("%s never names the upstream project, its hosts or its registry", (file) => {
@@ -69,8 +69,9 @@ describe("the workflow set", () => {
     }
   });
 
-  it.each(FILES)("%s builds and runs nothing for macOS or Linux packages", (file) => {
-    expect(text(file)).not.toMatch(/macos-|package:mac|package:linux|\.dmg|\.AppImage|\.deb\b|notar/);
+  it.each(FILES)("%s builds nothing for macOS, and Linux packages only in package-linux.yml", (file) => {
+    expect(text(file)).not.toMatch(/macos-|package:mac|\.dmg|notar/);
+    if (file !== "package-linux.yml") expect(text(file)).not.toMatch(/package:linux|--linux|\.AppImage|\.deb\b/);
   });
 
   it.each(FILES)("%s pins every external action to a full commit SHA with a version comment", (file) => {
@@ -295,5 +296,23 @@ describe("Release", () => {
     expect(toolchainToInstaller(steps(load("windows-defender-check.yml").jobs.check))).toEqual(windows);
     expect(toolchainToInstaller(steps(load("package-win.yml").jobs.package))).toEqual(windows);
     expect(load("windows-defender-check.yml").jobs.check["runs-on"]).toBe(release.jobs.windows["runs-on"]);
+  });
+});
+
+describe("Package Linux (beta)", () => {
+  const linux = load("package-linux.yml");
+
+  it("only builds and uploads: no release, tag or publish, and no secrets", () => {
+    expect(text("package-linux.yml")).not.toMatch(/gh release|git tag|--publish always|contents: write/);
+    const build = steps(linux.jobs.package).find((step) => step.name === "AppImage and deb")!;
+    expect(build.run).toBe("pnpm exec electron-builder --linux --x64 --publish never");
+    expect(steps(linux.jobs.package).find((step) => step.name === "Build the app and stage the Linux runtimes")!.env)
+      .toEqual({ NODE_OPTIONS: "--max-old-space-size=6144" });
+  });
+
+  it("runs by hand (on main), or on a push to its own branch that changes this file", () => {
+    expect(linux.on.workflow_dispatch).toBeDefined();
+    if (linux.on.push) expect(linux.on.push).toEqual({ branches: ["agent/oss-linux-package"], paths: [".github/workflows/package-linux.yml"] });
+    expect(Object.keys(linux.on).filter((event) => !["workflow_dispatch", "push"].includes(event))).toEqual([]);
   });
 });
