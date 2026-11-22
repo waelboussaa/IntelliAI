@@ -58,9 +58,12 @@ Get-FileHash IntelliAI-<version>-setup.exe -Algorithm SHA256
 
 قارن الرمز الطويل الذي يظهر بالسطر الخاص بالملف نفسه في `SHA256SUMS.txt`. إذا تطابقا، فالملف سليم. وإذا لم يتطابقا، فاحذف الملف ولا تشغّله.
 
+### Linux (نسخة تجريبية)
+نسخة Linux (64 بت) متوفرة كنسخة تجريبية: من [صفحة الإصدارات](https://github.com/waelboussaa/IntelliAI/releases) نزّل ملف `.deb` (لـ Ubuntu وDebian) أو ملف `.AppImage`. لتثبيت ملف `.deb`، افتح الطرفية في مجلد التنزيلات وشغّل `sudo apt install ./<file>.deb`. إذا لم يعمل شيء كما يجب، أخبرنا بفتح issue. نظام macOS غير مدعوم.
+
 ## ما تحتاج إليه
 
-- **Windows 10 أو 11، إصدار 64 بت.**
+- **Windows 10 أو 11، إصدار 64 بت** (أو Linux بإصدار 64 بت، كنسخة تجريبية).
 - **أداة ذكاء اصطناعي على حاسوبك:** [Claude Code](https://claude.com/claude-code) أو [Codex](https://github.com/openai/codex)، مثبّتة ومسجَّل الدخول إليها، مع باقة Claude أو ChatGPT (أو مفتاح API) لتلك الأداة.
   IntelliAI مجاني. أمّا الذكاء الاصطناعي نفسه فيعمل بحسابك أنت، لذا تعتمد أي تكلفة له على خطتك لدى مزوّد الخدمة.
 

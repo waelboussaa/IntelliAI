@@ -51,9 +51,12 @@ Get-FileHash IntelliAI-<version>-setup.exe -Algorithm SHA256
 
 Compare the long code it prints with the line for the same file in `SHA256SUMS.txt`. If they match, the file is intact. If they don't, delete the file and don't run it.
 
+### Linux (beta)
+A Linux build (64-bit) is in beta: on the [releases page](https://github.com/waelboussaa/IntelliAI/releases), get the `.deb` (Ubuntu, Debian) or the `.AppImage`. To install the `.deb`, open a terminal in your Downloads folder and run `sudo apt install ./<file>.deb`. Please report anything that doesn't work by opening an issue. macOS isn't supported.
+
 ## What you need
 
-- **Windows 10 or 11, 64-bit.**
+- **Windows 10 or 11, 64-bit** (or 64-bit Linux, in beta).
 - **An AI tool on your computer:** [Claude Code](https://claude.com/claude-code) or [Codex](https://github.com/openai/codex), installed and signed in, with a Claude or ChatGPT plan (or an API key) for that tool.
   IntelliAI is free. The AI itself runs on your own account, so any cost for it depends on your plan with that provider.
 
