@@ -79,7 +79,12 @@ for line in sys.stdin:
     const hermes = catalog.instances.find((instance: any) => instance.instanceId === "hermes");
     expect(hermes.cli).toBe(shim);
     expect(hermes.snapshot).toMatchObject({ state: "available", version: "Hermes 1.4.17" });
-    const models = await runControlOmb(["models", "--url", url]);
+    // The ACP model probe runs in the background after the PATCH; a slow runner can answer the first list before it lands.
+    let models = await runControlOmb(["models", "--url", url]);
+    for (let tries = 0; tries < 40 && !JSON.stringify(models).includes("fixture/model"); tries++) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      models = await runControlOmb(["models", "--url", url]);
+    }
     expect(JSON.stringify(models)).toContain("fixture/model");
     const launches = readFileSync(join(home, "launches.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
     expect(launches.some((launch) => launch.args[0] === "--version")).toBe(true);

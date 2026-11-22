@@ -217,7 +217,8 @@ const waitForIsolatedServer = async (
   port: number,
   capturedStderr: () => string,
 ): Promise<void> => {
-  const deadline = Date.now() + 20_000;
+  // A cold isolated server on a busy CI Windows runner can take longer than 20 s to answer its first health check.
+  const deadline = Date.now() + (process.platform === "win32" ? 60_000 : 20_000);
   let lastObservedHealth = "none";
   for (;;) {
     if (serverChild.exitCode !== null || serverChild.signalCode !== null) {
