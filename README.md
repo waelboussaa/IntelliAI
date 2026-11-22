@@ -75,6 +75,13 @@ Arabic and Derja use a right-to-left layout. **Translations are welcome:** if a 
 
 Bug reports, translations and code are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request. Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
+## Disclaimer
+
+- IntelliAI is provided "as is", without warranty of any kind, under the Apache License 2.0 (see [LICENSE](LICENSE), sections 7 and 8).
+- Bots act on your computer with the access you give them. Review what you allow, and keep approvals on for anything that matters.
+- On Windows, "Full access" has no list of blocked commands: the extra safety layer that blocks some commands doesn't run on Windows yet. Use Full access only for bots you trust, on folders you're ready to let them change.
+- You're responsible for the AI provider account you connect, and for its costs.
+
 ---
 
 <sub>Licensed under Apache 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).</sub>
