@@ -8,7 +8,7 @@ agents: every command can print one JSON document, and the exit code says how
 things went.
 
 ```sh
-npm install -g intelliai            # or use npx intelliai …
+# intelliai comes with IntelliAI (desktop app, Docker image, or `pnpm omb` in a checkout); it is not on npm
 intelliai serve --no-pair &         # a workspace with no screen (or use your desktop app)
 intelliai engine set claude --key-env ANTHROPIC_API_KEY
 intelliai team apply launch-room.yaml
@@ -536,7 +536,7 @@ an engine that can limit built-in tools.
 
 ```yaml
 # .github/workflows/rehearse.yml (a sketch)
-- run: npm install -g intelliai @anthropic-ai/claude-code
+- run: pnpm install --frozen-lockfile && npm install -g @anthropic-ai/claude-code   # in a checkout of IntelliAI; `pnpm omb` is the intelliai command
 - run: intelliai serve --no-pair --data-dir "$RUNNER_TEMP/omb" &
   env: { OMB_ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }   # the workspace's Claude key from the start
 - run: intelliai doctor --wait 2m          # the server answers and an engine is ready

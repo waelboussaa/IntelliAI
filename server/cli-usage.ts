@@ -132,6 +132,6 @@ Ways in (pick one; --lan can join any):
 
 ${HEADLESS_USAGE}
 
-Install once with \`npm install -g intelliai\`, then type \`intelliai\`.
-Or run without a global install: \`npx intelliai\`. Node 24+ is required.
+The \`intelliai\` command comes with IntelliAI (the desktop app, the Docker image, or \`pnpm omb\` in a checkout).
+Node 24+ is required.
 `;

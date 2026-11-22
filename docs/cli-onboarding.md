@@ -1,17 +1,9 @@
 # Terminal setup
 
-Install [Node.js](https://nodejs.org/) 24 or newer, then choose either way to run IntelliAI:
+The `intelliai` command comes with IntelliAI: the desktop app, the Docker image, or `pnpm omb` in a checkout of this repository (Node.js 24 or newer). IntelliAI is not published on npm, so do not install a package named `intelliai` from there.
 
 ```sh
-# Install once, then use the short command:
-npm install -g intelliai
 intelliai
-```
-
-Or, without a global install:
-
-```sh
-npx intelliai
 ```
 
 Use the same command next time. The first launch guides you through setup; later launches reuse your saved AI connection and phone-access choice. `intelliai start` is the same as the bare command. If that workspace is already running, IntelliAI opens it instead of starting a second server.

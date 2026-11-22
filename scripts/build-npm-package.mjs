@@ -1,9 +1,9 @@
 // Assemble the `intelliai` npm package: the self-contained server bundle,
 // the built UI, the bundled skills and the CLI, with a package.json of its
-// own. `npx intelliai serve` then needs Node 24+ and nothing else.
+// own. Not published: install it from the tarball this script makes. Node 24+ and nothing else.
 //
 //   pnpm build:server && pnpm exec vite build && node scripts/build-npm-package.mjs
-//   cd release/npm && npm pack        # or npm publish --access public
+//   cd release/npm && npm pack        # never npm publish: the name is not ours yet
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -76,12 +76,11 @@ writeFileSync(
 Your own team of AI bots, with guided terminal setup. Requires Node 24+.
 
 \`\`\`sh
-npm install -g intelliai
+npm install -g ./intelliai-<version>.tgz   # the file this repository's build makes
 intelliai
 \`\`\`
 
-Or run \`npx intelliai\` without a global install. Use the same command next
-time; \`intelliai start\` is an alias for the bare command.
+\`intelliai start\` is an alias for the bare command.
 
 First launch: use arrow keys and Enter (numbered choices in plain terminals) to choose
 ChatGPT/Codex, Claude Code, or an API service; sign in or paste a hidden API
