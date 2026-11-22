@@ -249,7 +249,7 @@ describe.skipIf(!posix)("deploy/podman/install.sh", () => {
 
     const other = box.run(["--dir", join(box.root, "srv", "other")]);
     expect(other.status).toBe(1);
-    expect(other.stderr).toContain(`This user's MausBot service already uses ${elsewhere}, and --dir names ${join(box.root, "srv", "other")}. Nothing was changed.`);
+    expect(other.stderr).toContain(`This user's IntelliAI service already uses ${elsewhere}, and --dir names ${join(box.root, "srv", "other")}. Nothing was changed.`);
     expect(existsSync(join(box.root, "srv", "other"))).toBe(false);
     expect(box.unit()).toBe(unit);
 

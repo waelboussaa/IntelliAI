@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { freePortBlock } from "./testing/ports.ts";
+import { LOCAL_ONLY } from "../shared/edition.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const FAKE_CLAUDE = join(ROOT, "server/testing/fake-claude-cli.ts");
@@ -22,7 +23,8 @@ const FAKE_DOCKER = `#!/bin/sh\nprintf '%s\\n' "$*" >> "$FAKE_DOCKER_LOG"\nexit 
 type Row = { id: string; name?: string; state: string };
 type Call = { method: string; path: string; at: number };
 
-describe("a cloud computer goes to sleep after use and wakes on the next", () => {
+// Cloud computers run on the upstream Admin's Boat relay: the local-only edition has none.
+describe.skipIf(LOCAL_ONLY)("a cloud computer goes to sleep after use and wakes on the next", () => {
   let home = "";
   let data = "";
   let gate = "";

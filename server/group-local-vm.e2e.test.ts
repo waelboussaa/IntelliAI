@@ -34,9 +34,14 @@ let allowBoatCreation = false;
 const boatCalls: Array<{ method: string; path: string }> = [];
 const boatPrompts: Array<Record<string, unknown>> = [];
 const vmState = (state: Record<string, unknown> = {}) => writeFileAtomic(stateFile, JSON.stringify(state));
+/** Why the server stopped answering, for a request that found nobody there: a failure that stops the fixture fails every
+ * later test in this file, so the first one says what happened. */
+const serverGone = (error: unknown) =>
+  new Error(`${error instanceof Error ? error.message : String(error)}; fixture server exit code ${child?.exitCode ?? "none (still running)"}, signal ${child?.signalCode ?? "none"}
+${stderr.slice(-4_000)}`);
 const api = async (method: string, path: string, body?: unknown) => {
   const r = await fetch(base + path, { method, headers: { "content-type": "application/json" },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }) }).catch((error: unknown) => { throw serverGone(error); });
   const result = await r.json() as any;
   expect(r.ok, `${method} ${path}: ${JSON.stringify(result)}`).toBe(true);
   return result;
@@ -140,6 +145,11 @@ beforeAll(async () => {
       if (child.exitCode !== null) throw new Error(stderr);
       try { return (await fetch(base + "/api/health")).ok; } catch { return false; }
     }, Boolean);
+    // A server that answers once and then exits (seen once on a Windows CI runner after a restart) is said here, with its
+    // own words, rather than as "connection refused" in every later test.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    if (child.exitCode !== null) throw new Error(`the fixture server exited right after starting (code ${child.exitCode})
+${stderr.slice(-4_000)}`);
     await stepDownSeededChief();
   };
   await startServer();
