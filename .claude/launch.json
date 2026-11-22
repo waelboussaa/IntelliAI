@@ -2,13 +2,82 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "dev",
-      "runtimeExecutable": "pnpm",
+      "name": "server",
+      "runtimeExecutable": "npx",
       "runtimeArgs": [
-        "run",
+        "-y",
+        "pnpm@10.33.0",
+        "dev:server"
+      ],
+      "port": 8799
+    },
+    {
+      "name": "app",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "pnpm@10.33.0",
         "dev"
       ],
-      "port": 5173
+      "port": 5199
+    },
+    {
+      "name": "fresh-server",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "pnpm@10.33.0",
+        "dev:server"
+      ],
+      "port": 8899,
+      "env": {
+        "OMB_PORT": "8899",
+        "OMB_WEBHOOK_PORT": "8900",
+        "OMB_DATA_DIR": "C:\\Users\\waelb\\AppData\\Local\\Temp\\claude\\49fe67b49a1ed2e1\\b75fe93b-6df7-4e99-83bc-ce1991e1cacc\\scratchpad\\fresh-omb"
+      }
+    },
+    {
+      "name": "fresh-app",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "pnpm@10.33.0",
+        "dev"
+      ],
+      "port": 5299,
+      "env": {
+        "OMB_PORT": "8899",
+        "OMB_UI_PORT": "5299"
+      }
+    },
+    {
+      "name": "first-server",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "pnpm@10.33.0",
+        "dev:server"
+      ],
+      "port": 8999,
+      "env": {
+        "OMB_PORT": "8999",
+        "OMB_WEBHOOK_PORT": "9000",
+        "OMB_DATA_DIR": "C:/Users/waelb/AppData/Local/Temp/claude/8b001ba992536500/b75fe93b-6df7-4e99-83bc-ce1991e1cacc/scratchpad/first-run"
+      }
+    },
+    {
+      "name": "first-app",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "pnpm@10.33.0",
+        "dev"
+      ],
+      "port": 5399,
+      "env": {
+        "OMB_PORT": "8999",
+        "OMB_UI_PORT": "5399"
+      }
     }
   ]
 }
