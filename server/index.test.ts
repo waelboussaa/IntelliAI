@@ -16,7 +16,7 @@ import {
   DhkemP256HkdfSha256,
   HkdfSha256,
 } from "@hpke/core";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
@@ -3634,11 +3634,15 @@ describe("harness HTTP API", () => {
         holder: { name: "Direct shared" },
         resource: expect.stringMatching(/^computer:/),
       });
-      // The chip can be read before the wait's end reaches the event log on a slow runner.
-      await expect.poll(async () => ((await api("GET", `/api/threads/${sibling.threadId}/events`)).body.entries as Array<{ kind: string; data: any }>)
-        .filter((entry) => entry.kind === "runtime").map((entry) => entry.data).find((event) => event.type === "turn.wait_ended"), { timeout: 10_000 })
-        .toMatchObject({ holder: { name: "Direct shared" }, outcome: "stopped" });
-      expect(siblingEvents.find((event) => event.type === "turn.wait_ended").waitedMs).toBeGreaterThanOrEqual(0);
+      // The chip can be read before the wait's end reaches the event log on a slow runner: read the event once it is there.
+      const waitEnded = await vi.waitFor(async () => {
+        const found = ((await api("GET", `/api/threads/${sibling.threadId}/events`)).body.entries as Array<{ kind: string; data: any }>)
+          .filter((entry) => entry.kind === "runtime").map((entry) => entry.data).find((event) => event.type === "turn.wait_ended");
+        if (!found) throw new Error("turn.wait_ended not logged yet");
+        return found;
+      }, { timeout: 10_000, interval: 100 });
+      expect(waitEnded).toMatchObject({ holder: { name: "Direct shared" }, outcome: "stopped" });
+      expect(waitEnded.waitedMs).toBeGreaterThanOrEqual(0);
       expect(claudePrompts().length - promptBaseline, "the sibling ran from the start").toBe(2);
       expect((await api("POST", `/api/bots/${botIds[0]}/tasks/${firstThread}`, {})).status).toBe(200);
       for (const action of ["sleep", "provision"]) {
