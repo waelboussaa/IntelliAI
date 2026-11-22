@@ -63,6 +63,20 @@
       "owner": "milind-soni",
       "reason": "Failed 11 times since Oct 26 in browser driver S4 (ubuntu-latest), on the host and in the container; five of the six logged failures are one stall of about 50 s in which navigate through tab-new get no picture. Not reproduced in 72 runs on ubuntu-latest on Oct 29. Each attempt starts its own Chrome.",
       "since": "2026-10-29"
+    },
+    {
+      "file": "server/checkpoints-perf.test.ts",
+      "test": "a folder being read ahead when its turn starts > gives the turn the read-ahead's answer when the folder proves too big, without a second attempt",
+      "owner": "intelliai",
+      "reason": "Timed waitFor on GitHub's windows-latest runner (CI run 45001599868, shard 3/4); passes locally and on the previous CI run of the same code.",
+      "since": "2026-11-22"
+    },
+    {
+      "file": "server/browser/viewers/core.test.ts",
+      "test": "the page fills the panel > ends a drag on a still of the final size, though Chromium sends no frame for it",
+      "owner": "intelliai",
+      "reason": "Frame timing on GitHub's windows-latest runner (CI run 45001599868, shard 4/4: 2 frames instead of 1); passes locally and on the previous CI run of the same code.",
+      "since": "2026-11-22"
     }
   ]
 }
