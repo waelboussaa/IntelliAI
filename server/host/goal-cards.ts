@@ -1,7 +1,7 @@
 import type { ServerText } from "../../shared/server-text.ts";
 import { fittedLine } from "../routine-lines.ts";
 // The goal run card: one receipt per run in the conversation it runs in, a room's or a one-on-one chat's.
-import type { GroupGoalRunCardData, GroupGoalRunStatus } from "../../shared/group-goal-run.ts";
+import type { GroupGoalRunCardData, GroupGoalRunResult, GroupGoalRunStatus, GroupGoalRunStep } from "../../shared/group-goal-run.ts";
 import { redactSecretsInText } from "../../shared/redact.ts";
 import { GROUP_GOAL_MAX_TURNS } from "../group-goal-run.ts";
 import { buildNotification, type Notification } from "../notify.ts";
@@ -19,6 +19,8 @@ export interface LiveGoalRun {
   maxTurns: number;
   startedAt: number;
   finished: boolean;
+  steps: GroupGoalRunStep[];
+  results?: GroupGoalRunResult[];
 }
 
 export interface GoalCardDeps {
@@ -27,6 +29,12 @@ export interface GoalCardDeps {
   notify(notification: Notification | null): void;
   routineSourceOwner(run: RoutineRun): { bot: BotRecord } | null;
   routineSourceThread(run: RoutineRun): string | null;
+}
+
+function trail(run: LiveGoalRun): Pick<GroupGoalRunCardData, "steps" | "results"> {
+  const steps = run.steps.map((step) => ({ text: redactSecretsInText(step.text), at: step.at }));
+  const results = run.results?.map((result) => ({ ...result, label: redactSecretsInText(result.label) }));
+  return { ...(steps.length ? { steps } : {}), ...(results?.length ? { results } : {}) };
 }
 
 function detailFields(detail: string, text?: ServerText) {
@@ -79,6 +87,7 @@ export function createGoalCards(deps: GoalCardDeps) {
       maxTurns: GROUP_GOAL_MAX_TURNS,
       startedAt,
       finished: false,
+      steps: [],
     };
   }
 
@@ -106,6 +115,7 @@ export function createGoalCards(deps: GoalCardDeps) {
       ...detailFields(safeDetail, text),
       startedAt: run.startedAt,
       finishedAt,
+      ...trail(run),
     };
     const routineRun = deps.routines()?.finishGoalRun(run.runId, status, safeDetail);
     // A scheduled team goal that stops to ask must never be filed as a quiet completion.
@@ -147,7 +157,7 @@ export function createGoalCards(deps: GoalCardDeps) {
     const safeDetail = redactSecretsInText(detail.trim()).slice(0, 500);
     const current = store.messagesFor(threadId).find((message: Message) => message.id === run.cardMessageId);
     const fields = detailFields(safeDetail, text);
-    if (current?.goalRun?.status === "working" && current.goalRun.detail === safeDetail && current.goalRun.detailCode === fields.detailCode
+    if (current?.goalRun?.status === "working" && current.goalRun.detail === safeDetail && (current.goalRun.steps?.length ?? 0) === run.steps.length && current.goalRun.detailCode === fields.detailCode
       && JSON.stringify(current.goalRun.detailParams) === JSON.stringify(fields.detailParams)) return;
     store.patchMessage(threadId, run.cardMessageId, {
       text: serverLine(conversationLanguage(threadId), "server.teammates.goal.working", { detail: safeDetail || redactSecretsInText(run.goal) }),
@@ -161,6 +171,7 @@ export function createGoalCards(deps: GoalCardDeps) {
         maxTurns: run.maxTurns,
         ...fields,
         startedAt: run.startedAt,
+        ...trail(run),
       },
     });
   }

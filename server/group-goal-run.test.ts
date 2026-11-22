@@ -116,14 +116,14 @@ describe("groupGoalCoordinatorInstructions harness note", () => {
   });
 });
 
-const envelope = (decision: Record<string, string>) =>
+const envelope = (decision: Record<string, unknown>) =>
   `Update.\n${GROUP_GOAL_CONTROL_OPEN}${JSON.stringify(decision)}${GROUP_GOAL_CONTROL_CLOSE}`;
 const settled = (replyText: string): GoalStepResult => ({ ran: true, replyText, outcome: "settled" });
 
 /** Drives the real loop with scripted steps; a step that runs counts one turn, as a claimed member turn does. */
 function goalRun(options: { solo?: boolean; members?: Array<{ id: string; name: string }>; steps: Array<GoalStepResult | ((call: number) => GoalStepResult)>; cancelAfter?: number }) {
   const members = options.members ?? [{ id: "solo-id", name: "Solo" }];
-  const run = { goal: "Get every test passing", turnCount: 0, maxTurns: GROUP_GOAL_MAX_TURNS, finished: false };
+  const run: Parameters<typeof runGoalRun>[0]["run"] = { goal: "Get every test passing", turnCount: 0, maxTurns: GROUP_GOAL_MAX_TURNS, finished: false, steps: [] };
   const calls: Array<{ bot: string; coordinator: boolean; instructions: string }> = [];
   const finished: Array<{ status: GoalRunEnd; detail: string }> = [];
   const progress: string[] = [];
@@ -170,6 +170,20 @@ describe("one goal-run loop for a room and a one-on-one chat", () => {
     expect(goal.calls[1]!.instructions).toContain("Harness note: Your next step: Fix the failing parser test");
     expect(goal.finished).toEqual([{ status: "completed", detail: "Every test passes." }]);
     expect(goal.run.turnCount).toBe(2);
+  });
+
+  it("keeps each progress note as a timed step and the completed run's results", async () => {
+    const goal = goalRun({
+      solo: true,
+      steps: [
+        settled(envelope({ status: "continue", next: "solo-id", instruction: "Build the site", detail: "Named the bakery" })),
+        settled(envelope({ status: "continue", next: "solo-id", instruction: "Post", detail: "Built the website" })),
+        settled(envelope({ status: "completed", detail: "Launched.", results: [{ label: "Website live", url: "https://bakery.example" }, "Logo and menu"] })),
+      ],
+    });
+    await goal.done;
+    expect(goal.run.steps?.map((step) => step.text)).toEqual(["Named the bakery", "Built the website"]);
+    expect(goal.run.results).toEqual([{ label: "Website live", url: "https://bakery.example/" }, { label: "Logo and menu" }]);
   });
 
   it("stops a room of one at the same turn cap as a room", async () => {
@@ -268,6 +282,12 @@ describe("parseGroupGoalDecision recovers a decision whose close tag is missing,
       .toEqual({ status: "needs-input", detail: "Which warehouse?" });
     expect(parseGroupGoalDecision(`${O}{"status":"blocked","detail":"Awaiting the key"}`).decision)
       .toEqual({ status: "blocked", detail: "Awaiting the key" });
+  });
+
+  it("keeps only labelled results and only http(s) links from a completed decision", () => {
+    const results = [{ label: "Site", url: "javascript:alert(1)" }, { label: "", url: "https://x.example" }, { label: "Report", url: "http://r.example/a" }, 7];
+    expect(parseGroupGoalDecision(`${O}${JSON.stringify({ status: "completed", detail: "Done", results })}`).decision)
+      .toEqual({ status: "completed", detail: "Done", results: [{ label: "Site" }, { label: "Report", url: "http://r.example/a" }] });
   });
 
   it("recovers a decision closed by an escaped close tag", () => {

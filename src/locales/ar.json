@@ -8975,6 +8975,8 @@
   "routines.goal.runLabel": "تشغيل الهدف: {status}",
   "routines.goal.groupGoal": "هدف المحادثة الجماعية",
   "routines.goal.coordinating": "يتولى {name} التنسيق · {turns}",
+  "routines.goal.steps": "الخطوات",
+  "routines.goal.results": "إليك ما حصلت عليه",
   "connectionDetail.hide": "إخفاء",
   "connectionDetail.reveal": "إظهار",
   "connectionDetail.copy": "نسخ {label}",
