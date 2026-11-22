@@ -1,4 +1,4 @@
-import { LOCAL_ONLY } from "../../shared/edition";
+import { LOCAL_ONLY } from "../../shared/edition.ts";
 
 /** Boat's credit for people MausBot introduces to Boat. The person claims it by writing to Boat themselves: the app only
  * opens a draft they send, so nothing is ever claimed for them. */
