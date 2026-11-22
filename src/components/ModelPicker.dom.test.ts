@@ -527,3 +527,44 @@ describe("while the bot is working", () => {
     expect(chip().disabled).toBe(true);
   });
 });
+
+describe("Refresh models says what happened to the model list", () => {
+  const at = "2026-11-20T10:00:00.000Z";
+  const date = new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(Date.parse(at));
+  const refreshed = async (answer: () => Promise<unknown>) => {
+    fixture.advanced = true;
+    fixture.refreshModels.mockImplementation(answer as () => Promise<undefined>);
+    render();
+    await openWith("click");
+    expect(document.querySelector("[data-model-refresh-status]"), "the picker's own refresh on opening says nothing").toBeNull();
+    flushSync(() => document.querySelector<HTMLButtonElement>("[data-model-refresh]")!.click());
+    await settle();
+    return document.querySelector<HTMLElement>("[data-model-refresh-status]");
+  };
+  afterEach(() => { fixture.refreshModels.mockReset(); fixture.refreshModels.mockImplementation(() => Promise.resolve()); });
+
+  it.each([
+    ["updated", "bundled", undefined, "Model list updated"],
+    ["unchanged", "download", undefined, "Already up to date"],
+    ["not-published", "bundled", undefined, `Using the built-in list from ${date}; no newer list published`],
+    ["not-published", "download", undefined, `Using the list from ${date}; no newer list published`],
+    ["failed", "bundled", "GitHub answered 503", "Couldn't check for new models: GitHub answered 503"],
+    ["disabled", "bundled", undefined, "Model list updates are turned off"],
+    ["skipped", "download", undefined, `Checked a moment ago; using the list from ${date}`],
+  ] as const)("%s (%s list) shows one line", async (result, source, error, line) => {
+    const status = await refreshed(() => Promise.resolve({ result, source, updatedAt: at, ...(error ? { error } : {}) }));
+    expect(status?.getAttribute("role")).toBe("status");
+    expect(status?.textContent).toBe(line);
+    expect(status?.dataset.modelRefreshStatus).toBe(result === "failed" ? "failed" : "ok");
+  });
+
+  it("names the reason when the refresh itself fails", async () => {
+    const status = await refreshed(() => Promise.reject(new Error("network down")));
+    expect(status?.textContent).toBe("Couldn't check for new models: network down");
+    expect(status?.dataset.modelRefreshStatus).toBe("failed");
+  });
+
+  it("says nothing for an engine whose list does not come from IntelliAI's release", async () => {
+    expect(await refreshed(() => Promise.resolve(undefined))).toBeNull();
+  });
+});
