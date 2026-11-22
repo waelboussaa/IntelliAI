@@ -2,22 +2,35 @@
 
 **English** · [العربية](README.ar.md)
 
-# IntelliAI
+# IntelliAI Agents
 
-**A free, open-source Windows app to run a team of AI bots, in a chat app, on your own computer.**
+**A free, open-source Windows app to run a team of AI agents on your own PC, in Arabic, French, English and Tunisian Derja.**
 
-![IntelliAI](docs/screenshots/hero.png)
+![IntelliAI Agents](docs/screenshots/hero.png)
 
 </div>
 
 ---
 
+Each agent has its own role and its own chat. Give it a task in plain words, and it asks before doing anything that matters. You bring your own AI account (Claude or ChatGPT), and your data stays on your PC.
+
+**What you can hand off:**
+1. **Research:** "Find five suppliers of X in Tunisia and summarise their offers in a table."
+2. **Emails and follow-ups:** "Draft polite replies to these three client emails. I'll check them before sending."
+3. **Weekly reports, on a schedule:** "Every Monday at 9, turn my notes into a short status report."
+
+**Languages:** English · العربية · Français · تونسي / Tounsi (Derja is in beta, so tell us what sounds wrong).
+
+**Made by Wael Boussaa.**
+<!-- TODO(launch): add "Follow what I build next: LinkedIn · TikTok · Instagram · YouTube" with Wael's links. -->
+
+If IntelliAI helps you, a ⭐ on GitHub helps others find it.
+
 ## What it does
 
-- **A team, not one chatbot.** Every chat in the sidebar is its own AI bot, with its own personality, its own model and its own conversation history. Talk to them like contacts.
-- **Bots ask before they act.** Before a bot runs a command or changes a file, it shows you a card: **Allow** or **Deny**. You decide.
-- **Works on your computer.** The bots run on your machine, using the AI tool you already have (Claude Code or Codex).
-- **Speaks your language.** The interface is available in English, Arabic, Tunisian Derja (in Arabic script and in Latin letters, "Tounsi") and French.
+- **A team, not one chatbot.** Every chat in the sidebar is its own AI agent, with its own personality, its own model and its own conversation history. Talk to them like contacts.
+- **Agents ask before they act.** Before an agent runs a command or changes a file, it shows you a card: **Allow** or **Deny**. You decide.
+- **Works on your computer.** The agents run on your machine, using the AI tool you already have (Claude Code or Codex).
 
 ## Download
 
