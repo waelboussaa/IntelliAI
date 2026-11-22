@@ -2749,11 +2749,16 @@ const testedAi = createTestedAi({ engine: (instanceId) => registry.get(instanceI
 /** The start-up read of every engine: routines and room handoffs wait for it; a turn waits only for its own engine's probe. */
 let enginesRead: Promise<void> | null = null;
 const presetStore = createPresetStore();
+/** A new bot greets in the language the person picked in this computer's app, read at each creation so a switch reaches
+ * the next bot; else the one set here or by the team, else the system's. A team's shared server keeps the team's. */
+function newBotLanguage(): string {
+  return (CLOUD_TEAM ? appLanguage() : personLanguages.forLine(THIS_COMPUTER)) ?? Intl.DateTimeFormat().resolvedOptions().locale;
+}
 const store = new Store(
   () => bootSelection,
   (selection) => withNewBotEffort(selection, cfg.newBots?.effort, registry.get(selection.instanceId)?.adapter.capabilities.effortLevels),
   (instanceId) => registry.cliTarget(instanceId)?.driverKind,
-  () => appLanguage() ?? Intl.DateTimeFormat().resolvedOptions().locale,
+  () => newBotLanguage(),
   () => sharedMembership() ? undefined : cfg.profile?.name,
 );
 const sharedVm = createSharedVmControl({ control: computerControl, store, mode: () => CLOUD_HOME ? null : localVmMode(cfg), botForThread, turnBots: directTurnBots,

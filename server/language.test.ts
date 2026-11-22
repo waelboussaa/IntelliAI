@@ -33,3 +33,11 @@ describe("byLanguage for Tunisian Derja", () => {
     expect(byLanguage({ en: "en" }, "aeb")).toBe("en");
   });
 });
+
+it("never reads Arabic script for Arabizi: aeb-latn goes to French, then English", () => {
+  expect(byLanguage({ en: "en", ar: "ar" }, "aeb-latn")).toBe("en");
+  expect(byLanguage({ en: "en", ar: "ar", aeb: "aeb" }, "aeb-Latn")).toBe("en");
+  expect(byLanguage({ en: "en", ar: "ar", aeb: "aeb" }, "aeb-Latn-TN")).toBe("en");
+  expect(byLanguage({ en: "en", ar: "ar", aeb: "aeb", fr: "fr" }, "aeb-latn")).toBe("fr");
+  expect(byLanguage({ en: "en", ar: "ar" }, "ar-TN")).toBe("ar");
+});
