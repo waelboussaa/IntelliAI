@@ -310,9 +310,7 @@ describe("Package Linux (beta)", () => {
       .toEqual({ NODE_OPTIONS: "--max-old-space-size=6144" });
   });
 
-  it("runs by hand (on main), or on a push to its own branch that changes this file", () => {
-    expect(linux.on.workflow_dispatch).toBeDefined();
-    if (linux.on.push) expect(linux.on.push).toEqual({ branches: ["agent/oss-linux-package"], paths: [".github/workflows/package-linux.yml"] });
-    expect(Object.keys(linux.on).filter((event) => !["workflow_dispatch", "push"].includes(event))).toEqual([]);
+  it("runs by hand only (Actions minutes)", () => {
+    expect(Object.keys(linux.on)).toEqual(["workflow_dispatch"]);
   });
 });

@@ -10,10 +10,6 @@ on:
         description: "Commit/tag/branch to build (defaults to the branch this is run from)"
         required: false
         type: string
-  # Validation only, removed after the first run: a push to this one branch that changes this file.
-  push:
-    branches: [agent/oss-linux-package]
-    paths: [.github/workflows/package-linux.yml]
 
 # least privilege: the build only reads the checkout, it never writes back
 permissions:
