@@ -52,7 +52,7 @@ its preload out of frames.
 OMB_UI_EVIDENCE_DIR=evidence/published-apps pnpm exec vitest run scripts/testing/published-apps-ui.e2e.test.ts
 ```
 
-It runs when an agent-browser binary resolves, as in [Chat UI, driven headlessly](chat-ui.md), and is skipped
+It runs when an agent-browser binary resolves, as in Chat UI, driven headlessly, and is skipped
 otherwise; `OMB_UI_E2E=1` forces the verified download. The fixture's server gets `OMB_NETLIFY_API_URL`, the loopback
 stand-in (`server/testing/fake-netlify.ts`), which the launcher lets cross only when it is `http://127.0.0.1:PORT/api/v1`.
 

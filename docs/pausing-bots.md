@@ -50,4 +50,4 @@ resumed for each in its own place.
   pauses nothing; it answers `{ botIds, stopped }`.
 
 All of these are admin requests. From a terminal: `intelliai bots pause | resume (BOT… | --team NAME | --all)` and
-`openmausbot stop (BOT… | --team NAME | --all)` ([the command line](headless-cli.md)).
+`intelliai stop (BOT… | --team NAME | --all)` ([the command line](headless-cli.md)).

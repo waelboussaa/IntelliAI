@@ -2,7 +2,7 @@
 
 For the server alone as your user's systemd service, with updates and a way
 back, one command is enough: `install.sh` here
-([Podman (rootless, as a service)](../../docs/self-hosting.md#podman-rootless-as-a-service)).
+(Podman (rootless, as a service)).
 The recipe below builds from a checkout and adds Caddy and per-bot desktops.
 
 Run the IntelliAI server, Caddy, and per-bot Linux desktops with one Podman
@@ -36,12 +36,12 @@ that WSL can access through `/mnt/c`, `/mnt/d`, etc. From the repository root:
 .\deploy\podman\intelliai.ps1 ps
 ```
 
-Setup creates/starts a WSL2 machine named `openmausbot` (4 CPUs, 10 GiB RAM,
+Setup creates/starts a WSL2 machine named `intelliai` (4 CPUs, 10 GiB RAM,
 60 GiB requested disk), installs `podman-compose` inside it if missing, enables
 the user socket, and generates `.env`. WSL resource limits still apply.
 It preserves an existing `.env`. Use `OMB_PODMAN_MACHINE` to select a different
 machine. The wrapper refuses a stopped machine for normal Compose commands;
-after a reboot, use `podman machine start openmausbot` before `up -d`.
+after a reboot, use `podman machine start intelliai` before `up -d`.
 
 Compose runs **inside** the machine, so the socket and bind paths have the same
 meaning for the server and the engine. `OMB_PODMAN_ENV_FILE` selects an alternate
@@ -122,4 +122,4 @@ manual noVNC access from another device needs a separate authenticated relay.
 - Docker deployments keep their existing commands, volumes, and files. This
   recipe does not migrate them. For side-by-side operation, use separate data
   roots and different app/webhook/proxy ports; never share a live data directory.
-- For acceptance checks, follow the [isolated verification recipe](../../docs/verification/podman-self-hosting.md).
+- For acceptance checks, follow the isolated verification recipe.

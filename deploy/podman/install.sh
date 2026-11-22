@@ -323,7 +323,7 @@ write_settings() {
   [ -d "$DATA_DIR" ] || mkdir -m 700 "$DATA_DIR"
   if [ ! -f "$INSTALL_DIR/server.env" ]; then
     write_file "$INSTALL_DIR/server.env" 600 <<'ENV'
-# The server's settings (docs/self-hosting.md). The Podman installer sets OMB_PORT, OMB_WEBHOOK_PORT, OMB_LAN and
+# The server's settings (deploy/local/README.md). The Podman installer sets OMB_PORT, OMB_WEBHOOK_PORT, OMB_LAN and
 # OMB_PUBLIC_URL when asked, and keeps every other line. Apply a change with: systemctl --user restart openmausbot
 OMB_PORT=8799
 OMB_WEBHOOK_PORT=8800
@@ -368,7 +368,7 @@ unit_text() {
 # settings are in $INSTALL_DIR/server.env; update.sh changes Image= below.
 [Unit]
 Description=IntelliAI server (rootless Podman)
-Documentation=https://github.com/waelboussaa/IntelliAI/blob/main/docs/self-hosting.md#podman-rootless-as-a-service
+Documentation=https://github.com/waelboussaa/IntelliAI/blob/main/deploy/podman/README.md
 
 [Container]
 ContainerName=$NAME
@@ -492,7 +492,7 @@ finish() {
   say "  - Every account and program on this machine counts as the owner on port $SERVER_PORT, and can attach to Chrome's"
   say "    debugging port."
   say "Use it on a machine only you sign in to, behind a host firewall:"
-  say "https://github.com/waelboussaa/IntelliAI/blob/main/docs/self-hosting.md#podman-rootless-as-a-service"
+  say "https://github.com/waelboussaa/IntelliAI/blob/main/deploy/podman/README.md"
   say ""
   if linger_on; then
     say "It starts at boot, without anyone logged in."

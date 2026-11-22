@@ -95,7 +95,7 @@ default and dropped when lending is turned off; Chrome then travels over the
 device link, to the DevTools port the computer finds itself, and only the
 person's own conversations and routines use it. My Chrome works only on a
 personal Cloud home: on a Team Cloud and on self-hosted servers profiles stay
-built-in. Details: [the browser engine plan, step 5](plans/browser-engine.md)
+built-in. Details: the browser engine plan, step 5
 and IntelliAI Cloud.
 
 ## What a bot's browser can reach
@@ -168,7 +168,7 @@ that passes one; the bot opens the address first.
 
 My Chrome is the person's own browser and does not go through the gate; the
 server never treats a browser as its owner (see
-[self-hosting](self-hosting.md#a-browser-signs-in)), and the companion's
+self-hosting), and the companion's
 control page needs its per-launch token.
 
 ## Process hygiene
@@ -254,7 +254,7 @@ Kubernetes pod on cgroup v2, for one) is covered by the `/dev/shm` check.
 The Cloud home image has the same tini entrypoint: on Fly Machines Fly's
 init runs as PID 1 and tini collects beneath it, and on a host that starts
 the image with a plain `docker run` tini is PID 1.
-See [Running on a container platform](self-hosting.md#running-on-a-container-platform-railway-render-kubernetes-cloud-run).
+See Running on a container platform.
 
 ## Video recording
 
@@ -271,7 +271,7 @@ There is no recording control in OMB's browser panel.
 ## Linux sandbox
 
 Use the `.deb` on Ubuntu 24.04. Its package hooks install a narrowly scoped
-AppArmor policy for the root-owned browser executable under `/opt/OpenMausBot`.
+AppArmor policy for the root-owned browser executable under `/opt/IntelliAI`.
 They do not disable the browser sandbox or change the global user-namespace
 restriction. See [Linux desktop](linux-desktop.md).
 
@@ -295,9 +295,9 @@ Run the real browser check against an unpacked app:
 node scripts/smoke-browser-bundle.mjs --resources /absolute/app/resources
 ```
 
-On macOS, use `/absolute/OpenMausBot.app/Contents/Resources`. On Linux, run as
+On macOS, use `/absolute/IntelliAI.app/Contents/Resources`. On Linux, run as
 an unprivileged user against the installed `.deb` at
-`/opt/OpenMausBot/resources`. This check creates its own empty home and local
+`/opt/IntelliAI/resources`. This check creates its own empty home and local
 web page, checks automatic discovery, navigation, typing/clicking, the
 loopback command relay the server reads, pictures and types through
 (`server/browser-relay.ts`), screenshot delivery and two-bot cookie/storage

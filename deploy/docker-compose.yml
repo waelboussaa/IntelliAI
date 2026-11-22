@@ -39,7 +39,7 @@ services:
       OMB_WEBHOOK_SOCKET: /run/openmausbot/hooks.sock
       # what the app prints as hook URLs — Caddy passes /hooks/* straight through
       OMB_WEBHOOK_PUBLIC_URL: https://${DOMAIN}
-      # pairing links for remote clients point here (docs/self-hosting.md)
+      # pairing links for remote clients point here (deploy/local/README.md)
       OMB_PUBLIC_URL: https://${DOMAIN}
       OMB_SERVER_NAME: ${OMB_SERVER_NAME:-${DOMAIN}}
       # Who may sign in with an emailed code at /pair (docs/self-hosting.md,

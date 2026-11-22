@@ -124,7 +124,7 @@ tools, so choose which bots get it under **Bot access**; **Read only** lists
 and runs only BubblaV's read-only tools. BubblaV saves the sign-in as an API
 key named **MCP Client** under **Settings → API Keys**, where revoking it ends
 the connection. The key lasts one year, then the card asks you to sign in
-again. See [BubblaV's IntelliAI guide](https://docs.bubblav.com/user-guide/integrations/openmausbot).
+again.
 
 ### Servers that ask you to sign in
 

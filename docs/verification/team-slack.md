@@ -1,7 +1,7 @@
 # Verifying Slack for Team Clouds
 
 Read [the verification entry point](README.md) first. What this is and what each route answers is in
-[Slack for Team Clouds: the Team Cloud's side](../team-slack.md).
+Slack for Team Clouds: the Team Cloud's side.
 
 Nothing here reaches Slack or the real Admin. The Admin's part is played by the test: it pairs each member with the
 Admin's signed claim (label "Slack (IntelliAI Cloud)"), calls the three routes with that session, and runs a stand-in

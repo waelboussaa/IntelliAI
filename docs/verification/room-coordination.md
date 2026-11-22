@@ -428,7 +428,7 @@ Eli (developer) and Nora (reviewer), set an explicit shared working folder, and
 create Launch and Delivery rooms through `control-omb`. Send through
 `send-channel`, wait on the source channel, and retain `messages` plus the
 actual files and executed tool evidence. Follow [channels](channels.md) and
-[chat UI](chat-ui.md) for the common launch/control paths.
+chat UI for the common launch/control paths.
 
 Ask Maya to have Eli implement a Python CSV export and Nora independently run
 tests before reporting. Check both transcripts, inspect actual tool executions,

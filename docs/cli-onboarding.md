@@ -4,14 +4,14 @@ Install [Node.js](https://nodejs.org/) 24 or newer, then choose either way to ru
 
 ```sh
 # Install once, then use the short command:
-npm install -g openmausbot
-openmausbot
+npm install -g intelliai
+intelliai
 ```
 
 Or, without a global install:
 
 ```sh
-npx openmausbot
+npx intelliai
 ```
 
 Use the same command next time. The first launch guides you through setup; later launches reuse your saved AI connection and phone-access choice. `intelliai start` is the same as the bare command. If that workspace is already running, IntelliAI opens it instead of starting a second server.
@@ -48,7 +48,7 @@ After the connection is ready:
 
 Choose **Connect** on the phone. Scanning alone is not a successful pairing. The code is private, single-use, and works for 10 minutes. Guided phone pairing grants client access for chat and approvals, not settings or pairing administration.
 
-If the workspace starts but its HTTPS check fails, the local workspace remains usable and no phone code is created. Fix the connection and run `intelliai pair` in another terminal to try again. A missing account, connector, or Tailscale prerequisite can prevent startup; follow the printed error, or use `openmausbot --local`. To add phone access after skipping it, stop the server, run `intelliai setup`, then start it again.
+If the workspace starts but its HTTPS check fails, the local workspace remains usable and no phone code is created. Fix the connection and run `intelliai pair` in another terminal to try again. A missing account, connector, or Tailscale prerequisite can prevent startup; follow the printed error, or use `intelliai --local`. To add phone access after skipping it, stop the server, run `intelliai setup`, then start it again.
 
 ## Commands
 
@@ -56,11 +56,11 @@ The examples below assume a global install; prefix them with `npx` otherwise.
 
 | Command | Use |
 | --- | --- |
-| `openmausbot` | Set up once, then start with saved settings. |
+| `intelliai` | Set up once, then start with saved settings. |
 | `intelliai setup` | Revisit AI and optional phone setup, save, and exit without starting. This is not a reset. |
-| `openmausbot --no-open` | Start without opening a browser. |
-| `openmausbot --local` | Ignore saved remote access for this launch; keep the saved choice for next time. |
-| `openmausbot --no-pair` | Suppress phone setup prompts and pairing invitations. This does **not** turn off saved remote access; use `--local` for that. |
+| `intelliai --no-open` | Start without opening a browser. |
+| `intelliai --local` | Ignore saved remote access for this launch; keep the saved choice for next time. |
+| `intelliai --no-pair` | Suppress phone setup prompts and pairing invitations. This does **not** turn off saved remote access; use `--local` for that. |
 | `intelliai pair` | Create another phone invitation while the configured workspace and HTTPS connection are running. |
 | `intelliai devices` | List paired devices; `intelliai devices revoke ID` signs one out. |
 | `intelliai serve` | Start without onboarding prompts or automatic browser opening; specify remote-access flags explicitly for a service. |
@@ -70,7 +70,7 @@ The examples below assume a global install; prefix them with `npx` otherwise.
 
 ```sh
 intelliai setup --data-dir /path/to/omb-data --port 8799
-openmausbot --data-dir /path/to/omb-data --port 8799
+intelliai --data-dir /path/to/omb-data --port 8799
 ```
 
 Setup needs an interactive terminal. Later starts can run without one once setup is complete. Stop a running server before changing its setup or access mode: `--local` does not turn off a remote connection belonging to a server that is already running. You do not need to delete configuration, bots, or conversations to reconfigure it.
@@ -83,4 +83,4 @@ The packaged desktop app does not keep your AI provider and service keys there: 
 
 Ctrl-C during AI setup leaves unsaved OMB changes unapplied. Installations and provider sign-ins already completed remain available. Ctrl-C during the later phone step keeps the AI setup you already saved, exits without starting a server, and does not undo an account sign-in already completed. Run `intelliai setup` to continue; no destructive reset is needed.
 
-For remote access and background deployment options, see [self-hosting](self-hosting.md) and [the VPS guide](deploy-vps.md).
+For remote access and background deployment options, see self-hosting and [the VPS guide](deploy-vps.md).

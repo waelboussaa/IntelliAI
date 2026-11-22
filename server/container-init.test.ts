@@ -20,7 +20,7 @@ describe("the server as a container's process 1", () => {
       env: { NODE_OPTIONS: "--enable-source-maps", OMB_DATA_DIR: "/data", [UNDER_IMAGE_INIT]: "1" },
     });
     expect(init.line).toContain("process 1");
-    expect(init.line).toContain("docs/self-hosting.md");
+    expect(init.line).toContain("deploy/local/README.md");
     expect(init.line).not.toContain("\n");
   });
 

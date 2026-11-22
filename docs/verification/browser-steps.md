@@ -48,7 +48,7 @@ requests, a ref's box and a screenshot after an MCP open.
 
 ## By hand
 
-1. Launch the [live browser fixture](browser-live.md). In Pepper's settings,
+1. Launch the live browser fixture. In Pepper's settings,
    Access → Browser, turn on **Record browser steps**. The row says the steps
    stay with the conversation for 30 days; with the browser off it asks for the
    browser first.

@@ -65,7 +65,7 @@ docker compose exec omb intelliai pair    # Link http://192.168.1.20:8080/pair#c
 
 Paste that link into IntelliAI under **＋ → Connect to a server**; the app
 accepts plain http on a private network address. The other install methods
-are in [Self-hosting](../../docs/self-hosting.md#golden-paths).
+are in Self-hosting.
 
 On Windows, `./intelliai.ps1` forwards arguments to Compose using the repository
 directory. It respects Docker's selected context and `DOCKER_CONTEXT`.

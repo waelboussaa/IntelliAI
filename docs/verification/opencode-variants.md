@@ -45,7 +45,7 @@ rejects `none` at its simulated provider as a guard; real model capabilities
 must still govern whether `none` is a valid choice. Renderer accessibility,
 profile and conversation selectors, stale response isolation, and the absence
 of effects on sibling conversations must also be checked with the isolated
-[chat UI workflow](chat-ui.md) before claiming the GUI is verified.
+chat UI workflow before claiming the GUI is verified.
 
 ## OpenCode 2 and GitHub Copilot models
 

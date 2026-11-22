@@ -1,6 +1,6 @@
-// Assemble the `openmausbot` npm package: the self-contained server bundle,
+// Assemble the `intelliai` npm package: the self-contained server bundle,
 // the built UI, the bundled skills and the CLI, with a package.json of its
-// own. `npx openmausbot serve` then needs Node 24+ and nothing else.
+// own. `npx intelliai serve` then needs Node 24+ and nothing else.
 //
 //   pnpm build:server && pnpm exec vite build && node scripts/build-npm-package.mjs
 //   cd release/npm && npm pack        # or npm publish --access public
@@ -43,7 +43,7 @@ writeFileSync(
   join(out, "package.json"),
   JSON.stringify(
     {
-      name: "openmausbot",
+      name: "intelliai",
       version: app.version,
       description: "Run the IntelliAI server anywhere and pair your devices to it",
       license: "Apache-2.0",
@@ -62,7 +62,7 @@ writeFileSync(
       engines: { node: ">=24" },
       repository: { type: "git", url: "https://github.com/waelboussaa/IntelliAI.git" },
       homepage: "https://github.com/waelboussaa/IntelliAI#readme",
-      keywords: ["openmausbot", "agents", "self-hosted", "server"],
+      keywords: ["intelliai", "agents", "self-hosted", "server"],
     },
     null,
     2,
@@ -71,17 +71,17 @@ writeFileSync(
 
 writeFileSync(
   join(out, "README.md"),
-  `# openmausbot
+  `# intelliai
 
 Your own team of AI bots, with guided terminal setup. Requires Node 24+.
 
 \`\`\`sh
-npm install -g openmausbot
-openmausbot
+npm install -g intelliai
+intelliai
 \`\`\`
 
-Or run \`npx openmausbot\` without a global install. Use the same command next
-time; \`openmausbot start\` is an alias for the bare command.
+Or run \`npx intelliai\` without a global install. Use the same command next
+time; \`intelliai start\` is an alias for the bare command.
 
 First launch: use arrow keys and Enter (numbered choices in plain terminals) to choose
 ChatGPT/Codex, Claude Code, or an API service; sign in or paste a hidden API
@@ -114,13 +114,13 @@ browser opening uses only the local address; it is skipped for SSH and
 headless sessions, and can be disabled with \`--no-open\`.
 
 \`\`\`sh
-openmausbot setup          # reconfigure AI and optional phone access; not a reset
-openmausbot --no-open      # do not open a browser
-openmausbot --local        # ignore saved remote access for this launch
-openmausbot --no-pair      # suppress phone prompts and invitations
-openmausbot pair           # another phone while the HTTPS server is running
-openmausbot sessions       # list devices; sessions revoke ID signs one out
-openmausbot serve          # no onboarding prompts; explicit remote flags for services
+intelliai setup          # reconfigure AI and optional phone access; not a reset
+intelliai --no-open      # do not open a browser
+intelliai --local        # ignore saved remote access for this launch
+intelliai --no-pair      # suppress phone prompts and invitations
+intelliai pair           # another phone while the HTTPS server is running
+intelliai sessions       # list devices; sessions revoke ID signs one out
+intelliai serve          # no onboarding prompts; explicit remote flags for services
 \`\`\`
 
 Stop an existing server before reconfiguring or changing access mode.
@@ -141,7 +141,7 @@ with owner-only permissions (0600 on Unix). Keep these files private.
 Ctrl-C before saving AI setup leaves its pending OMB changes unapplied.
 During the later phone step, it keeps the AI setup already saved and exits
 without starting a server. Completed installs and sign-ins remain; run
-\`openmausbot setup\` to continue without deleting your data.
+\`intelliai setup\` to continue without deleting your data.
 
 For a service, use \`serve --tunnel\` after \`login\` for managed HTTPS,
 \`serve --tailscale\` for your tailnet, or your own reverse proxy. The
@@ -153,14 +153,14 @@ set a team up from a file, give a bot one job and wait until it and every
 teammate it asked are done, and export what they made.
 
 \`\`\`sh
-openmausbot team apply team.yaml
-openmausbot run "Room Lead" "Rehearse the launch of https://example.com" --export ./out
-openmausbot help run       # every verb: doctor, run, wait, send, export, events, team, engine, connect, mcp
+intelliai team apply team.yaml
+intelliai run "Room Lead" "Rehearse the launch of https://example.com" --export ./out
+intelliai help run       # every verb: doctor, run, wait, send, export, events, team, engine, connect, mcp
 \`\`\`
 
 [Setup guide](https://github.com/waelboussaa/IntelliAI/blob/main/docs/cli-onboarding.md)
 · [Scripts and CI](https://github.com/waelboussaa/IntelliAI/blob/main/docs/headless-cli.md)
-· [Hosting guide](https://github.com/waelboussaa/IntelliAI/blob/main/docs/self-hosting.md)
+· [Hosting guide](https://github.com/waelboussaa/IntelliAI/blob/main/deploy/local/README.md)
 `,
 );
-console.log(`npm package assembled at ${out} (openmausbot@${app.version})`);
+console.log(`npm package assembled at ${out} (intelliai@${app.version})`);

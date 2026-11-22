@@ -57,7 +57,7 @@ export async function ensureCaddy(options: {
   const platform = options.platform ?? process.platform;
   const found = resolveCaddyBinary({ dataDir: options.dataDir, env: options.env, platform, arch: options.arch });
   if (found) return found;
-  if (platform === "win32") throw new Error("--domain is not available on Windows yet; put your own HTTPS proxy in front (docs/self-hosting.md)");
+  if (platform === "win32") throw new Error("--domain is not available on Windows yet; put your own HTTPS proxy in front (deploy/local/README.md)");
   const target = caddyTarget(platform, options.arch);
   const asset: { name: string; sha512: string; url?: string } | undefined = options.asset ?? CADDY_ASSETS[target];
   if (!asset) throw new Error(`Caddy publishes no build for ${target}`);

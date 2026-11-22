@@ -4,7 +4,7 @@ This recipe covers **Templates → From {Organization}**: the catalog Electron
 relays, **Add** with `trust: "org"`, the stamps, withdrawn releases, the
 report snapshot, **Bot → Skills → From {Organization}** and the provenance
 line. The product behaviour is described in
-[../org-library.md](../org-library.md). Nothing here talks to a real Admin.
+../org-library.md. Nothing here talks to a real Admin.
 A catalog is relayed into a disposable fixture through
 `POST /api/testing/org-library`, which exists only when the fixture was
 started with `OMB_TEST_ORG_LIBRARY_KEY`.
@@ -241,5 +241,5 @@ Mutation-checked, with the named tests seen failing:
 
 Not tested: an actual process kill (the restart test disposes the library
 and opens a new one on the same files). Adoption after a lost `state.json`
-starts an empty list by design; see [../org-library.md](../org-library.md).
+starts an empty list by design; see ../org-library.md.
 Not production qualification.
