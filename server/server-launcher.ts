@@ -8,7 +8,7 @@ import { boxMemory, heapSizeArgs, type BoxMemory } from "./box-memory.ts";
 import { containerInit, execUnderInit, UNDER_IMAGE_INIT } from "./container-init.ts";
 import { clearRecordsFromEarlierRunOfThisContainer } from "./data-dir-lease.ts";
 import { restartLine, restartPolicy } from "./restart.ts";
-import { defaultDataDir } from "../electron/data-home.mjs";
+import { defaultDataDir, ensureDataHome } from "../electron/data-home.mjs";
 
 /** The server's heap sized to the container's memory limit, run through the bootstrap that keeps Node's compile cache on
  * the data volume, so a restarted container reuses the compiled bundle. */
@@ -62,7 +62,9 @@ if (isEntry()) {
   if (init.line) console.warn(init.line);
   if (init.exec) execUnderInit(init.exec);
   delete process.env[UNDER_IMAGE_INIT];
-  const dataDir = process.env.OMB_DATA_DIR || defaultDataDir(homedir());
+  // The container's start: copy the pre-rename data folder here, once, and hand the server the folder chosen.
+  const dataDir = process.env.OMB_DATA_DIR || ensureDataHome(homedir());
+  process.env.OMB_DATA_DIR = dataDir;
   try {
     // A container starts with nothing of its own running: a lease its earlier run left is a dead server's.
     for (const { path, pid } of clearRecordsFromEarlierRunOfThisContainer(dataDir)) console.log(`Removed ${path}, left by this container's server (process ${pid}) when it stopped without closing.`);
