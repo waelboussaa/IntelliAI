@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Check, Copy, Laptop, Plus, X } from "lucide-react";
 import { serverTransport } from "../../electron/server-address.mjs";
 import type { ServerInstall, ServerStatus } from "../../electron/server-status.mjs";
+import { README_URL } from "@/lib/app-links";
 import { useCopyFeedback } from "@/lib/copy-text";
 import { byHand } from "@/lib/saved-servers";
 import { t } from "@/lib/i18n";
@@ -21,21 +22,25 @@ export type OwnServerSharing = { id: string; enabled: boolean; connected: boolea
 const TRANSPORT = { https: "servers.transport.https", tailscale: "servers.transport.tailscale", "private-http": "servers.transport.privateHttp", loopback: "servers.transport.loopback" } as const;
 const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-/** The update command that fits how the server was installed, pinned to this app's version. */
-export function updateCommand(install: ServerInstall | null, version: string): string {
+/** The update command that fits how the server was installed, or null where there is none to give: IntelliAI is not
+ * published on npm, so an npm or npx install (or one the server does not name) gets no command, never an npm line that
+ * would install someone else's package, and the note links to the README instead. */
+export function updateCommand(install: ServerInstall | null): string | null {
   if (install === "docker") return "git pull && ./update.sh";
   // The rootless Podman service's own update.sh, in the folder its installer uses unless told another.
   if (install === "podman-service") return "~/.local/share/openmausbot/update.sh";
-  if (install === "global") return `npm install -g openmausbot@${version}`;
   if (install === "source") return "git pull && pnpm install";
-  return `npx openmausbot@${version} serve`;
+  return null;
 }
 
 function UpdateNote({ name, status, appVersion, onHide }: { name: string; status: ServerStatus; appVersion: string; onHide: () => void }) {
-  const { state, copy } = useCopyFeedback(updateCommand(status.install, appVersion));
+  const command = updateCommand(status.install);
+  const { state, copy } = useCopyFeedback(command ?? "");
   return <div data-server-behind className="mt-2 flex items-center gap-2 rounded-lg bg-inset px-3 py-2 text-[12px] text-ink">
     <span className="min-w-0 flex-1">{t("servers.behind", { name, server: status.version ?? "", app: appVersion })}</span>
-    <button type="button" onClick={copy} className="shrink-0 font-medium text-accent-text hover:underline">{t(state === "copied" ? "servers.copied" : "servers.behind.copy")}</button>
+    {command
+      ? <button type="button" onClick={copy} className="shrink-0 font-medium text-accent-text hover:underline">{t(state === "copied" ? "servers.copied" : "servers.behind.copy")}</button>
+      : <a href={README_URL} target="_blank" rel="noreferrer" data-server-update-readme className="shrink-0 font-medium text-accent-text hover:underline">{t("settings.learnMore")}</a>}
     <button type="button" onClick={onHide} aria-label={t("servers.behind.hide")} className="shrink-0 text-ink-secondary hover:text-ink"><X size={13} /></button>
   </div>;
 }
