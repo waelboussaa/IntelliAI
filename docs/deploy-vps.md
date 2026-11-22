@@ -344,7 +344,7 @@ same release without an npm install prompt or an implicit upgrade.
 
 A self-hosted server follows the **stable** channel: a released version that
 IntelliAI's own Clouds have run for 48 hours first. The image tag `stable` and
-[`stable.json`](https://raw.githubusercontent.com/waelboussaa/IntelliAI/channels/stable.json)
+the release channel file `stable.json`
 name it. The tag `latest` follows every change on `main`; it is for trying
 things out, not for a server you rely on. **Check for updates** in the app
 compares your server with the stable version. To hear of every release as soon
@@ -591,7 +591,7 @@ from **Settings → Engines** live on the data volume and survive either way.
 There is no one-command updater for an npm install yet. Do what the script
 does: copy the data first, install one named version, check it, and keep the
 way back. Take the stable version number from
-[`stable.json`](https://raw.githubusercontent.com/waelboussaa/IntelliAI/channels/stable.json)
+the release channel file `stable.json`
 (`"version"`), and note the one you run now (`openmausbot --version`). From
 the administrator shell, replacing `X.Y.Z`:
 

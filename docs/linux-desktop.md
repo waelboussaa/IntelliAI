@@ -24,11 +24,11 @@ The local preview does **not** give the bot control of this computer by itself. 
 the global **Enable local control** choice and assigning a bot to **This computer**; every action still enters the
 approval flow. On Wayland, local control is disabled and legacy opt-ins are cleared automatically. Automatic Wayland
 helper installation, native on-device dictation, and ARM64 remain unavailable and fail closed; follow their
-progress in [issue #29](https://github.com/waelboussaa/IntelliAI/issues/29) and the safety hold in
-[issue #345](https://github.com/waelboussaa/IntelliAI/issues/345). Bundled
-CUA supply-chain work is tracked in [issue #113](https://github.com/waelboussaa/IntelliAI/issues/113). Xorg is tracked in
-[issue #79](https://github.com/waelboussaa/IntelliAI/issues/79), and guarded GNOME/Wayland support in
-[issue #109](https://github.com/waelboussaa/IntelliAI/issues/109).
+progress in upstream issue #29 and the safety hold in
+upstream issue #345. Bundled
+CUA supply-chain work is tracked in upstream issue #113. Xorg is tracked in
+upstream issue #79, and guarded GNOME/Wayland support in
+upstream issue #109.
 
 ## Download packages
 
@@ -266,7 +266,7 @@ Cua's Hyprland plugin turned on. The plugin gives bots two seats of their own in
 keyboard. Every other Wayland desktop (GNOME, KDE, Sway, or Hyprland without the plugin) keeps the safety gate above.
 Support is experimental, like the plugin itself, which Omarchy leaves off by default and outside its normal installer.
 
-1. Install and start the AppImage as in [Arch Linux and EndeavourOS](#arch-linux-and-endeavouros-appimage).
+1. Install and start the AppImage as in [Arch Linux and EndeavourOS](#arch-linux-and-endeavouros).
 2. Install Omarchy's Cua packages, `cua-driver-bin` and `cua-hyprland-plugin`, and turn the plugin on as
    [Cua's Omarchy guide](https://cua.ai/docs/cua-sdk/guides/omarchy) describes. In Omarchy's Lua configuration that is
    `hl.config({plugin = {cua = {enabled = true}}})`; in a legacy configuration, `plugin:cua:enabled = true`. Then run
@@ -368,4 +368,4 @@ package is built with the static runtime.
 If it prints `No suitable fusermount binary found on the $PATH` or `Cannot mount AppImage, please check your FUSE
 setup`, install the distribution's FUSE 3 package (`fuse3` on Ubuntu, Debian and Arch). If it then names a missing
 `lib*.so` file, install the desktop libraries listed under
-[Arch Linux and EndeavourOS](#arch-linux-and-endeavouros-appimage), or your distribution's packages for them.
+[Arch Linux and EndeavourOS](#arch-linux-and-endeavouros), or your distribution's packages for them.

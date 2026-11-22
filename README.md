@@ -6,7 +6,7 @@
 
 **A free, open-source Windows app to run a team of AI bots, in a chat app, on your own computer.**
 
-![IntelliAI](docs/media/hero.png)
+![IntelliAI](docs/screenshots/hero.png)
 
 </div>
 

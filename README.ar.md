@@ -8,7 +8,7 @@
 
 **تطبيق مجاني ومفتوح المصدر لنظام Windows، تُشغّل به فريقًا من بوتات الذكاء الاصطناعي داخل تطبيق محادثة، على حاسوبك.**
 
-![IntelliAI](docs/media/hero.png)
+![IntelliAI](docs/screenshots/hero.png)
 
 </div>
 
