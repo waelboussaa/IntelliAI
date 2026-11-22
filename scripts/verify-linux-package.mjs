@@ -72,8 +72,8 @@ function requireUpdaterTarget(resources, label) {
   const updateFile = path.join(resources, "app-update.yml");
   requireFile(updateFile);
   const update = readFileSync(updateFile, "utf8");
-  if (!/^owner: milind-soni$/m.test(update) || !/^repo: IntelliAI$/m.test(update)) {
-    fail(`${label} app-update.yml does not point at milind-soni/OpenMausBot`);
+  if (!/^owner: waelboussaa$/m.test(update) || !/^repo: IntelliAI$/m.test(update)) {
+    fail(`${label} app-update.yml does not point at waelboussaa/IntelliAI`);
   }
 }
 
@@ -398,7 +398,7 @@ function verifyCloudflaredResources(resources, label, { directoryMode = 0o755 } 
 const appImage = exactlyOne(".AppImage");
 const deb = exactlyOne(".deb");
 const unpacked = path.join(releaseDir, "linux-unpacked");
-const executable = path.join(unpacked, "openmausbot");
+const executable = path.join(unpacked, "intelliai");
 const resources = path.join(unpacked, "resources");
 
 requireExecutable(appImage);
@@ -422,9 +422,9 @@ const fields = execFileSync(
   { encoding: "utf8" },
 );
 for (const expected of [
-  "Package: openmausbot",
+  "Package: intelliai",
   "Architecture: amd64",
-  "Maintainer: Milind Soni",
+  "Maintainer: IntelliAI",
   "Section: utils",
   "Priority: optional",
 ]) {
@@ -440,6 +440,12 @@ try {
   // Routes the in-app updater to the package-manager hand-off.
   requirePackageType(debResources, "DEB", "deb");
   requireUpdaterTarget(debResources, "DEB");
+  // The browser sandbox policy the postinst loads must name the path this package really installs.
+  const browserPolicy = path.join(debResources, "intelliai-browser.apparmor");
+  requireFile(browserPolicy);
+  const browserProfile = "profile intelliai-browser /opt/IntelliAI/resources/browser-engine/chrome/chrome-headless-shell-linux64/chrome-headless-shell ";
+  if (!readFileSync(browserPolicy, "utf8").includes(browserProfile)) fail(`DEB browser AppArmor profile does not target /opt/IntelliAI`);
+  requireFile(path.join(debResources, "browser-engine", "chrome", "chrome-headless-shell-linux64", "chrome-headless-shell"));
   const debHashes = verifyCuaResources(debResources, "DEB");
   const debCloudflaredHash = verifyCloudflaredResources(debResources, "DEB");
   if (debCloudflaredHash !== unpackedCloudflaredHash) {
@@ -464,15 +470,15 @@ try {
     "hicolor",
     "scalable",
     "apps",
-    "openmausbot.svg",
+    "intelliai.svg",
   );
   requireFile(desktopFile);
   requireFile(scalableIcon);
   const desktop = readFileSync(desktopFile, "utf8");
   for (const expected of [
     "Name=IntelliAI",
-    "Exec=/opt/OpenMausBot/openmausbot %U",
-    "Icon=openmausbot",
+    "Exec=/opt/IntelliAI/intelliai %U",
+    "Icon=intelliai",
     "StartupWMClass=com.intelliai.app",
     "Categories=Utility;",
   ]) {

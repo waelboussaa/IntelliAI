@@ -35,6 +35,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Package validation tools (desktop-file-validate, unsquashfs)
+        run: sudo apt-get update && sudo apt-get install -y desktop-file-utils squashfs-tools
       - name: Clean generated output
         run: rm -rf dist dist-server release
       - name: Build the app and stage the Linux runtimes
@@ -66,6 +68,7 @@ jobs:
             res=$(dirname "$(find "$work/deb/opt" -name app.asar | head -1)")
             echo; echo "## resources dir: ${res#"$work"/deb}"; ls "$res"
             echo; echo "## app-update.yml"; cat "$res/app-update.yml" 2>/dev/null || echo "(none)"
+            echo; echo "## AppArmor browser profile"; grep -h "^profile" "$res"/*.apparmor
             echo; echo "## app.asar: edition flag"
             node -e 'const a=require(process.env.ASAR); const f=process.argv[1]; const s=a.extractFile(f,"electron/edition.mjs").toString(); console.log(s.split("\n").filter(l=>/LOCAL_ONLY|BLOCK|blocked/i.test(l)).slice(0,6).join("\n"))' "$res/app.asar"
             echo; echo "## app.asar: package.json name/productName"
@@ -94,3 +97,8 @@ jobs:
             release/linux-package-report.txt
           if-no-files-found: error
           retention-days: 14
+      # Gates after the upload, so the packages are kept for inspection even when one fails.
+      - name: "Gate: the deb's install and remove hooks (AppArmor profile intelliai-browser)"
+        run: pnpm exec vitest run scripts/linux-after-install.test.mjs
+      - name: "Gate: package metadata, paths, hashes and AppArmor target"
+        run: node scripts/verify-linux-package.mjs
