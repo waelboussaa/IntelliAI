@@ -285,8 +285,8 @@ function registryComponent(pkg, cargoLockPackages) {
         : []),
     ],
     properties: [
-      { name: "openmausbot:cargo:package-id", value: pkg.id },
-      { name: "openmausbot:cargo:crate-sha256", value: locked.checksum },
+      { name: "intelliai:cargo:package-id", value: pkg.id },
+      { name: "intelliai:cargo:crate-sha256", value: locked.checksum },
     ],
   };
 }
@@ -630,7 +630,7 @@ const bom = {
       ],
       properties: [
         { name: "openmausbot:archive:sha256", value: ARCHIVE_SHA256 },
-        { name: "openmausbot:cargo-lock:sha256", value: CARGO_LOCK_SHA256 },
+        { name: "intelliai:cargo-lock:sha256", value: CARGO_LOCK_SHA256 },
         { name: "openmausbot:target", value: "x86_64-unknown-linux-gnu" },
         { name: "openmausbot:feature", value: "cua-driver/portal-input" },
         {

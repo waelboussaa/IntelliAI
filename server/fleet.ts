@@ -1,6 +1,7 @@
 // Many client workspaces on one Linux server, each its own OS user and `openmausbot@<slug>` service. This module only plans:
 // it renders files and fixed argument lists as steps, and never builds a shell command string.
 import { posix } from "node:path";
+import { DATA_DIR_NAME } from "../electron/data-home.mjs";
 
 const { join } = posix;
 
@@ -116,7 +117,7 @@ export function workspaceHome(layout: FleetLayout, slug: string): string {
 }
 
 export function workspaceDataDir(layout: FleetLayout, slug: string): string {
-  return join(workspaceHome(layout, slug), ".openmausbot");
+  return posix.join(workspaceHome(layout, slug), DATA_DIR_NAME);
 }
 
 export function assertSlug(slug: string): void {

@@ -1,9 +1,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { DATA_DIR_NAME } from "../electron/data-home.mjs";
 
 export function handoffDir(): string {
-  return resolve(process.env.OMB_DATA_DIR || join(homedir(), ".openmausbot"), "handoffs");
+  return resolve(process.env.OMB_DATA_DIR || join(homedir(), DATA_DIR_NAME), "handoffs");
 }
 
 export interface HandoffInput {

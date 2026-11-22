@@ -107,7 +107,7 @@ async function connected(call: ReturnType<typeof engineFor>) {
 
 beforeAll(async () => {
   home = mkdtempSync(join(tmpdir(), "omb-cloud-lent-mcp-"));
-  const dataDir = join(home, ".openmausbot");
+  const dataDir = join(home, ".intelliai");
   mkdirSync(dataDir, { recursive: true });
   mkdirSync(turnDumps());
   const cli = join(home, "fixture-claude.mjs");
@@ -229,7 +229,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
   expect(macRequests.every((request) => request.authorization === "Bearer mac-header-key")).toBe(true);
   expect(connector.activity(env.id).map((entry) => [entry.action, entry.ok])).toEqual(expect.arrayContaining([["mcp_tools", true], ["mcp_call", true]]));
 
-  // Were the Mac's own OpenMausBot server on that port, the Mac refuses the call itself, in words the bot reads, and
+  // Were the Mac's own IntelliAI server on that port, the Mac refuses the call itself, in words the bot reads, and
   // nothing reaches the port.
   macServerPorts = [Number(new URL(macUrl).port)];
   const reached = macRequests.length;

@@ -8,7 +8,6 @@ Please **do not open a public issue** for security problems.
 - **Or** use GitHub's private vulnerability reporting:
   <https://github.com/waelboussaa/IntelliAI/security/advisories/new>. The report stays visible
   only to you and the maintainers until a fix is published.
-<!-- TODO(Wael, before launch): enable private vulnerability reporting in the repository settings. -->
 - If the vulnerability is also in a project listed in NOTICE, please report it to that project
   as well, following its own security policy.
 
@@ -35,7 +34,7 @@ You'll get a response as soon as possible, normally within a few days.
   a bot's shell included, can ask, so the matching code on the card is the person's check. The
   saved session is in the macOS Keychain or a 0600 file, which a bot with Full access, running as
   the person, can read like any of their files.
-- API keys live in `~/.openmausbot/config.json` and are write-only through the API (`configured`
+- API keys live in `~/.intelliai/config.json` and are write-only through the API (`configured`
   booleans out, never values). The packaged desktop app keeps AI provider and service keys in an
   OS-encrypted store (`credentials.bin`) instead; OpenCode provider keys, per-engine `environment`
   or `key` values, MCP env and header values and `mcp-oauth.json` stay plaintext on every install,

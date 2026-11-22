@@ -1,4 +1,4 @@
-// The sidecar's own state directory, never the harness's ~/.openmausbot.
+// The sidecar's own state directory, never the harness's ~/.intelliai.
 import { randomUUID } from "node:crypto";
 import {
   chmodSync,

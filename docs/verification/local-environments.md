@@ -1,6 +1,6 @@
 # Local environments (switchable setups)
 
-Summary: [plan](../plans/local-environments.md).
+
 
 Creating and switching named local environments is packaged-desktop
 behavior: the control surface cannot drive it, and an unpackaged dev run
@@ -55,11 +55,11 @@ They do not prove the user workflow — the recipe does.
    pill reading `APRS Chat`, and "APRS Chat" marked Current in
    Settings → Servers.
 4. Expect from a terminal: `~/.openmausbot-aprs-chat/environment-id` exists
-   and is a UUID **different** from `~/.openmausbot/environment-id` — the
+   and is a UUID **different** from `~/.intelliai/environment-id` — the
    two environments are distinct servers, and every state file lives under
    its own directory. `environments.json` now has `activeId` set to the
    entry's id.
-5. Create a throwaway bot here, then confirm `~/.openmausbot/` gained no
+5. Create a throwaway bot here, then confirm `~/.intelliai/` gained no
    trace of it.
 
 ## 3. Switch back
@@ -100,7 +100,7 @@ Make the **active** environment unbootable:
    cannot create its data dir exits quickly; a hung child burns the full
    probe timeout per attempt), then:
    - the installation comes up on This computer with normal data,
-   - a dialog titled **"The environment was unhealthy"** says OpenMausBot
+   - a dialog titled **"The environment was unhealthy"** says IntelliAI
      "came up on this computer's default data folder instead" and to choose
      the environment again once it is available,
    - `environments.json` shows `activeId` reset to `"local"`, and the entry
