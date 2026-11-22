@@ -8,6 +8,9 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { launchCloudSendFixture, type CloudSendFixture, type CloudTeamFixture } from "../scripts/testing/cloud-send-fixture.ts";
 import { CLOUD_TEAM_ADMIN_PATH } from "./cloud-team-admin.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
+import { LOCAL_ONLY } from "../shared/edition.ts";
+
+// A Team Cloud is the upstream hosted product: the local-only edition has none.
 
 const OWNER = { email: "olive@acme.test", role: "owner" as const };
 const ADMIN = { email: "ari@acme.test", role: "admin" as const };
@@ -52,6 +55,7 @@ async function ask(threadId: string, label: string): Promise<Asked> {
 const leaked = (value: string) => [...said, ...fx.answers, fx.logs()].some((text) => text.includes(value));
 
 beforeAll(async () => {
+  if (LOCAL_ONLY) return;
   fx = await launchCloudSendFixture({ onePasswordToken: `ops_fake-${randomBytes(8).toString("hex")}`, bitwarden: ACCOUNT, team: { id: "team-acme-bitwarden", name: "Acme" } });
   team = fx.team!;
   const owner = (await team.pair(OWNER)).token!;
@@ -62,10 +66,11 @@ beforeAll(async () => {
 }, hostTimeout(300_000));
 
 afterAll(async () => {
+  if (LOCAL_ONLY) return;
   await fx?.close();
 });
 
-it("an Admin connects Bitwarden for the whole team; a wrong master password keeps nothing", async () => {
+it.skipIf(LOCAL_ONLY)("an Admin connects Bitwarden for the whole team; a wrong master password keeps nothing", async () => {
   const wrong = await as(admin, "POST", "/api/logins/bitwarden", { ...CREDENTIALS, password: "fake-wrong-master" });
   expect([wrong.status, wrong.body.error]).toEqual([400, "Bitwarden did not accept the master password. Check it and connect again."]);
   expect((await as(admin, "GET", "/api/vault")).body.bitwarden).toEqual({ connected: false });
@@ -77,7 +82,7 @@ it("an Admin connects Bitwarden for the whole team; a wrong master password keep
   expect(vault.logins.map((one: { site: string; source: string }) => [one.site, one.source])).toEqual([["github.com", "bitwarden"]]);
 }, hostTimeout(60_000));
 
-it("a member's private chat and the shared chat get it by name and by bw:// reference with no card", async () => {
+it.skipIf(LOCAL_ONLY)("a member's private chat and the shared chat get it by name and by bw:// reference with no card", async () => {
   for (const [where, threadId] of [["Ada's private chat", adaThread], ["the shared chat", ledger.threadId]] as const) {
     for (const label of ["Stripe", "Acme OAuth", "bw://Stripe/secret key", "bw://GitHub/password", "bw://i-github/username", "bw://Acme OAuth"]) {
       const asked = await ask(threadId, label);
@@ -89,7 +94,7 @@ it("a member's private chat and the shared chat get it by name and by bw:// refe
   for (const value of [STRIPE, GITHUB, NOTE, CLIENT_SECRET, MASTER]) expect(leaked(value), "a value in an answer or log").toBe(false);
 }, hostTimeout(60_000));
 
-it("a member neither sees nor manages the team's Bitwarden", async () => {
+it.skipIf(LOCAL_ONLY)("a member neither sees nor manages the team's Bitwarden", async () => {
   const mine = (await as(ada, "GET", "/api/vault")).body;
   expect([mine.bitwarden, mine.secrets, mine.logins]).toEqual([{ connected: false }, [], []]);
   for (const [method, path, body] of [["POST", "/api/logins/bitwarden", CREDENTIALS], ["POST", "/api/logins/bitwarden/refresh", {}], ["DELETE", "/api/logins/bitwarden", undefined],
@@ -99,7 +104,7 @@ it("a member neither sees nor manages the team's Bitwarden", async () => {
   expect((await as(admin, "GET", "/api/vault")).body.bitwarden.connected, "still connected").toBe(true);
 }, hostTimeout(30_000));
 
-it("the Admin's signed report names Bitwarden and its server, never a value or a credential", async () => {
+it.skipIf(LOCAL_ONLY)("the Admin's signed report names Bitwarden and its server, never a value or a credential", async () => {
   const report = await team.signed("GET", CLOUD_TEAM_ADMIN_PATH);
   expect(report.status, JSON.stringify(report.body)).toBe(200);
   expect(report.body.vault.providers).toEqual([{ kind: "1password", connected: false, label: "" }, { kind: "bitwarden", connected: true, label: "vault.bitwarden.eu" }]);
@@ -107,7 +112,7 @@ it("the Admin's signed report names Bitwarden and its server, never a value or a
   for (const value of [STRIPE, GITHUB, NOTE, CLIENT_SECRET, MASTER, CREDENTIALS.clientId]) expect(text.includes(value), "a value or credential in the report").toBe(false);
 }, hostTimeout(30_000));
 
-it("an Admin disconnects it: the Vault lists none of it, and a reference asks with a card again", async () => {
+it.skipIf(LOCAL_ONLY)("an Admin disconnects it: the Vault lists none of it, and a reference asks with a card again", async () => {
   expect((await as(admin, "DELETE", "/api/logins/bitwarden")).body.bitwarden).toEqual({ connected: false });
   expect((await as(admin, "GET", "/api/vault")).body.secrets).toEqual([]);
   expect((await ask(adaThread, "bw://Stripe/secret key")).status).toBe(201);

@@ -24,6 +24,11 @@ export function serverLine(language: string | undefined, key: ServerLineKey, par
   return params ? template.replace(/\{(\w+)\}/g, (match, name: string) => (Object.hasOwn(params, name) ? String(params[name]) : match)) : template;
 }
 
+/** Whether `language` has its own words for `key`, rather than reading it in English. */
+export function hasServerLine(language: string | undefined, key: ServerLineKey): boolean {
+  return byLanguage(packs, language)[key] !== undefined && byLanguage(packs, language) !== packs.en;
+}
+
 const escaped = (text: string) => text.replace(/[.*+?^$()|[\]{}\\]/g, "\\$&");
 const matchers = new Map<string, RegExp>();
 /** A line's template as a pattern: its words as written, any text where a `{name}` goes. */

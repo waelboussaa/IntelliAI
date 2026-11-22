@@ -13,6 +13,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { launchCloudSendFixture, type CloudSendFixture, type CloudTeamFixture } from "../scripts/testing/cloud-send-fixture.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
+import { LOCAL_ONLY } from "../shared/edition.ts";
+
+// This runs on a Team Cloud, the upstream hosted product: the local-only edition has none. server/host/question-routing.test.ts
+// covers the routing itself.
 
 const MARCO = { email: "marco@acme.test", role: "owner" as const };
 const SETTLED = "Your downstream room requests have settled.";
@@ -71,6 +75,7 @@ const handOn = (job: string, to: Bot, brief: string) => ({ key: `${job}-L`, matc
 const done = (job: string) => ({ key: `${job}-L-DONE`, match: [SETTLED, `${job}-JOB`], reply: `${job}-L-DONE: fertig.` });
 
 beforeAll(async () => {
+  if (LOCAL_ONLY) return;
   browserTools = mkdtempSync(join(tmpdir(), "omb-question-routing-"));
   const binaryPath = join(browserTools, "agent-browser");
   // Answers the saved-login check a browser mount makes; every other command succeeds silently.
@@ -97,11 +102,12 @@ beforeAll(async () => {
 }, hostTimeout(180_000));
 
 afterAll(async () => {
+  if (LOCAL_ONLY) return;
   await fx?.close();
   if (browserTools) await removeTempDir(browserTools);
 });
 
-describe("Full access: nothing a bot can settle reaches the person", () => {
+describe.skipIf(LOCAL_ONLY)("Full access: nothing a bot can settle reaches the person", () => {
   it("hands Dachs's question to Fuchs, and with no answer from Fuchs Dachs goes on with its default and says so: no card, notification or inbox line for Marco", async () => {
     script(fuchs.id, handOn("JD1", dachs, "JD1-BRIEF: Exportiere den Monatsbericht."), done("JD1"),
       { key: "JD1-L-ASKED", match: ["yours to answer", "JD1-JOB"], reply: "JD1-L-ASKED: keine Vorgabe von mir." });
@@ -189,7 +195,7 @@ describe("Full access: nothing a bot can settle reaches the person", () => {
   }, hostTimeout(180_000));
 });
 
-describe("Ask for approval: a question waits for the person, and an answer counts wherever they give it", () => {
+describe.skipIf(LOCAL_ONLY)("Ask for approval: a question waits for the person, and an answer counts wherever they give it", () => {
   beforeAll(async () => {
     for (const bot of [fuchs, dachs]) expect((await team.as(marco, "PATCH", `/api/bots/${bot.id}`, { approvalMode: "ask", applyToAllThreads: true })).status).toBe(200);
   });

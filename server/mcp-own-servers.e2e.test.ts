@@ -71,10 +71,12 @@ it("a bot's server from a conversation folder is kept in its own folder, and a s
 
     const pauls = (await turnOf(paul)).mounts;
     expect(pauls.agents).toBeDefined();
-    expect(JSON.stringify(pauls.sketch), "every bot reaches Iris's folder here").toContain(JSON.stringify(kept).slice(1, -1));
+    // The path sits in a JSON string inside another: on Windows its backslashes are escaped once per level.
+    const unescaped = (text: string) => text.replaceAll("\\", "");
+    expect(unescaped(JSON.stringify(pauls.sketch)), "every bot reaches Iris's folder here").toContain(unescaped(kept));
     expect(pauls.broken, "a server that doesn't start for Paul").toBeUndefined();
     const iriss = (await turnOf(iris)).mounts;
-    expect(JSON.stringify(iriss.sketch), "Iris's turn starts it from its own folder").toContain(JSON.stringify(kept).slice(1, -1));
+    expect(unescaped(JSON.stringify(iriss.sketch)), "Iris's turn starts it from its own folder").toContain(unescaped(kept));
     expect(iriss.broken).toBeUndefined();
 
     const notices = (await api("GET", "/api/notifications")).notifications.filter((entry: any) => entry.kind === "notice");
