@@ -23,6 +23,10 @@ if [ -n "${OPENMAUSBOT_POSTINSTALL_TEST_ROOT:-}" ]; then
   APPARMOR_PARSER=$APP_ROOT/test-system/apparmor_parser
   APPARMOR_STATUS=$APP_ROOT/test-system/apparmor_status
   USERNS_RESTRICTION=$APP_ROOT/test-system/apparmor_restrict_unprivileged_userns
+  BIN_DIR=$APP_ROOT/test-system/bin
+  ALTERNATIVES_LINK=$APP_ROOT/test-system/alternatives/intelliai
+  UPDATE_ALTERNATIVES=""
+  if [ -x "$APP_ROOT/test-system/update-alternatives" ]; then UPDATE_ALTERNATIVES=$APP_ROOT/test-system/update-alternatives; fi
 else
   APP_ROOT=/opt/IntelliAI
   EXPECTED_OWNER=root:root
@@ -31,6 +35,9 @@ else
   APPARMOR_PARSER=/sbin/apparmor_parser
   APPARMOR_STATUS=/sbin/apparmor_status
   USERNS_RESTRICTION=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
+  BIN_DIR=/usr/bin
+  ALTERNATIVES_LINK=/etc/alternatives/intelliai
+  UPDATE_ALTERNATIVES="$(command -v update-alternatives || true)"
   if [ -L /opt ] || [ "$(stat -c '%U:%G:%a' -- /opt)" != root:root:755 ]; then
     echo "IntelliAI package ancestor is unsafe: /opt must be root:root 0755" >&2
     exit 1
@@ -198,6 +205,39 @@ install_browser_apparmor_profile() {
   "$APPARMOR_PARSER" -r "$target"
 }
 
+# The `intelliai` command on PATH, as electron-builder's own deb hook makes it: through update-alternatives when
+# the system has it, else a plain symlink. A file that is not ours keeps its name: the command is skipped, not taken.
+install_command_link() {
+  link=$BIN_DIR/intelliai
+  target=$APP_ROOT/intelliai
+  current=""
+  if [ -e "$link" ] && [ ! -L "$link" ]; then
+    echo "IntelliAI did not add the intelliai command: $link already exists" >&2
+    return 0
+  fi
+  if [ -L "$link" ]; then
+    current="$(readlink -- "$link")"
+    # Only our launcher, or the alternatives link we may have made before, is ours to manage. Checked before
+    # update-alternatives, which would otherwise take over another program's symlink.
+    if [ "$current" != "$target" ] && [ "$current" != "$ALTERNATIVES_LINK" ]; then
+      echo "IntelliAI did not add the intelliai command: $link points elsewhere" >&2
+      return 0
+    fi
+  fi
+  if [ -n "$UPDATE_ALTERNATIVES" ]; then
+    # An earlier direct link to our launcher gives way to the alternatives link.
+    if [ "$current" = "$target" ]; then rm -- "$link"; fi
+    "$UPDATE_ALTERNATIVES" --install "$link" intelliai "$target" 100
+    return 0
+  fi
+  if [ "$current" = "$target" ]; then return 0; fi
+  if [ -n "$current" ]; then
+    echo "IntelliAI did not add the intelliai command: $link points elsewhere" >&2
+    return 0
+  fi
+  ln -s -- "$target" "$link"
+}
+
 CUA_ROOT=$APP_ROOT/resources/cua-linux-x64
 repair_directory "$APP_ROOT"
 repair_directory "$APP_ROOT/resources"
@@ -209,3 +249,4 @@ BROWSER_ROOT=$APP_ROOT/resources/browser-engine
 repair_directory "$BROWSER_ROOT"
 secure_browser_tree
 install_browser_apparmor_profile
+install_command_link

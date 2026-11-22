@@ -72,7 +72,9 @@ Install a downloaded Debian package with APT so its desktop dependencies are res
 sudo apt install ./IntelliAI-amd64.deb
 ```
 
-Then open **IntelliAI** from the GNOME application launcher. To remove it:
+Then open **IntelliAI** from the GNOME application launcher, or run `intelliai` in a terminal: the package
+adds that command to `/usr/bin` (through `update-alternatives`) and never replaces another program's `intelliai`.
+To remove it:
 
 ```sh
 sudo apt remove intelliai
@@ -142,6 +144,12 @@ An AppImage is portable and cannot install privileged system policy. On hosts re
 user namespaces, its bundled browser can still report `No usable sandbox`. Install the `.deb` instead;
 do not add `--no-sandbox`, disable AppArmor globally, or allowlist arbitrary executables under your home
 directory. See [Chromium's explanation of the Ubuntu restriction](https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md).
+
+Known network call (not upstream, not analytics): a QA run on Ubuntu 24.04 saw two requests to
+`redirector.gvt1.com`, Google's download redirector that Chromium's component updater uses. It comes from the
+Chromium inside the app or the bundled browser, not from IntelliAI's code, and carries no IntelliAI data. It is not
+switched off yet: which process makes it is still to be measured before adding a flag such as
+`--disable-component-update`.
 
 Application data remains local in `~/.intelliai`. Electron browser data and window state use the normal XDG
 configuration directory (`~/.config/openmausbot` unless the environment overrides it).

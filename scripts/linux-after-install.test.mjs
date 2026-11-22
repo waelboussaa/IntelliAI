@@ -46,6 +46,8 @@ function fixture() {
   fs.writeFileSync(apparmorStatus, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
   fs.writeFileSync(path.join(systemRoot, "apparmor_restrict_unprivileged_userns"), "1\n");
   fs.writeFileSync(path.join(systemRoot, "apparmor-profiles"), "intelliai-browser (unconfined)\n");
+  fs.writeFileSync(path.join(appRoot, "intelliai"), "fixture", { mode: 0o755 });
+  fs.mkdirSync(path.join(systemRoot, "bin"));
   return { appRoot, resources, cuaRoot, chromiumSandbox, browserRoot, chromeRoot, systemRoot, apparmorDir, parser, apparmorStatus };
 }
 
@@ -372,5 +374,100 @@ describe.skipIf(process.platform !== "linux")("Linux DEB upgrade hook", () => {
     const result = runHook(escaped);
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("must stay under /tmp");
+  });
+});
+
+describe.skipIf(process.platform !== "linux")("Linux DEB intelliai command", () => {
+  const link = (systemRoot) => path.join(systemRoot, "bin", "intelliai");
+  const fakeAlternatives = (systemRoot) => {
+    const log = path.join(systemRoot, "alternatives.log");
+    fs.writeFileSync(path.join(systemRoot, "update-alternatives"), `#!/bin/sh\necho "$*" >> "${log}"\n`, { mode: 0o755 });
+    return log;
+  };
+
+  it("links intelliai on PATH to the installed launcher, idempotently", () => {
+    const { appRoot, systemRoot } = fixture();
+    for (let run = 0; run < 2; run++) {
+      const result = runHook(appRoot);
+      expect(result.status, result.stderr).toBe(0);
+      expect(fs.readlinkSync(link(systemRoot))).toBe(path.join(appRoot, "intelliai"));
+    }
+  });
+
+  it("registers the command through update-alternatives when the system has it", () => {
+    const { appRoot, systemRoot } = fixture();
+    const log = fakeAlternatives(systemRoot);
+    // an older direct link to our launcher gives way to the alternatives link
+    fs.symlinkSync(path.join(appRoot, "intelliai"), link(systemRoot));
+    const result = runHook(appRoot);
+    expect(result.status, result.stderr).toBe(0);
+    expect(fs.readFileSync(log, "utf8")).toBe(`--install ${link(systemRoot)} intelliai ${path.join(appRoot, "intelliai")} 100\n`);
+    expect(fs.existsSync(link(systemRoot))).toBe(false);
+  });
+
+  it("never replaces another program's intelliai command", () => {
+    const { appRoot, systemRoot } = fixture();
+    fs.writeFileSync(link(systemRoot), "someone else's", { mode: 0o755 });
+    const other = path.join(systemRoot, "other-intelliai");
+    fs.writeFileSync(other, "other", { mode: 0o755 });
+    let result = runHook(appRoot);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stderr).toContain("already exists");
+    expect(fs.readFileSync(link(systemRoot), "utf8")).toBe("someone else's");
+    fs.rmSync(link(systemRoot));
+    fs.symlinkSync(other, link(systemRoot));
+    result = runHook(appRoot);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stderr).toContain("points elsewhere");
+    expect(fs.readlinkSync(link(systemRoot))).toBe(other);
+  });
+
+  it("removes only its own command on remove, and keeps it across an upgrade", () => {
+    const { appRoot, systemRoot } = fixture();
+    expect(runHook(appRoot).status).toBe(0);
+    expect(runRemoveHook(appRoot, "upgrade").status).toBe(0);
+    expect(fs.readlinkSync(link(systemRoot))).toBe(path.join(appRoot, "intelliai"));
+    const result = runRemoveHook(appRoot, "remove");
+    expect(result.status, result.stderr).toBe(0);
+    expect(fs.existsSync(link(systemRoot))).toBe(false);
+    // a link that is not ours survives removal
+    const other = path.join(systemRoot, "other-intelliai");
+    fs.writeFileSync(other, "other", { mode: 0o755 });
+    fs.symlinkSync(other, link(systemRoot));
+    expect(runRemoveHook(appRoot, "remove").status).toBe(0);
+    expect(fs.readlinkSync(link(systemRoot))).toBe(other);
+  });
+
+  it("leaves another program's symlink alone even when update-alternatives is present, on install and remove", () => {
+    const { appRoot, systemRoot } = fixture();
+    const log = fakeAlternatives(systemRoot);
+    const other = path.join(systemRoot, "foreign-intelliai");
+    fs.writeFileSync(other, "other", { mode: 0o755 });
+    fs.symlinkSync(other, link(systemRoot));
+    const installed = runHook(appRoot);
+    expect(installed.status, installed.stderr).toBe(0);
+    expect(installed.stderr).toContain("points elsewhere");
+    expect(fs.existsSync(log)).toBe(false);
+    expect(fs.readlinkSync(link(systemRoot))).toBe(other);
+    const removed = runRemoveHook(appRoot, "remove");
+    expect(removed.status, removed.stderr).toBe(0);
+    expect(fs.readlinkSync(link(systemRoot))).toBe(other);
+  });
+
+  it("re-registers through update-alternatives when the command already uses the alternatives link", () => {
+    const { appRoot, systemRoot } = fixture();
+    const log = fakeAlternatives(systemRoot);
+    fs.symlinkSync(path.join(systemRoot, "alternatives", "intelliai"), link(systemRoot));
+    const result = runHook(appRoot);
+    expect(result.status, result.stderr).toBe(0);
+    expect(fs.readFileSync(log, "utf8")).toBe(`--install ${link(systemRoot)} intelliai ${path.join(appRoot, "intelliai")} 100\n`);
+  });
+
+  it("unregisters the command through update-alternatives on remove", () => {
+    const { appRoot, systemRoot } = fixture();
+    const log = fakeAlternatives(systemRoot);
+    const result = runRemoveHook(appRoot, "remove");
+    expect(result.status, result.stderr).toBe(0);
+    expect(fs.readFileSync(log, "utf8")).toBe(`--remove intelliai ${path.join(appRoot, "intelliai")}\n`);
   });
 });

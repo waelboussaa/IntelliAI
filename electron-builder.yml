@@ -237,9 +237,10 @@ linux:
 deb:
   packageCategory: utils
   priority: optional
-  # Add the narrow browser policy's parser without replacing Electron's
-  # default shared-library dependencies.
-  fpm: ["--depends", "apparmor"]
+  # Add to Electron's default shared-library dependencies, never replace them: the narrow browser policy's
+  # parser, and ALSA, which the app and the bundled headless Chrome link but electron-builder does not list (a minimal
+  # Ubuntu 24.04 failed to start with "libasound.so.2: cannot open shared object file"). 24.04 renamed it libasound2t64.
+  fpm: ["--depends", "apparmor", "--depends", "libasound2t64 | libasound2"]
   # dpkg can preserve legacy directory modes during an upgrade. This
   # idempotent hook repairs only the exact package-owned CUA path.
   afterInstall: build/linux-after-install.sh
