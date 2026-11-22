@@ -32,6 +32,7 @@ import { useAdvancedMode } from "@/lib/interface-mode";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 
 import { t } from "@/lib/i18n";
+import { modelListFailed, modelListLine } from "@/lib/model-list-refresh";
 import { COMPACT_SQUARE } from "@/lib/compact-chip";
 import { useAiSwitch } from "@/lib/ai-switch";
 import { usePickerPane } from "@/lib/model-picker-pane";
@@ -226,6 +227,8 @@ export function ModelPicker({
   const [showAll, setShowAll] = useState(false);
   const [loadingInstances, setLoadingInstances] = useState(false);
   const [refreshingId, setRefreshingId] = useState<string | null>(null);
+  // What the last Refresh a person pressed did to the model list: never a silent no-op.
+  const [refreshNote, setRefreshNote] = useState<{ instanceId: string; text: string; failed: boolean } | null>(null);
   const [probing, setProbing] = useState<ReadonlySet<string>>(() => new Set());
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
   const [scope, setScope] = useState<"bot" | "thread">("thread");
@@ -330,13 +333,16 @@ export function ModelPicker({
       });
   }, [refreshInstances]);
 
-  const refreshModels = (instanceId: string | undefined) => {
+  /** `announce`: the person pressed Refresh, so the result is said; the picker's own refresh on opening stays quiet. */
+  const refreshModels = (instanceId: string | undefined, announce = false) => {
     if (refreshingRef.current || !instanceId) return;
     refreshingRef.current = true;
     setRefreshingId(instanceId);
+    if (announce) setRefreshNote(null);
     void refreshInstances()
       .then(() => refreshInstanceModels(instanceId))
-      .catch(() => {})
+      .then((outcome) => { if (announce && outcome) setRefreshNote({ instanceId, ...modelListLine(outcome) }); })
+      .catch((error: unknown) => { if (announce) setRefreshNote({ instanceId, ...modelListFailed(error instanceof Error ? error.message : "") }); })
       .finally(() => {
         refreshingRef.current = false;
         setRefreshingId(null);
@@ -728,7 +734,7 @@ export function ModelPicker({
                       type="button"
                       data-model-refresh
                       disabled={loadingInstances || refreshingId !== null}
-                      onClick={() => refreshModels(railInstance.instanceId)}
+                      onClick={() => refreshModels(railInstance.instanceId, true)}
                       aria-label={
                         loadingInstances || refreshingId !== null
                           ? t("model.refreshing", { name: engineDisplayName(railInstance) })
@@ -758,6 +764,10 @@ export function ModelPicker({
                 )}
                 {signInFamily(railInstance) === "openai" && openaiAccounts.length > 1 && (
                   <ClaudeAccountSelect accounts={openaiAccounts} selectedId={railInstance.instanceId} onSelect={selectRail} />
+                )}
+                {refreshNote?.instanceId === railInstance.instanceId && (
+                  <p role="status" data-model-refresh-status={refreshNote.failed ? "failed" : "ok"}
+                    className={cn("mt-0.5 text-[12px] leading-4", refreshNote.failed ? "text-danger" : "text-ink-tertiary")}>{refreshNote.text}</p>
                 )}
                 <InstanceAccountNotes instance={railInstance} listsModels={pane === "main"} />
                 {railInstance.snapshot.chatgptPlan && railInstance.snapshot.authenticated && (
