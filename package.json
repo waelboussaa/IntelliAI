@@ -75,6 +75,7 @@
     "package:win": "pnpm package:win:stage && pnpm package:win:build",
     "package:win:stage": "pnpm package:prepare && pnpm build:cua:win",
     "package:win:build": "node scripts/win-signing.mjs build",
+    "package:store": "pnpm package:win:stage && node scripts/package-store.mjs",
     "package:linux": "pnpm package:prepare && pnpm build:cua:linux && electron-builder --linux --x64 --publish never",
     "package:arch": "pnpm package:prepare && pnpm build:cua:linux && electron-builder --linux pacman --x64 --publish never",
     "package:linux:offline": "pnpm package:prepare && pnpm build:cua:linux:offline && electron-builder --linux --x64 --publish never",
