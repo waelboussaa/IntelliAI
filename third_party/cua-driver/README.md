@@ -22,7 +22,7 @@ cargo-about generate \
   --target x86_64-unknown-linux-gnu \
   --manifest-path crates/cua-driver/Cargo.toml \
   --features portal-input \
-  --config /path/to/OpenMausBot/third_party/cua-driver/about.toml \
+  --config /path/to/IntelliAI/third_party/cua-driver/about.toml \
   --format json \
   > cua-driver.cargo-about.json
 
@@ -30,15 +30,15 @@ cargo-about generate \
   --locked \
   --target x86_64-unknown-linux-gnu \
   --manifest-path crates/cursor-theme-cli/Cargo.toml \
-  --config /path/to/OpenMausBot/third_party/cua-driver/about.toml \
+  --config /path/to/IntelliAI/third_party/cua-driver/about.toml \
   --format json \
   > cursor-theme.cargo-about.json
 
-node /path/to/OpenMausBot/scripts/generate-cua-sbom.mjs \
+node /path/to/IntelliAI/scripts/generate-cua-sbom.mjs \
   cua-driver.cargo-about.json \
   cursor-theme.cargo-about.json \
   Cargo.lock \
-  /path/to/OpenMausBot/third_party/cua-driver
+  /path/to/IntelliAI/third_party/cua-driver
 ```
 
 The generator fails unless the reports contain the reviewed root-scoped sets: 376 registry packages for the driver, 239 for the cursor-theme sidecar, and a 381-package union. The final CycloneDX inventory contains those 381 packages, ten Cua packages (nine driver workspace crates plus `cua-telemetry` 0.12.1 from `libs/cua`), and the embedded Inter font. The MPL-2.0 set is exactly seven packages. Regeneration is expected to produce a reviewed diff; no release process accepts new native inputs automatically.
