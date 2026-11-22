@@ -4,11 +4,11 @@
 
 [English](README.md) · **العربية**
 
-# IntelliAI Agents
+# IntelliAI Bot
 
 **تطبيق مجاني ومفتوح المصدر لنظام Windows، تُشغّل به فريقًا من وكلاء الذكاء الاصطناعي على حاسوبك، بالعربية والفرنسية والإنجليزية والدارجة التونسية.**
 
-![IntelliAI Agents](docs/screenshots/hero.png)
+![IntelliAI Bot](docs/screenshots/hero.png)
 
 </div>
 
