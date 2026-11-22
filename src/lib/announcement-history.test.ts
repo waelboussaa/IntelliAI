@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/state/store", () => ({ api: vi.fn() }));
+// The full edition: this registry includes the Grok Bot move the local-only edition hides (src/components/ImportSettings.test.ts).
+vi.mock("../../shared/edition", async (original) => ({ ...await original<typeof import("../../shared/edition")>(), LOCAL_ONLY: false }));
 vi.mock("@/lib/notices", async original => ({ ...await original<typeof import("@/lib/notices")>(), TEAMS_ENABLED: true }));
 import { api } from "@/state/store";
 import { EMPTY_ONBOARDING, type OnboardingStatus } from "@/lib/onboarding";

@@ -4696,6 +4696,7 @@
   "settings.domain.subtitle": "Inserisci l'indirizzo, poi copia il record DNS presso il fornitore del dominio.",
   "settings.domain.loading": "Caricamento dell'indirizzo del server…",
   "settings.domain.serverOnly": "I domini personalizzati servono a un server {app} auto-ospitato. La connessione al telefono di questa app desktop si gestisce a parte, più sotto.",
+  "settings.domain.serverOnlyLocal": "I domini personalizzati servono a un server {app} auto-ospitato.",
   "settings.domain.current": "Indirizzo pubblico attuale",
   "settings.domain.guide": "Configurazione avanzata del server",
   "settings.domain.enterDomain": "Inserisci un indirizzo come bots.tuaazienda.com per vedere i valori DNS.",

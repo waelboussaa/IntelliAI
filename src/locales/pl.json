@@ -4828,6 +4828,7 @@
   "settings.domain.subtitle": "Wpisz swój adres, a następnie skopiuj rekord DNS do dostawcy domeny.",
   "settings.domain.loading": "Wczytywanie adresu serwera…",
   "settings.domain.serverOnly": "Własne domeny są przeznaczone dla samodzielnie hostowanego serwera {app}. Połączenie telefoniczne tej aplikacji na komputer jest zarządzane osobno poniżej.",
+  "settings.domain.serverOnlyLocal": "Własne domeny są przeznaczone dla samodzielnie hostowanego serwera {app}.",
   "settings.domain.current": "Bieżący publiczny adres",
   "settings.domain.guide": "Zaawansowana konfiguracja serwera",
   "settings.domain.enterDomain": "Wpisz adres taki jak bots.yourcompany.com, aby zobaczyć wartości DNS.",

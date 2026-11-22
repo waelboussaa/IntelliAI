@@ -4474,6 +4474,7 @@
   "settings.domain.subtitle": "Escribe tu dirección y luego copia el registro DNS en tu proveedor de dominio.",
   "settings.domain.loading": "Cargando la dirección del servidor…",
   "settings.domain.serverOnly": "Los dominios personalizados son para un servidor {app} autoalojado. La conexión con el teléfono de esta app de escritorio se gestiona aparte, más abajo.",
+  "settings.domain.serverOnlyLocal": "Los dominios personalizados son para un servidor {app} autoalojado.",
   "settings.domain.current": "Dirección pública actual",
   "settings.domain.guide": "Configuración avanzada del servidor",
   "settings.domain.enterDomain": "Escribe una dirección como bots.tuempresa.com para ver los valores DNS.",

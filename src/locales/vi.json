@@ -3863,6 +3863,7 @@
   "settings.domain.subtitle": "Nhập địa chỉ của bạn, sau đó sao chép bản ghi DNS sang nhà cung cấp tên miền.",
   "settings.domain.loading": "Đang tải địa chỉ máy chủ…",
   "settings.domain.serverOnly": "Tên miền tùy chỉnh dành cho máy chủ {app} tự lưu trữ. Kết nối điện thoại của ứng dụng desktop này được quản lý riêng bên dưới.",
+  "settings.domain.serverOnlyLocal": "Tên miền tùy chỉnh dành cho máy chủ {app} tự lưu trữ.",
   "settings.domain.current": "Địa chỉ công khai hiện tại",
   "settings.domain.guide": "Thiết lập máy chủ nâng cao",
   "settings.domain.enterDomain": "Nhập một địa chỉ như bots.yourcompany.com để xem các giá trị DNS.",

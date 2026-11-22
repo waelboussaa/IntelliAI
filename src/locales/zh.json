@@ -5672,6 +5672,7 @@
   "settings.domain.subtitle": "输入你的地址，然后把 DNS 记录复制到你的域名服务商。",
   "settings.domain.loading": "正在加载服务器地址…",
   "settings.domain.serverOnly": "自定义域名适用于自托管的 {app} 服务器。此桌面应用中的手机连接由下方另行管理。",
+  "settings.domain.serverOnlyLocal": "自定义域名适用于自托管的 {app} 服务器。",
   "settings.domain.current": "目前的公开地址",
   "settings.domain.guide": "高级服务器设置",
   "settings.domain.enterDomain": "请输入类似 bots.yourcompany.com 的地址，即可查看 DNS 值。",

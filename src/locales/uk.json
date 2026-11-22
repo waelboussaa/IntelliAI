@@ -2418,6 +2418,7 @@
   "settings.domain.subtitle": "Введіть свою адресу, потім скопіюйте DNS-запис до свого провайдера домену.",
   "settings.domain.loading": "Завантажуємо адресу сервера…",
   "settings.domain.serverOnly": "Власні домени — для самохостного сервера {app}. Телефонне підключення цього десктопного застосунку керується окремо нижче.",
+  "settings.domain.serverOnlyLocal": "Власні домени — для самохостного сервера {app}.",
   "settings.domain.current": "Поточна публічна адреса",
   "settings.domain.guide": "Розширене налаштування сервера",
   "settings.domain.enterDomain": "Введіть адресу на кшталт bots.yourcompany.com, щоб побачити DNS-значення.",
