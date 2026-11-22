@@ -12,6 +12,13 @@ const fx = vi.hoisted(() => ({
   api: vi.fn(),
   dispatch: vi.fn(),
 }));
+// Boat's credit offer is the upstream app's referral, hidden in the local-only edition (src/lib/boat-offer.ts): its own
+// cases run the full edition, everything else the local-only one.
+const edition = vi.hoisted(() => ({ localOnly: true }));
+vi.mock("../../../shared/edition", async (original) => {
+  const actual = await original<typeof import("../../../shared/edition")>();
+  return { ...actual, get LOCAL_ONLY() { return edition.localOnly; } };
+});
 vi.mock("@/state/store", async (original) => {
   const actual = await original<typeof import("@/state/store")>();
   const { useSyncExternalStore } = await import("react");
@@ -367,6 +374,8 @@ describe("the Ollama row", () => {
 });
 
 describe("Boat's credit offer on the Boat card", () => {
+  beforeEach(() => { edition.localOnly = false; });
+  afterEach(() => { edition.localOnly = true; });
   const offer = () => row("box")!.querySelector<HTMLElement>("[data-boat-offer]");
   const buttons = () => [...offer()!.querySelectorAll<HTMLButtonElement>("button")];
   const openComputers = () => flushSync(() => section("computers").querySelector<HTMLButtonElement>("button[aria-expanded]")!.click());

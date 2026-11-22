@@ -115,12 +115,12 @@ describe("the What's new popup", () => {
 
     vi.clearAllMocks(); await show();
     await click("See the new Cloud"); await flush();
-    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/cloud?src=app_whats_new_pro");
+    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://github.com/waelboussaa/IntelliAI?src=app_whats_new_pro#readme");
     expect(props.onDone).toHaveBeenCalledOnce();
 
     vi.clearAllMocks(); await show(); await click("Next");
     await click("Start a Team"); await flush();
-    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/pro/buy?plan=team&src=app_whats_new_team");
+    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://github.com/waelboussaa/IntelliAI?plan=team&src=app_whats_new_team#readme");
     expect(props.onDone).toHaveBeenCalledOnce();
     expect(props.onBuy).not.toHaveBeenCalled();
   });

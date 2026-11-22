@@ -3,7 +3,7 @@ import { join } from "node:path";
 import vm from "node:vm";
 import { Children, createElement, isValidElement, type EffectCallback, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { CloudAccountState, CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
 import type { CloudOffer, CloudTrial } from "../../electron/cloud-home.mjs";
 import { withTourFinished } from "@/lib/guided-tour";
@@ -15,6 +15,13 @@ import { createUpdatesConsent, registerUpdatesConsent } from "../../electron/upd
 
 const f = vi.hoisted(() => ({ values: [] as unknown[], index: 0, effects: [] as EffectCallback[], state: {} as any, updater: null as any, dispatch: null as any, brand: "default",
   viewerEmail: undefined as string | null | undefined }));
+// Boat's credit offer is the upstream app's referral, hidden in the local-only edition (src/lib/boat-offer.ts): its own
+// cases run the full edition, everything else the local-only one.
+const edition = vi.hoisted(() => ({ localOnly: true }));
+vi.mock("../../shared/edition", async (original) => {
+  const actual = await original<typeof import("../../shared/edition")>();
+  return { ...actual, get LOCAL_ONLY() { return edition.localOnly; } };
+});
 vi.mock("@/lib/notices", async original => ({ ...await original<typeof import("@/lib/notices")>(), TEAMS_ENABLED: true, GROK_POPUP_ENABLED: true }));
 vi.mock("./Layer", () => ({ Layer: ({ children }: { children: ReactNode }) => children, useIsTopLayer: () => () => true }));
 vi.mock("react", async original => ({ ...await original<typeof import("react")>(),
@@ -429,6 +436,8 @@ describe("the Product Hunt launch card", () => {
 });
 
 describe("Boat's credit offer", () => {
+  beforeEach(() => { edition.localOnly = false; });
+  afterEach(() => { edition.localOnly = true; });
   const TITLE = "$50 of Boat credit for you";
   const BODY = "Boat runs the cloud computers behind IntelliAI. Buy Boat's $100 plan or bigger, then tell Boat that IntelliAI sent you, and they'll add $50 in credits to your Boat account.";
   const YOURSELF = "You claim it yourself: it isn't automatic.";
@@ -649,12 +658,12 @@ describe("What's new after the update", () => {
   it("See the new Cloud and Start a Team open the Cloud website with their slide's tag, and end it for good", async () => {
     await launch();
     press("See the new Cloud"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/cloud?src=app_whats_new_pro");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://github.com/waelboussaa/IntelliAI?src=app_whats_new_pro#readme");
     await keptForGood();
     fresh(); vi.mocked(window.ogb!.openExternal!).mockClear();
     await relaunch(); press("Next");
     press("Start a Team"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/pro/buy?plan=team&src=app_whats_new_team");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://github.com/waelboussaa/IntelliAI?plan=team&src=app_whats_new_team#readme");
     await keptForGood();
   });
 
@@ -704,6 +713,8 @@ expect(seenOnDesktop()).toEqual([]);
   });
 
   it("one promo a launch: What's new first; Boat's credit offer waits for the next launch, a reload in this one included", async () => {
+    edition.localOnly = false; // Boat's offer exists in the full edition only
+    onTestFinished(() => { edition.localOnly = true; });
     returning(); storage.delete(BOAT_OFFER_NOTICE); storage.set(CLOUD_INTRO, "1"); desk.saved = null;
     const first = await launch();
     expect(on(first)).toBe("pro"); expect(first).not.toContain(BOAT);
@@ -1790,7 +1801,7 @@ describe("the Teams What's new", () => {
     expect(launchNotice(), "it takes the launch").toBe(TEAMS_NOTICE);
     expect(launchDialogShown(), "IntelliAI's card waits for a later launch").toBe("notices");
     press("Start a team"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/pro/buy?plan=team&src=app_whats_new_teams");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://github.com/waelboussaa/IntelliAI?plan=team&src=app_whats_new_teams#readme");
     expect(hints()).toContain(TEAMS_NOTICE); expect(desktopMarks()).toContain(TEAMS_NOTICE);
     expect(render(), "nothing else that launch").toBe("");
     const next = await relaunch();

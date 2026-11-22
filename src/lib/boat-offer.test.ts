@@ -1,10 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// Boat's credit offer is the upstream app's referral, hidden in the local-only edition (src/lib/boat-offer.ts): its own
+// cases run the full edition, everything else the local-only one.
+const edition = vi.hoisted(() => ({ localOnly: true }));
+vi.mock("../../shared/edition", async (original) => {
+  const actual = await original<typeof import("../../shared/edition")>();
+  return { ...actual, get LOCAL_ONLY() { return edition.localOnly; } };
+});
 import { BOAT_OFFER, boatClaimMailto, boatOfferRuns } from "./boat-offer";
 
 const SUBJECT = "MausBot introduced me: $50 Boat credit";
 const BODY = "Hi Boat team,\n\nMausBot introduced me to Boat. I'm on the $___ plan.\nMy Boat account email: ___\n\nThanks!";
 
 describe("Boat's credit offer", () => {
+  beforeEach(() => { edition.localOnly = false; });
+  afterEach(() => { edition.localOnly = true; });
   it("goes to boat.dev and claims at Boat's billing address, with no end date until Boat names one", () => {
     expect(BOAT_OFFER.url).toBe("https://boat.dev");
     expect(BOAT_OFFER.claimTo).toBe("support@ascii.dev");
@@ -30,5 +39,12 @@ describe("Boat's credit offer", () => {
     expect(boatOfferRuns(end - 1, { ...BOAT_OFFER, until: end })).toBe(true);
     expect(boatOfferRuns(end, { ...BOAT_OFFER, until: end })).toBe(false);
     expect(boatOfferRuns(end + 1, { ...BOAT_OFFER, until: end })).toBe(false);
+  });
+});
+
+describe("Boat's credit offer in the local-only edition", () => {
+  it("never runs, so no one is shown or sent the upstream app's claim", () => {
+    expect(boatOfferRuns(Date.UTC(2026, 11, 1))).toBe(false);
+    expect(boatOfferRuns(0, { ...BOAT_OFFER, until: Date.UTC(2030, 0, 1) })).toBe(false);
   });
 });

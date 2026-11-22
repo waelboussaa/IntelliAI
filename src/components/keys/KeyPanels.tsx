@@ -169,7 +169,7 @@ export function VpsConnection() {
     <div className="flex flex-col gap-2">
       <p className="text-[12px] leading-4 text-ink-secondary">
         {t("keys.vps.descBefore")}
-        <a href="https://github.com/waelboussaa/IntelliAI/blob/main/docs/byo-vps.md" target="_blank" rel="noopener noreferrer" className="text-accent-text hover:underline">
+        <a href="https://github.com/waelboussaa/IntelliAI#readme" target="_blank" rel="noopener noreferrer" className="text-accent-text hover:underline">
           {t("keys.vps.descLink")}
         </a>
         {t("keys.vps.descAfter")}
