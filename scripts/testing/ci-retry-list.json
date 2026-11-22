@@ -77,6 +77,13 @@
       "owner": "intelliai",
       "reason": "Frame timing on GitHub's windows-latest runner (CI run 45001599868, shard 4/4: 2 frames instead of 1); passes locally and on the previous CI run of the same code.",
       "since": "2026-11-22"
+    },
+    {
+      "file": "server/browser/service.test.ts",
+      "test": "browsers on one computer > counts a person's input through a view as use, never closes a browser a person holds, and starts it again when they ask",
+      "owner": "intelliai",
+      "reason": "Idle-close timing on GitHub's windows-latest runner (CI run 45013038020, shard 1/4: ['bot:a'] still open); passes locally and on the previous CI runs of the same code.",
+      "since": "2026-11-22"
     }
   ]
 }
