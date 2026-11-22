@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 import {
   APP_REPOSITORY,
-  DOCS_URL,
+  INTELLIAI_NOTES_URL,
   LICENSE_URL,
   NOTICE_URL,
   RELEASES_URL,
@@ -70,10 +70,13 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-[13px]">
           <AboutLink href={APP_REPOSITORY} label="GitHub" />
-          <AboutLink href={DOCS_URL} label={t("about.docs")} />
           <AboutLink href={RELEASES_URL} label={t("about.releases")} />
-          <AboutLink href={LICENSE_URL} label={t("about.license")} />
-          <AboutLink href={NOTICE_URL} label={t("about.openSourceLicenses")} />
+        </div>
+        {/* The three files that say what the app is built from and under which terms: named as they are in the repository. */}
+        <div data-about-legal="" className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-[13px]">
+          <AboutLink href={LICENSE_URL} label="LICENSE" />
+          <AboutLink href={NOTICE_URL} label="NOTICE" />
+          <AboutLink href={INTELLIAI_NOTES_URL} label="INTELLIAI.md" />
         </div>
         <button
           ref={closeRef}

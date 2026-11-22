@@ -1,14 +1,18 @@
 export const APP_REPOSITORY = "https://github.com/waelboussaa/IntelliAI";
-export const DOCS_URL = `${APP_REPOSITORY}/tree/main/docs`;
-export const HELP_CENTER_URL = DOCS_URL;
-export const APPROVAL_LEVELS_URL = `${APP_REPOSITORY}/blob/main/docs/approval-levels.md`;
-export const PASSKEY_HELP_URL = `${APP_REPOSITORY}/blob/main/apps/docs/content/docs/troubleshooting/google-sign-in-cloud-browser.mdx`;
+/** Every in-app help, docs and Learn more link: no docs site ships with the app, so they open the repository's README. */
+export const README_URL = `${APP_REPOSITORY}#readme`;
+export const DOCS_URL = README_URL;
+export const HELP_CENTER_URL = README_URL;
+export const APPROVAL_LEVELS_URL = README_URL;
+export const PASSKEY_HELP_URL = README_URL;
 export const FEEDBACK_URL = `${APP_REPOSITORY}/issues/new/choose`;
 export const RELEASES_URL = `${APP_REPOSITORY}/releases`;
-export const PRICING_URL = "https://www.openmausbot.com/pricing";
-/** The website's Team plans: `#teams` opens the pricing page on its Team tab. */
-export const TEAM_PLANS_URL = `${PRICING_URL}#teams`;
-export const CLOUD_PLAN_URL = "https://cloud.openmausbot.com/cloud";
+/** IntelliAI has no Cloud, plans or pricing page (the local-only edition hides every way in): these point to the README. */
+export const PRICING_URL = README_URL;
+export const TEAM_PLANS_URL = README_URL;
+export const CLOUD_PLAN_URL = README_URL;
+/** A reserved example address, shown only as the placeholder of the (hidden) organization portal field. */
+export const EXAMPLE_ADMIN_ORIGIN = "https://admin.example.com";
 /** The Admin's team People page (openmaus-cloud docs/team-seats.md): people, seats and roles are managed there, never in
  * the app. `invite` opens its invite box (Owner and Admins); `seats` its seat stepper (the Owner, whose card pays). */
 export const TEAM_PEOPLE_PAGES = { invite: "people?do=invite", seats: "people?do=seats" } as const;
@@ -22,6 +26,8 @@ export function withSource(url: string, source: string): string {
   return target.href;
 }
 export const LICENSE_URL = `${APP_REPOSITORY}/blob/main/LICENSE`;
+/** What IntelliAI changed in the work it is built from, and how it is named. */
+export const INTELLIAI_NOTES_URL = `${APP_REPOSITORY}/blob/main/INTELLIAI.md`;
 /** The licenses and notices of the open-source work the app is built from. */
 export const NOTICE_URL = `${APP_REPOSITORY}/blob/main/NOTICE`;
 

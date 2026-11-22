@@ -5,7 +5,7 @@ import type { WelcomeViewer } from "@/lib/onboarding";
 
 /** The Team plan's checkout on the Cloud website, tagged for this popup on the Cloud's funnel. */
 export const TEAMS_SOURCE = "app_whats_new_teams";
-export const startTeamsUrl = (staging = false) => startTeamUrl(staging).replace(/src=[^&]*/, `src=${TEAMS_SOURCE}`);
+export const startTeamsUrl = (staging = false) => { const url = new URL(startTeamUrl(staging)); url.searchParams.set("src", TEAMS_SOURCE); return url.href; };
 
 /** What the Teams popup offers this person: on a Team Cloud, its Owner and Admins invite people from the team's People
  * page and its members are only told, as is a desktop whose Cloud sign-in is already in a team; everyone else starts a

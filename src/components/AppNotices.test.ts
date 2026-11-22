@@ -649,12 +649,12 @@ describe("What's new after the update", () => {
   it("See the new Cloud and Start a Team open the Cloud website with their slide's tag, and end it for good", async () => {
     await launch();
     press("See the new Cloud"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/cloud?src=app_whats_new_pro");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://github.com/waelboussaa/IntelliAI?src=app_whats_new_pro#readme");
     await keptForGood();
     fresh(); vi.mocked(window.ogb!.openExternal!).mockClear();
     await relaunch(); press("Next");
     press("Start a Team"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/pro/buy?plan=team&src=app_whats_new_team");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://github.com/waelboussaa/IntelliAI?plan=team&src=app_whats_new_team#readme");
     await keptForGood();
   });
 
@@ -1790,7 +1790,7 @@ describe("the Teams What's new", () => {
     expect(launchNotice(), "it takes the launch").toBe(TEAMS_NOTICE);
     expect(launchDialogShown(), "IntelliAI's card waits for a later launch").toBe("notices");
     press("Start a team"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/pro/buy?plan=team&src=app_whats_new_teams");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://github.com/waelboussaa/IntelliAI?plan=team&src=app_whats_new_teams#readme");
     expect(hints()).toContain(TEAMS_NOTICE); expect(desktopMarks()).toContain(TEAMS_NOTICE);
     expect(render(), "nothing else that launch").toBe("");
     const next = await relaunch();
