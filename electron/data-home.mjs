@@ -11,26 +11,40 @@ export const LEGACY_DATA_DIR_NAME = ".openmausbot";
 /** Files a running server holds for itself: a copy of one would point at a process or socket that is not there. */
 const NOT_COPIED = /\.(?:lease|sock|lock|pid)$/i;
 
-/** One answer per home for the life of a process, so a copy that waits never switches folders mid-run. */
+/** What ensureDataHome decided, per home, for the life of a process: a copy that waits never switches folders mid-run. */
 const chosen = new Map();
 
 /**
- * The data folder to use under `home`, decided once per process:
- * - ~/.intelliai when it exists, or when there is no legacy folder;
- * - otherwise the legacy folder is copied to a temporary sibling and renamed into place, so a failure or a second
- *   process never leaves a half-copied folder, and ~/.intelliai is used;
+ * The data folder to use under `home`, READ-ONLY: it never copies, creates or writes anything, so a tool, test or script
+ * that only imports the server's modules cannot make a copy of someone's data (a stale ~/.intelliai would later block
+ * the real copy and hide newer data). After ensureDataHome in this process, its answer; otherwise ~/.intelliai when it
+ * exists, the legacy folder when only that exists (nothing is lost before the copy), else ~/.intelliai.
+ */
+export function defaultDataDir(home) {
+  const key = path.resolve(home);
+  if (chosen.has(key)) return chosen.get(key);
+  const target = path.join(home, DATA_DIR_NAME);
+  const legacy = path.join(home, LEGACY_DATA_DIR_NAME);
+  return !existsSync(target) && isFolder(legacy) ? legacy : target;
+}
+
+/**
+ * Only for the real start of the app, its server or a CLI command that starts one, before anything reads the data
+ * folder. Decides once per process, copying the legacy folder when ~/.intelliai is missing:
+ * - the legacy folder is copied to a temporary sibling and renamed into place, so a failure or a second process never
+ *   leaves a half-copied folder, and ~/.intelliai is used;
  * - while a running app or server holds the legacy folder (a live lease), nothing is copied and the legacy folder is
  *   used as it is, so a database in the middle of a write is never copied; a later start copies it;
  * - when the copy fails, ~/.intelliai is not created and this run uses the legacy folder; the next start tries again.
  * The legacy folder is never changed or deleted.
  */
-export function defaultDataDir(home, options = {}) {
+export function ensureDataHome(home, options = {}) {
   const key = path.resolve(home);
   if (!chosen.has(key)) chosen.set(key, resolveDataDir(home, options));
   return chosen.get(key);
 }
 
-/** defaultDataDir without the per-process memory: decides again from what is on disk now. */
+/** ensureDataHome without the per-process memory: decides again from what is on disk now, and may copy. */
 export function resolveDataDir(home, { log = (line) => console.warn(line), inUse = legacyInUse, copy } = {}) {
   const target = path.join(home, DATA_DIR_NAME);
   const legacy = path.join(home, LEGACY_DATA_DIR_NAME);

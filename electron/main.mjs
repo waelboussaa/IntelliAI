@@ -343,7 +343,8 @@ const serverSupervisor = createServerSupervisor({
 
 function desktopDataDir() {
   // An empty OMB_DATA_DIR falls back here too; server/config.ts would not, so the child gets this path.
-  return process.env.OMB_DATA_DIR || defaultDataDir(app.getPath("home"));
+  // The app's start: the one place the desktop copies the pre-rename data folder (decided once per run).
+  return process.env.OMB_DATA_DIR || ensureDataHome(app.getPath("home"));
 }
 
 async function stopUtilityServer(proc, timeoutMs = UTILITY_SERVER_STOP_TIMEOUT_MS) {
@@ -464,7 +465,7 @@ import { autoStartCompanion } from "./companion-autostart.mjs";
 import { createPhoneLinkRoutes } from "./phone-link-routes.mjs"; import { reachableForKeepAwake } from "./keep-awake.mjs";
 import { createRoutineWakeHold, rememberRoutineWake, routineWakeSettings } from "./routine-wake.mjs";
 import { CREDENTIAL_PATCH, credentialSaveError } from "./credential-patch.mjs";
-import { DATA_DIR_NAME, LEGACY_DATA_DIR_NAME, defaultDataDir } from "./data-home.mjs";
+import { DATA_DIR_NAME, LEGACY_DATA_DIR_NAME, ensureDataHome } from "./data-home.mjs";
 
 /** Second wall after preload's reduced bridge: computer-controlling IPC answers only the local server's UI.
  * Declared before any handler registration (temporal dead zone). */

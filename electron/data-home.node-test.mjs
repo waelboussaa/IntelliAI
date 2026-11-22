@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, test } from "node:test";
 
 import { acquireDataDirLease } from "./data-dir-lease.mjs";
-import { DATA_DIR_NAME, defaultDataDir, isDataDirName, LEGACY_DATA_DIR_NAME, legacyInUse, migrateLegacyDataDir, resolveDataDir } from "./data-home.mjs";
+import { DATA_DIR_NAME, defaultDataDir, ensureDataHome, isDataDirName, LEGACY_DATA_DIR_NAME, legacyInUse, migrateLegacyDataDir, resolveDataDir } from "./data-home.mjs";
 import { LEGACY_USER_DATA_NAME, keepLegacyUserData, legacyUserDataDir } from "./user-data-home.mjs";
 
 const homes = [];
@@ -133,9 +133,33 @@ test("an old folder a running app or server holds is used as it is, not copied, 
 test("one process keeps one answer: the folder chosen first stays chosen for the whole run", () => {
   const home = tempHome();
   const legacy = legacyWith(home);
-  assert.equal(defaultDataDir(home, { ...quiet, inUse: () => true }), legacy);
-  assert.equal(defaultDataDir(home, quiet), legacy, "not switched to ~/.intelliai mid-run");
+  assert.equal(ensureDataHome(home, { ...quiet, inUse: () => true }), legacy);
+  assert.equal(ensureDataHome(home, quiet), legacy, "not switched to ~/.intelliai mid-run");
+  assert.equal(defaultDataDir(home), legacy, "readers in the same process see the same answer");
   assert.equal(existsSync(path.join(home, DATA_DIR_NAME)), false);
+});
+
+test("defaultDataDir only reads: it never copies, creates or writes, and points at the old folder until a start copies it", () => {
+  const home = tempHome();
+  const legacy = legacyWith(home);
+  const before = readdirSync(home).sort();
+  for (let i = 0; i < 3; i++) assert.equal(defaultDataDir(home), legacy);
+  assert.deepEqual(readdirSync(home).sort(), before, "no ~/.intelliai, no staging folder");
+  assert.equal(ensureDataHome(home, quiet), path.join(home, DATA_DIR_NAME), "the start copies");
+  assert.equal(defaultDataDir(home), path.join(home, DATA_DIR_NAME));
+  const fresh = tempHome();
+  assert.equal(defaultDataDir(fresh), path.join(fresh, DATA_DIR_NAME), "a new install: ~/.intelliai, still not created");
+  assert.deepEqual(readdirSync(fresh), []);
+});
+
+test("every start copies through ensureDataHome; nothing else in the app or server calls the copying functions", () => {
+  const read = (file) => readFileSync(new URL(file, import.meta.url), "utf8");
+  assert.match(read("./main.mjs"), /process\.env\.OMB_DATA_DIR \|\| ensureDataHome\(app\.getPath\("home"\)\)/);
+  const index = read("../server/index.ts");
+  assert.ok(index.indexOf('import "./server-data-home.ts";') < index.indexOf("./config.ts"), "the server's start runs before config.ts");
+  const cli = read("../server/openmausbot.ts");
+  assert.ok(cli.indexOf('import "./cli-data-home.ts";') < cli.indexOf('from "./cli.ts"'), "the CLI's start runs before cli.ts loads config.ts");
+  assert.doesNotMatch(read("../server/config.ts"), /ensureDataHome|migrateLegacyDataDir|resolveDataDir/);
 });
 
 test("Electron's profile: the pre-rename userData folder is kept where it exists, and a new install uses the new one", () => {
