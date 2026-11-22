@@ -89,7 +89,7 @@ describe("createTeamRoutines", () => {
     // A change to an existing routine that names no audience moves nothing.
     const change = { name: "Renamed" };
     expect(host.justMe(session(BOB), change, "r1")).toBe(change);
-    // Their own MausBot's are theirs already; a group chat's goal has the group chat's audience.
+    // Their own IntelliAI's are theirs already; a group chat's goal has the group chat's audience.
     const own = { botId: "bobs-mausbot", name: "Morning note" }, goal = { botId: "scout", groupId: "room", target: "room-goal", name: "Goal" };
     expect(host.justMe(session(BOB), own)).toBe(own);
     expect(host.justMe(session(BOB), goal)).toBe(goal);

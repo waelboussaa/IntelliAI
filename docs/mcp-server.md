@@ -1,7 +1,7 @@
-# OpenMausBot MCP server
+# IntelliAI MCP server
 
-The OpenMausBot desktop app includes a local stdio MCP server. It lets another MCP client coordinate your
-OpenMausBot team while the desktop app and its harness are running.
+The IntelliAI desktop app includes a local stdio MCP server. It lets another MCP client coordinate your
+IntelliAI team while the desktop app and its harness are running.
 
 ## What it can do
 
@@ -14,15 +14,15 @@ OpenMausBot team while the desktop app and its harness are running.
 The v1 server intentionally cannot approve requests, remember permission grants, delete data, import teams,
 change credentials, or control computer/VM lifecycle. Those actions stay in the human-facing app.
 
-## From the openmausbot command
+## From the intelliai command
 
-With the `openmausbot` npm package installed, the MCP client can run it
+With the `intelliai` npm package installed, the MCP client can run it
 directly; it serves the same tools:
 
 ```json
 {
   "mcpServers": {
-    "openmausbot": { "command": "openmausbot", "args": ["mcp"], "env": { "OMB_PORT": "8799" } }
+    "intelliai": { "command": "intelliai", "args": ["mcp"], "env": { "OMB_PORT": "8799" } }
   }
 }
 ```
@@ -32,14 +32,14 @@ The same operations are also commands of their own, for scripts and CI:
 
 ## From a source checkout
 
-Start OpenMausBot, then configure the MCP client to run:
+Start IntelliAI, then configure the MCP client to run:
 
 ```json
 {
   "mcpServers": {
-    "openmausbot": {
+    "intelliai": {
       "command": "pnpm",
-      "args": ["--dir", "/absolute/path/to/OpenMausBot", "mcp"]
+      "args": ["--dir", "/absolute/path/to/IntelliAI", "mcp"]
     }
   }
 }
@@ -48,11 +48,11 @@ Start OpenMausBot, then configure the MCP client to run:
 Packaged desktop builds require a paired session for tools that create,
 change, send, switch, interrupt, or run anything. Read-only tools work on
 loopback without one. A hosted or shared server with service loopback trust
-([self-hosting](self-hosting.md#loopback-trust-owner-or-service)) needs a
+(self-hosting) needs a
 session for almost every tool, reads included. To authorize an external MCP
 client:
 
-1. In OpenMausBot, open **Settings → Phone & devices**, press **Pair** and
+1. In IntelliAI, open **Settings → Phone & devices**, press **Pair** and
    reveal the one-time pairing code (keep the access at everything for tools
    that change settings).
 2. Exchange it locally (remove spaces from the displayed code):
@@ -76,8 +76,8 @@ client:
    ```
 
 The paired client appears under **Settings → Phone & devices** and can be
-revoked there (or with `openmausbot devices revoke ID` once you signed the
-terminal in with `openmausbot login`). Do not share the token or commit it to a repository.
+revoked there (or with `intelliai devices revoke ID` once you signed the
+terminal in with `intelliai login`). Do not share the token or commit it to a repository.
 
 ## From the installed desktop app
 
@@ -89,26 +89,26 @@ macOS example:
 ```json
 {
   "mcpServers": {
-    "openmausbot": {
-      "command": "/Applications/OpenMausBot.app/Contents/MacOS/OpenMausBot",
-      "args": ["/Applications/OpenMausBot.app/Contents/Resources/server/mcp-server.js"],
+    "intelliai": {
+      "command": "/Applications/IntelliAI.app/Contents/MacOS/IntelliAI",
+      "args": ["/Applications/IntelliAI.app/Contents/Resources/server/mcp-server.js"],
       "env": { "ELECTRON_RUN_AS_NODE": "1" }
     }
   }
 }
 ```
 
-On Windows, use the installed `OpenMausBot.exe` as `command`, the adjacent
+On Windows, use the installed `IntelliAI.exe` as `command`, the adjacent
 `resources\\server\\mcp-server.js` as the argument, and the same `ELECTRON_RUN_AS_NODE=1` environment value.
-The usual per-user install is under `%LOCALAPPDATA%\\Programs\\OpenMausBot`.
+The usual per-user install is under `%LOCALAPPDATA%\\Programs\\IntelliAI`.
 
-On Ubuntu `.deb` installs, the executable is normally `/opt/OpenMausBot/openmausbot` and the script is
-`/opt/OpenMausBot/resources/server/mcp-server.js`. Use the same environment value.
+On Ubuntu `.deb` installs, the executable is normally `/opt/IntelliAI/openmausbot` and the script is
+`/opt/IntelliAI/resources/server/mcp-server.js`. Use the same environment value.
 
 ## Connection discovery
 
-With no configuration, the MCP process probes OpenMausBot's three desktop ports (`8799`, `18799`, and `28799`)
-and accepts only a health response that identifies itself as OpenMausBot. This handles the desktop's normal
+With no configuration, the MCP process probes IntelliAI's three desktop ports (`8799`, `18799`, and `28799`)
+and accepts only a health response that identifies itself as IntelliAI. This handles the desktop's normal
 fallback when another local process already owns port 8799.
 
 Set `OMB_PORT` to force one local port, or `OPENMAUSBOT_URL` to use an explicit HTTP(S) origin. Plain HTTP is

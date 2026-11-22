@@ -13,7 +13,7 @@ import { hostTimeout } from "../../server/testing/host-timeout.ts";
 const DEPLOY = join(import.meta.dirname, "..", "..", "deploy");
 const RUNNER = join(DEPLOY, "update-runner.sh");
 const FAKE = join(import.meta.dirname, "fake-compose-docker.mjs");
-const REPO = "ghcr.io/milind-soni/openmausbot";
+const REPO = "ghcr.io/waelboussaa/intelliai";
 const posix = process.platform !== "win32";
 
 const id = (letter: string) => `sha256:${letter.repeat(64)}`;
@@ -42,8 +42,8 @@ function install(options: { stable?: Image; running?: Image; updater?: "real" | 
   const fake = join(root, "fake");
   const bin = join(root, "bin");
   const data = join(fake, "volumes", "deploy_data");
-  for (const dir of [bin, deploy, join(data, ".openmausbot"), join(state, "request"), join(state, "status")]) mkdirSync(dir, { recursive: true });
-  writeFileSync(join(data, ".openmausbot", "bots.json"), '[{"name":"Mira"}]');
+  for (const dir of [bin, deploy, join(data, ".intelliai"), join(state, "request"), join(state, "status")]) mkdirSync(dir, { recursive: true });
+  writeFileSync(join(data, ".intelliai", "bots.json"), '[{"name":"Mira"}]');
   writeFileSync(join(deploy, "docker-compose.yml"), "services: {}\n");
   writeFileSync(join(deploy, ".env"), "DOMAIN=maus.example.test\n");
   const argv = join(root, "update-sh-argv");

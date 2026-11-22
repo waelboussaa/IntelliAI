@@ -1,6 +1,7 @@
 // Many client workspaces on one Linux server, each its own OS user and `openmausbot@<slug>` service. This module only plans:
 // it renders files and fixed argument lists as steps, and never builds a shell command string.
 import { posix } from "node:path";
+import { DATA_DIR_NAME } from "../electron/data-home.mjs";
 
 const { join } = posix;
 
@@ -116,7 +117,7 @@ export function workspaceHome(layout: FleetLayout, slug: string): string {
 }
 
 export function workspaceDataDir(layout: FleetLayout, slug: string): string {
-  return join(workspaceHome(layout, slug), ".openmausbot");
+  return posix.join(workspaceHome(layout, slug), DATA_DIR_NAME);
 }
 
 export function assertSlug(slug: string): void {
@@ -473,10 +474,14 @@ export function deletePlan(input: { registry: FleetRegistry; slug: string; keepD
   };
 }
 
+export const FLEET_UPGRADE_UNAVAILABLE = "Upgrading the fleet from npm is not available in IntelliAI: install the new release on this server by hand, then restart each workspace.";
+const FLEET_UPGRADE_FROM_NPM = false as boolean;
+
 export function upgradePlan(input: { registry: FleetRegistry }): FleetStep[] {
+  // IntelliAI is not published on npm, and "openmausbot" there is the upstream project's: an upgrade never installs from npm.
+  if (FLEET_UPGRADE_FROM_NPM === false) throw new Error(FLEET_UPGRADE_UNAVAILABLE);
   const running = Object.values(input.registry.workspaces).filter((workspace) => workspace.status === "running").sort((a, b) => a.slug.localeCompare(b.slug));
   return [
-    { kind: "run", argv: ["npm", "install", "-g", "openmausbot@latest"], why: "install the release every workspace runs from" },
     ...running.map((workspace) => ({ kind: "run" as const, argv: ["systemctl", "restart", `openmausbot@${workspace.slug}.service`], why: `restart ${workspace.slug} on the new release` })),
     ...running.map((workspace) => ({ kind: "health" as const, url: `http://127.0.0.1:${workspace.port}/api/health`, why: `wait for ${workspace.slug}` })),
   ];

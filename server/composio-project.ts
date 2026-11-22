@@ -98,7 +98,7 @@ export interface AuthConfigChoice {
 }
 
 export interface ProjectAuthConfigs {
-  /** Toolkit -> the config OpenMausBot uses for it: the one a bot named while it stays usable, else the most recently created. */
+  /** Toolkit -> the config IntelliAI uses for it: the one a bot named while it stays usable, else the most recently created. */
   choices: Record<string, AuthConfigChoice>;
   /** The choices a Session can name now, being on for Tool Router. */
   configs: AuthConfigMap;

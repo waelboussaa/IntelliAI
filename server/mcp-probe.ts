@@ -234,7 +234,7 @@ async function probeRemoteMcpServer(
 
 const INITIALIZE = { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "IntelliAI", version: "probe" } };
 
-/** Always reaped, never inherits OpenMaus credentials. */
+/** Always reaped, never inherits IntelliAI credentials. */
 function probeStdioMcpServer(
   server: StoredStdioMcpServer,
   timeoutMs: number,

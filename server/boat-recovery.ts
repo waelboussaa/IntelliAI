@@ -571,7 +571,7 @@ export function createBoatRecovery(deps: BoatRecoveryDeps) {
 
   /** A computer woken, created or restarted for a turn that did not answer in the wake's patience: restarted (its files
    * kept) and waited for again, then set aside only if every condition holds. Otherwise left as it is, and the turn's
-   * claim fails as a passing failure that says MausBot keeps trying, which the background recovery then does. */
+   * claim fails as a passing failure that says IntelliAI keeps trying, which the background recovery then does. */
   async function wakeTimedOut(owner: string, boxId: string, ctx: WakeTimeoutContext = {}): Promise<WakeTimeoutOutcome> {
     const outcome = await wakeTimedOutOnce(owner, boxId, ctx);
     if (outcome.kind === "kept" && eligible(owner) && !retired.has(boxId)) followUp(owner, boxId);

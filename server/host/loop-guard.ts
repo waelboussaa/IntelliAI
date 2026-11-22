@@ -145,7 +145,7 @@ function quoted(call: CountedCall): string {
   return `“${quoteInNote(`${call.tool}: ${call.args}`, CALL_QUOTE_MAX).replace(/[“”]/g, '"')}”`;
 }
 
-/** Opened as `[OpenMausBot …]`, which model-written text cannot open, and never carrying what the command printed. */
+/** Opened as `[IntelliAI …]`, which model-written text cannot open, and never carrying what the command printed. */
 function loopNote(call: string, streak: number): string {
   return `[IntelliAI: this exact call has failed the same way ${streak} times in a row: ${call}. Change approach, or stop and report what is blocking.]`;
 }

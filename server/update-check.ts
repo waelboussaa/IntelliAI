@@ -42,7 +42,8 @@ export function updateCommand(install: InstallKind, target?: { version: string; 
     case "docker": return { command: `git pull && ./update.sh${version}`, restart: false };
     case "podman-service": return { command: `${podmanServiceDir(env)}/update.sh${version}`, restart: false };
     case "podman": return { command: "git pull && cd deploy/podman && PODMAN_COMPOSE_PROVIDER=podman-compose podman compose --env-file .env -f compose.yaml up -d --build", restart: false };
-    case "npm": return { command: `npm install -g openmausbot@${target?.version ?? "latest"}`, restart: true };
+    // IntelliAI is not published on npm, and "openmausbot" there is the upstream project's: no install command to print.
+    case "npm": return undefined;
     case "git": return { command: "git pull && pnpm install", restart: true };
     default: return undefined;
   }

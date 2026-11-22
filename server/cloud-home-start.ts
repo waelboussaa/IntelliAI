@@ -55,7 +55,7 @@ export function edgeHold(raw: string | undefined): string {
   return match && Number(match[1]) <= 120 ? `${Number(match[1])}s` : "0s";
 }
 
-/** How a home on its owner's server is reached (docs/cloud-pro.md, "On your own server"); never set on Fly. */
+/** How a home on its owner's server is reached (the upstream Cloud design, "On your own server"); never set on Fly. */
 export const OWN_SERVER_EDGE_KEYS = ["OMB_CLOUD_EDGE_TLS", "OMB_CLOUD_TRUSTED_PROXIES", "OMB_CLOUD_CLIENT_IP_HEADER", "OMB_CLOUD_TUNNEL_TOKEN"] as const;
 const EDGE_CONFIG_DIR = "/app/cloud";
 export const EDGE_ROUTES_FILE = "edge-routes.caddy";
@@ -185,7 +185,7 @@ export function tunnelCommand(bin: string, token: string): { command: string; ar
 
 /** The server's data directory on the volume. */
 export function cloudHomeDataDir(env: NodeJS.ProcessEnv, home: string): string {
-  return env.OMB_DATA_DIR || posix.join(home, ".openmausbot");
+  return env.OMB_DATA_DIR || posix.join(home, ".intelliai");
 }
 
 /** flock(1)'s exit status when another process holds the lock (its --conflict-exit-code). */
@@ -394,7 +394,7 @@ export function startCloudHome(processEnv: NodeJS.ProcessEnv = process.env) {
   const home = processEnv.HOME || "/data";
   const env = root ? { ...processEnv, ...readCloudSecretsFile(home) } : processEnv;
   const config = cloudHomeConfiguration(env);
-  if (!config) throw new Error("This image runs a My Cloud machine for IntelliAI Cloud; set its boot contract (docs/cloud-pro.md).");
+  if (!config) throw new Error("This image runs a My Cloud machine for IntelliAI Cloud; set its boot contract (the upstream Cloud design).");
   // Linux hands orphans to process 1, and Node waits only for the children it started.
   if (process.pid === 1) console.warn("cloud home: this supervisor is process 1, so nothing collects the processes bots leave behind and they pile up as zombies. Keep the image's entrypoint (tini), or start the container with --init.");
   // Logged here once: the server child never sees what they are about.

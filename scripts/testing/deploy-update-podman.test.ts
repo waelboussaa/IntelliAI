@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 const SCRIPT = join(import.meta.dirname, "..", "..", "deploy", "update.sh");
 const FAKE = join(import.meta.dirname, "fake-compose-docker.mjs");
-const REPO = "ghcr.io/milind-soni/openmausbot";
+const REPO = "ghcr.io/waelboussaa/intelliai";
 const posix = process.platform !== "win32";
 
 const id = (letter: string) => `sha256:${letter.repeat(64)}`;
@@ -46,8 +46,8 @@ function install(target: Record<string, unknown> = {}, extra: Record<string, unk
   mkdirSync(join(root, "bin"));
   mkdirSync(home, { recursive: true });
   mkdirSync(join(root, "config", "containers", "systemd"), { recursive: true });
-  mkdirSync(join(data, ".openmausbot"), { recursive: true });
-  writeFileSync(join(data, ".openmausbot", "bots.json"), '[{"name":"Mira"}]');
+  mkdirSync(join(data, ".intelliai"), { recursive: true });
+  writeFileSync(join(data, ".intelliai", "bots.json"), '[{"name":"Mira"}]');
   writeFileSync(join(data, "started-by.txt"), "0.1.150\n");
   copyFileSync(SCRIPT, join(home, "update.sh"));
   writeFileSync(join(home, ".env"), `OMB_IMAGE=${OLD.refs[1]}\n`, { mode: 0o600 });
