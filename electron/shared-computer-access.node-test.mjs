@@ -532,11 +532,11 @@ test("a protected directory spelled in another case is still refused", async t =
   await writeFile(path.join(dir, "IntelliAI", "credentials.bin"), "credential blob");
   grant.protectedPaths = [path.join(dir, "IntelliAI")];
   folder.write = true;
-  await assert.rejects(run({ action: "read_file", path: "OpenMausBot/credentials.bin" }), /Desktop credentials/);
-  await assert.rejects(run({ action: "read_file", path: "openmausbot/credentials.bin" }), /Desktop credentials/);
-  await assert.rejects(run({ action: "read_file", path: "OPENMAUSBOT/credentials.bin" }), /Desktop credentials/);
-  await assert.rejects(run({ action: "list_files", path: "openmausbot" }), /Desktop credentials/);
-  await assert.rejects(run({ action: "write_file", path: "openmausbot/computer-sharing.json", content: "{}" }), /sharing settings/);
+  await assert.rejects(run({ action: "read_file", path: "IntelliAI/credentials.bin" }), /Desktop credentials/);
+  await assert.rejects(run({ action: "read_file", path: "intelliai/credentials.bin" }), /Desktop credentials/);
+  await assert.rejects(run({ action: "read_file", path: "INTELLIAI/credentials.bin" }), /Desktop credentials/);
+  await assert.rejects(run({ action: "list_files", path: "intelliai" }), /Desktop credentials/);
+  await assert.rejects(run({ action: "write_file", path: "intelliai/computer-sharing.json", content: "{}" }), /sharing settings/);
 });
 
 test("a protected directory spelled in another Unicode normalization is still refused", async t => {
