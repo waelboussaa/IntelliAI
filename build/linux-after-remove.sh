@@ -19,23 +19,29 @@ if [ -n "${OPENMAUSBOT_POSTINSTALL_TEST_ROOT:-}" ]; then
   APPARMOR_PARSER=$TEST_ROOT/test-system/apparmor_parser
   APPARMOR_STATUS=$TEST_ROOT/test-system/apparmor_status
   APPARMOR_PROFILES=$TEST_ROOT/test-system/apparmor-profiles
+  BIN_DIR=$TEST_ROOT/test-system/bin
+  COMMAND_TARGET=$TEST_ROOT/intelliai
+  UPDATE_ALTERNATIVES=""
+  if [ -x "$TEST_ROOT/test-system/update-alternatives" ]; then UPDATE_ALTERNATIVES=$TEST_ROOT/test-system/update-alternatives; fi
   TEST_MODE=1
 else
   APPARMOR_DIR=/etc/apparmor.d
   APPARMOR_PARSER=/sbin/apparmor_parser
   APPARMOR_STATUS=/sbin/apparmor_status
   APPARMOR_PROFILES=/sys/kernel/security/apparmor/profiles
+  BIN_DIR=/usr/bin
+  COMMAND_TARGET=/opt/IntelliAI/intelliai
+  UPDATE_ALTERNATIVES="$(command -v update-alternatives || true)"
   TEST_MODE=0
 fi
 
-# Preserve electron-builder's cleanup of the exact legacy launcher. Never
-# remove an unrelated file that now happens to use the same command name.
-if [ "$TEST_MODE" -eq 0 ]; then
-  if command -v update-alternatives >/dev/null 2>&1; then
-    update-alternatives --remove intelliai /opt/IntelliAI/intelliai
-  elif [ -L /usr/bin/intelliai ] && [ "$(readlink /usr/bin/intelliai)" = /opt/IntelliAI/intelliai ]; then
-    rm -- /usr/bin/intelliai
-  fi
+# Remove the `intelliai` command the postinst added. Never remove an unrelated
+# file that now happens to use the same command name.
+if [ -n "$UPDATE_ALTERNATIVES" ]; then
+  "$UPDATE_ALTERNATIVES" --remove intelliai "$COMMAND_TARGET" || true
+fi
+if [ -L "$BIN_DIR/intelliai" ] && [ "$(readlink -- "$BIN_DIR/intelliai")" = "$COMMAND_TARGET" ]; then
+  rm -- "$BIN_DIR/intelliai"
 fi
 
 profile=$APPARMOR_DIR/intelliai-browser
