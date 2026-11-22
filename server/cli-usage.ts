@@ -39,7 +39,7 @@ export const HEADLESS_USAGE = `Drive a running workspace (scripts, CI, other age
   progress goes to stderr (--quiet drops it). Exit: 0 done, 1 failed, 2 usage, 4 needs login, 5 not allowed,
   6 busy, 7 not found. intelliai help VERB for the details.`;
 
-/** The usage text, its commands written the way this CLI was started (`npx intelliai …`, or `intelliai …`). */
+/** The usage text, its commands written the way this CLI was started (`intelliai …`, `pnpm omb …` or the Docker form). */
 export function usage(prefix = "intelliai"): string {
   return USAGE.split("\n").map((line) => line.replace(/^(\s+)intelliai(?= )/, `$1${prefix}`)).join("\n");
 }

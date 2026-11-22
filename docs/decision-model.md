@@ -226,8 +226,8 @@ The log stays on this machine: workspace backups leave it out.
   `baseUrl`, and only for the requests the relay accepts: room routing, inbox
   triage, a bot's own `decide` call and the key check, plus extraction for inbox
   reading, a bot's own `extract` call and the extraction key check (other jobs
-  need a key of the person's own). Settings says **Included with your Cloud
-  plan**, and the master switch is on until someone switches it off. A Jev or
+  need a key of the person's own). Settings says
+  **Included with your Cloud plan**, and the master switch is on until someone switches it off. A Jev or
   Workers AI key saved here wins for decisions (for reading, only a Workers AI
   key does); clearing it falls back to the included decisions. For decisions the
   relay speaks Jev's API only, so the included decisions are Jev's, and they

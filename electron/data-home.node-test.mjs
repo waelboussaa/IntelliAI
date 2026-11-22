@@ -4,7 +4,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, test } from "node:test";
 
-import { DATA_DIR_NAME, defaultDataDir, isDataDirName, LEGACY_DATA_DIR_NAME, migrateLegacyDataDir } from "./data-home.mjs";
+import { acquireDataDirLease } from "./data-dir-lease.mjs";
+import { DATA_DIR_NAME, defaultDataDir, isDataDirName, LEGACY_DATA_DIR_NAME, legacyInUse, migrateLegacyDataDir, resolveDataDir } from "./data-home.mjs";
+import { LEGACY_USER_DATA_NAME, keepLegacyUserData, legacyUserDataDir } from "./user-data-home.mjs";
 
 const homes = [];
 afterEach(() => { for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true }); });
@@ -83,4 +85,85 @@ test("copies the folders named after the legacy one too (a clean workspace, prof
     assert.equal(readFileSync(path.join(home, `${LEGACY_DATA_DIR_NAME}${suffix}`, "marker.txt"), "utf8"), `${LEGACY_DATA_DIR_NAME}${suffix}`);
   }
   assert.equal(existsSync(path.join(home, ".intelliai-not-a-folder")), false);
+});
+
+const legacyWith = (home) => {
+  const legacy = path.join(home, LEGACY_DATA_DIR_NAME);
+  mkdirSync(path.join(legacy, "bots"), { recursive: true });
+  writeFileSync(path.join(legacy, "config.json"), '{"theme":"dark"}');
+  writeFileSync(path.join(legacy, "bots", "a.json"), "bot a");
+  return legacy;
+};
+
+test("a failed copy leaves no ~/.intelliai, runs this time on the old folder, and the next start copies it", () => {
+  const home = tempHome();
+  const legacy = legacyWith(home);
+  const before = tree(legacy);
+  const lines = [];
+  const failing = () => { throw new Error("disk full"); };
+  assert.equal(resolveDataDir(home, { log: (line) => lines.push(line), copy: failing }), legacy);
+  assert.equal(existsSync(path.join(home, DATA_DIR_NAME)), false, "no empty ~/.intelliai for the app to start fresh in");
+  assert.deepEqual(readdirSync(home).filter((name) => name.includes("migrating")), [], "no staging folder left behind");
+  assert.match(lines.join("\n"), /using the old folder this time and trying again on the next start/);
+  assert.deepEqual(tree(legacy), before);
+  assert.equal(resolveDataDir(home, quiet), path.join(home, DATA_DIR_NAME), "the next start copies it");
+  assert.deepEqual(tree(path.join(home, DATA_DIR_NAME)), before);
+});
+
+test("an old folder a running app or server holds is used as it is, not copied, and copied once it is free", () => {
+  const home = tempHome();
+  const legacy = legacyWith(home);
+  const lease = acquireDataDirLease(legacy);
+  try {
+    assert.equal(legacyInUse(legacy), true);
+    const lines = [];
+    assert.equal(resolveDataDir(home, { log: (line) => lines.push(line) }), legacy);
+    assert.equal(migrateLegacyDataDir(home, quiet), false);
+    assert.equal(existsSync(path.join(home, DATA_DIR_NAME)), false);
+    assert.match(lines.join("\n"), /in use by a running copy/);
+  } finally {
+    lease.release();
+  }
+  assert.equal(legacyInUse(legacy), false);
+  assert.equal(resolveDataDir(home, quiet), path.join(home, DATA_DIR_NAME));
+  assert.equal(readFileSync(path.join(home, DATA_DIR_NAME, "config.json"), "utf8"), '{"theme":"dark"}');
+  assert.equal(existsSync(path.join(home, DATA_DIR_NAME, "openmausbot-server.lease")), false, "the lease itself is never copied");
+});
+
+test("one process keeps one answer: the folder chosen first stays chosen for the whole run", () => {
+  const home = tempHome();
+  const legacy = legacyWith(home);
+  assert.equal(defaultDataDir(home, { ...quiet, inUse: () => true }), legacy);
+  assert.equal(defaultDataDir(home, quiet), legacy, "not switched to ~/.intelliai mid-run");
+  assert.equal(existsSync(path.join(home, DATA_DIR_NAME)), false);
+});
+
+test("Electron's profile: the pre-rename userData folder is kept where it exists, and a new install uses the new one", () => {
+  const appData = tempHome();
+  const fresh = path.join(appData, "intelliai");
+  assert.equal(LEGACY_USER_DATA_NAME, "openmausbot");
+  assert.equal(legacyUserDataDir({ appData, current: fresh }), null, "no old profile: nothing to keep");
+  const old = path.join(appData, "openmausbot");
+  mkdirSync(old);
+  for (const [name, body] of [["credentials.bin", "sealed"], ["Local State", '{"os_crypt":{"encrypted_key":"k"}}'], ["window-state.json", "{}"]]) writeFileSync(path.join(old, name), body);
+  mkdirSync(path.join(old, "Local Storage", "leveldb"), { recursive: true });
+  writeFileSync(path.join(old, "Local Storage", "leveldb", "000003.log"), "omb-language=fr");
+  const before = tree(old);
+  const paths = { appData, userData: fresh };
+  const app = { getPath: (name) => paths[name], setPath: (name, value) => { paths[name] = value; } };
+  assert.equal(keepLegacyUserData(app), old);
+  assert.equal(paths.userData, old, "credentials.bin stays next to the Local State key that decrypts it");
+  assert.deepEqual(tree(old), before, "nothing in the old profile is changed");
+  assert.equal(existsSync(fresh), false, "no second profile is made");
+  assert.equal(keepLegacyUserData(app), null, "already in use: nothing to do");
+  writeFileSync(path.join(appData, "file-not-folder"), "");
+  assert.equal(legacyUserDataDir({ appData: path.join(appData, "file-not-folder"), current: fresh }), null);
+});
+
+test("main.mjs settles userData right after the network guard, before any module that reads it", () => {
+  const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.deepEqual(main.split("\n").slice(0, 2), ['import "./local-only-guard.mjs";', 'import "./user-data-early.mjs";']);
+  assert.doesNotMatch(readFileSync(new URL("./local-only-guard.mjs", import.meta.url), "utf8"), /userData/);
+  const early = readFileSync(new URL("./user-data-early.mjs", import.meta.url), "utf8");
+  assert.match(early, /keepLegacyUserData\(app\)/);
 });

@@ -66,7 +66,7 @@ import {
   type TunnelAccount,
   type TunnelRecovery,
 } from "./tunnel.ts";
-import { DATA_DIR_NAME, defaultDataDir } from "../electron/data-home.mjs";
+import { defaultDataDir } from "../electron/data-home.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -959,7 +959,7 @@ export async function runOnboardingCommand(
     }
     if (options.command === "setup") {
       io.log(`\nAll set. Start with: ${cliPrefix()}`);
-      if (options.dataDir !== join(homedir(), DATA_DIR_NAME) || options.port !== 8799) {
+      if (options.dataDir !== defaultDataDir(homedir()) || options.port !== 8799) {
         io.log(`Use the same --data-dir (${options.dataDir}) and --port (${options.port}) options when starting.`);
       }
       return 0;

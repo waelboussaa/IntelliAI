@@ -1,4 +1,5 @@
 import "./local-only-guard.mjs";
+import "./user-data-early.mjs";
 import { LOCAL_ONLY } from "./edition.mjs";
 import { LocalOnlyError } from "./local-only.mjs";
 import { launchRecord } from "./launch-record-main.mjs"; import { app, autoUpdater as nativeAutoUpdater, BrowserWindow, Tray, WebContentsView, clipboard, desktopCapturer, dialog, globalShortcut, ipcMain, Menu, nativeImage, Notification, net, powerMonitor, powerSaveBlocker, safeStorage, screen, session, shell, systemPreferences, utilityProcess, nativeTheme } from "electron";
