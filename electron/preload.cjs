@@ -300,6 +300,14 @@ const bridge = {
     wakeState: () => ipcRenderer.invoke("routines:wake-state"),
     keepAwake: (enabled) => ipcRenderer.invoke("routines:keep-awake", enabled),
   },
+  /** The optional IntelliAI account. The bearer token stays in the main process; the page sees only status. */
+  intelliaiAccount: {
+    state: () => ipcRenderer.invoke("intelliai-account:state"),
+    refresh: () => ipcRenderer.invoke("intelliai-account:refresh"),
+    requestCode: (email) => ipcRenderer.invoke("intelliai-account:request-code", email),
+    verifyCode: (email, code) => ipcRenderer.invoke("intelliai-account:verify-code", email, code),
+    signOut: () => ipcRenderer.invoke("intelliai-account:sign-out"),
+  },
   /** Secrets stay in the main process; the renderer sees only status and narrow actions. */
   companionAccount: {
     state: () => ipcRenderer.invoke("companion-account:state"),

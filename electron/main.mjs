@@ -83,6 +83,7 @@ import {
 import { isKnownSkin, skinChrome } from "./skin-overlay.cjs";
 import { installCredentialStoreIpc, readSecureCredentials } from "./secure-credentials.mjs";
 import { createControlPlaneClient } from "./control-plane-client.mjs";
+import { createIntelliAIAccount, intelliaiAccountsURL } from "./intelliai-account.mjs";
 import {
   companionAccountCleanupPending, companionTunnelRetired,
   createCompanionAccountService,
@@ -718,6 +719,18 @@ function installationDisplayName() {
     .join("")
     .trim();
   return hostname.slice(0, 80) || "This computer";
+}
+
+let intelliaiAccount = null;
+function ensureIntelliAIAccount() {
+  intelliaiAccount ??= createIntelliAIAccount({
+    baseURL: intelliaiAccountsURL(),
+    readCredentials: () => secureCredentialState?.read() ?? secureCredentials,
+    updateCredentials: (derive) => updateSecureCredentialDocument(derive),
+    appVersion: app.getVersion(),
+    os: `${process.platform} ${os.release()}`,
+  });
+  return intelliaiAccount;
 }
 
 function ensureCompanionAccountService() {
@@ -2445,6 +2458,11 @@ ipcMain.handle("desktop-remote:disconnect", localOnly("desktop-remote:disconnect
 }));
 
 // Auth and connector credentials never cross this boundary.
+ipcMain.handle("intelliai-account:state", () => ensureIntelliAIAccount().state());
+ipcMain.handle("intelliai-account:refresh", () => ensureIntelliAIAccount().refresh());
+ipcMain.handle("intelliai-account:request-code", (event, email) => { requireMainWindowSender(event); return ensureIntelliAIAccount().requestCode(email); });
+ipcMain.handle("intelliai-account:verify-code", (event, email, code) => { requireMainWindowSender(event); return ensureIntelliAIAccount().verifyCode(email, code); });
+ipcMain.handle("intelliai-account:sign-out", (event) => { requireMainWindowSender(event); return ensureIntelliAIAccount().signOut(); });
 ipcMain.handle("companion-account:state", localOnly("companion-account:state", () => ensureCompanionAccountService().state()));
 ipcMain.handle("companion-account:request-code", localOnly("companion-account:request-code", (_event, email) =>
   ensureCompanionAccountService().requestCode(email),

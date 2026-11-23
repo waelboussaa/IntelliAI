@@ -313,6 +313,8 @@ const __APP_VERSION__: string;
         wakeState(): Promise<DesktopRoutineWake>;
         keepAwake(enabled: boolean): Promise<DesktopRoutineWake>;
       };
+      /** The optional IntelliAI account; the bearer token stays in the main process. */
+      intelliaiAccount?: import("../components/IntelliAIAccountCard").IntelliAIAccountBridge;
       companionAccount?: {
         state(): Promise<CompanionAccountState>;
         requestCode(email: string): Promise<CompanionAccountState>;
