@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, test } from "node:test";
 
 import { acquireDataDirLease } from "./data-dir-lease.mjs";
 import { DATA_DIR_NAME, defaultDataDir, ensureDataHome, isDataDirName, LEGACY_DATA_DIR_NAME, legacyInUse, migrateLegacyDataDir, resolveDataDir } from "./data-home.mjs";
-import { LEGACY_USER_DATA_NAME, keepLegacyUserData, legacyUserDataDir } from "./user-data-home.mjs";
+import { LEGACY_USER_DATA_NAME, keepLegacyUserData, legacyUserDataDir, stopForMissingProfile } from "./user-data-home.mjs";
 
 const homes = [];
 afterEach(() => { for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true }); });
@@ -133,33 +133,107 @@ test("an old folder a running app or server holds is used as it is, not copied, 
 test("one process keeps one answer: the folder chosen first stays chosen for the whole run", () => {
   const home = tempHome();
   const legacy = legacyWith(home);
-  assert.equal(ensureDataHome(home, { ...quiet, inUse: () => true }), legacy);
-  assert.equal(ensureDataHome(home, quiet), legacy, "not switched to ~/.intelliai mid-run");
+  assert.equal(ensureDataHome(home), legacy);
+  mkdirSync(path.join(home, DATA_DIR_NAME));
+  assert.equal(ensureDataHome(home), legacy, "not switched to ~/.intelliai mid-run");
   assert.equal(defaultDataDir(home), legacy, "readers in the same process see the same answer");
-  assert.equal(existsSync(path.join(home, DATA_DIR_NAME)), false);
 });
 
-test("defaultDataDir only reads: it never copies, creates or writes, and points at the old folder until a start copies it", () => {
+test("a start uses the folder that is there: old only, both, or neither, and writes nothing", () => {
+  const old = tempHome();
+  const legacy = legacyWith(old);
+  const before = tree(old);
+  assert.equal(ensureDataHome(old), legacy, "an install from before the rename keeps its folder");
+  assert.deepEqual(tree(old), before);
+  assert.deepEqual(readdirSync(old), [LEGACY_DATA_DIR_NAME], "no ~/.intelliai, no staging folder");
+
+  const both = tempHome();
+  legacyWith(both);
+  mkdirSync(path.join(both, DATA_DIR_NAME));
+  assert.equal(ensureDataHome(both), path.join(both, DATA_DIR_NAME));
+
+  const neither = tempHome();
+  assert.equal(ensureDataHome(neither), path.join(neither, DATA_DIR_NAME));
+  assert.deepEqual(readdirSync(neither), [], "made by whoever writes first");
+});
+
+test("a start uses an old folder that holds a junction, or that a running copy holds, as it is", () => {
+  const home = tempHome();
+  const legacy = legacyWith(home);
+  const outside = path.join(tempHome(), "skills");
+  mkdirSync(outside);
+  symlinkSync(outside, path.join(legacy, "bots", "skills"), "junction");
+  const lease = acquireDataDirLease(legacy);
+  try {
+    assert.equal(ensureDataHome(home), legacy);
+  } finally {
+    lease.release();
+  }
+  assert.ok(lstatSync(path.join(legacy, "bots", "skills")).isSymbolicLink());
+  assert.deepEqual(readdirSync(home), [LEGACY_DATA_DIR_NAME]);
+});
+
+test("an old folder that is a link is used through it, also while its target is missing, and nothing is created", () => {
+  const home = tempHome(), drive = tempHome();
+  const moved = legacyWith(drive);
+  const link = path.join(home, LEGACY_DATA_DIR_NAME);
+  symlinkSync(moved, link, "junction");
+  assert.equal(ensureDataHome(home), link);
+  assert.equal(readFileSync(path.join(link, "config.json"), "utf8"), '{"theme":"dark"}');
+  assert.deepEqual(readdirSync(home), [LEGACY_DATA_DIR_NAME]);
+
+  const unplugged = tempHome(), gone = tempHome();
+  const dangling = path.join(unplugged, LEGACY_DATA_DIR_NAME);
+  symlinkSync(path.join(gone, "data"), dangling, "junction");
+  assert.equal(ensureDataHome(unplugged), dangling);
+  assert.throws(() => acquireDataDirLease(dangling), /cannot create its data directory/, "the desktop's first step fails and says so");
+  // What an older folder name is renamed over, if anything: never the link.
+  const older = path.join(unplugged, ".opengrokbot");
+  mkdirSync(older);
+  writeFileSync(path.join(older, "keep.txt"), "keep");
+  assert.throws(() => acquireDataDirLease(dangling, { legacyDataDir: older }), /cannot create its data directory/);
+  assert.equal(readFileSync(path.join(older, "keep.txt"), "utf8"), "keep");
+  assert.ok(lstatSync(dangling).isSymbolicLink());
+  assert.deepEqual(readdirSync(unplugged).sort(), [".opengrokbot", LEGACY_DATA_DIR_NAME].sort());
+  assert.deepEqual(readdirSync(gone), [], "nothing is created where the link points");
+
+  const file = tempHome();
+  writeFileSync(path.join(file, LEGACY_DATA_DIR_NAME), "not a folder");
+  assert.equal(ensureDataHome(file), path.join(file, DATA_DIR_NAME));
+});
+
+test("defaultDataDir only reads: it never copies, creates or writes", () => {
   const home = tempHome();
   const legacy = legacyWith(home);
   const before = readdirSync(home).sort();
   for (let i = 0; i < 3; i++) assert.equal(defaultDataDir(home), legacy);
   assert.deepEqual(readdirSync(home).sort(), before, "no ~/.intelliai, no staging folder");
-  assert.equal(ensureDataHome(home, quiet), path.join(home, DATA_DIR_NAME), "the start copies");
-  assert.equal(defaultDataDir(home), path.join(home, DATA_DIR_NAME));
+  assert.equal(ensureDataHome(home), legacy, "a start does not copy either");
+  assert.deepEqual(readdirSync(home).sort(), before);
   const fresh = tempHome();
   assert.equal(defaultDataDir(fresh), path.join(fresh, DATA_DIR_NAME), "a new install: ~/.intelliai, still not created");
   assert.deepEqual(readdirSync(fresh), []);
 });
 
-test("every start copies through ensureDataHome; nothing else in the app or server calls the copying functions", () => {
+test("every start chooses through ensureDataHome, and nothing in the app or server calls the copying functions", () => {
   const read = (file) => readFileSync(new URL(file, import.meta.url), "utf8");
   assert.match(read("./main.mjs"), /process\.env\.OMB_DATA_DIR \|\| ensureDataHome\(app\.getPath\("home"\)\)/);
   const index = read("../server/index.ts");
   assert.ok(index.indexOf('import "./server-data-home.ts";') < index.indexOf("./config.ts"), "the server's start runs before config.ts");
   const cli = read("../server/openmausbot.ts");
   assert.ok(cli.indexOf('import "./cli-data-home.ts";') < cli.indexOf('from "./cli.ts"'), "the CLI's start runs before cli.ts loads config.ts");
-  assert.doesNotMatch(read("../server/config.ts"), /ensureDataHome|migrateLegacyDataDir|resolveDataDir/);
+  assert.match(read("../server/data-home-start.ts"), /ensureDataHome\(home\(\)\)/);
+  assert.match(read("../server/server-launcher.ts"), /process\.env\.OMB_DATA_DIR \|\| ensureDataHome\(homedir\(\)\)/);
+  assert.match(read("./data-home.mjs"), /chosen\.set\(key, defaultDataDir\(home\)\)/);
+  const callers = [];
+  for (const dir of ["./", "../server/"]) {
+    const root = new URL(dir, import.meta.url);
+    for (const name of readdirSync(root, { recursive: true })) {
+      if (!/\.(?:mjs|cjs|ts)$/.test(name) || /test\.|node_modules|data-home\.mjs$/.test(name)) continue;
+      if (/migrateLegacyDataDir|resolveDataDir\(/.test(readFileSync(new URL(name.replaceAll("\\", "/"), root), "utf8"))) callers.push(dir + name);
+    }
+  }
+  assert.deepEqual(callers, []);
 });
 
 test("Electron's profile: the pre-rename userData folder is kept where it exists, and a new install uses the new one", () => {
@@ -184,10 +258,71 @@ test("Electron's profile: the pre-rename userData folder is kept where it exists
   assert.equal(legacyUserDataDir({ appData: path.join(appData, "file-not-folder"), current: fresh }), null);
 });
 
+/** A fake Electron app and dialog over `appData`, recording what a start does. */
+function fakeStart(appData) {
+  const paths = { appData, userData: path.join(appData, "intelliai") }, did = { set: [], boxes: [], exits: [], logged: [] };
+  const app = { getPath: (name) => paths[name], setPath: (name, value) => { paths[name] = value; did.set.push(value); }, exit: (code) => did.exits.push(code) };
+  const dialog = { showErrorBox: (...args) => did.boxes.push(args) };
+  // As user-data-early.mjs starts.
+  const start = (argv = ["IntelliAI.exe"]) => {
+    if (!stopForMissingProfile(app, dialog, { argv, log: (line) => did.logged.push(line) })) keepLegacyUserData(app);
+  };
+  return { start, did };
+}
+
+test("a pre-rename profile that is a link is used through it", () => {
+  const appData = tempHome(), drive = tempHome();
+  writeFileSync(path.join(drive, "credentials.bin"), "sealed");
+  symlinkSync(drive, path.join(appData, "openmausbot"), "junction");
+  const { start, did } = fakeStart(appData);
+  start();
+  assert.deepEqual(did, { set: [path.join(appData, "openmausbot")], boxes: [], exits: [], logged: [] });
+  assert.equal(readFileSync(path.join(did.set[0], "credentials.bin"), "utf8"), "sealed");
+  assert.deepEqual(readdirSync(appData), ["openmausbot"], "no second profile");
+});
+
+test("a profile link whose drive is missing stops the start, with a message, and makes no profile", () => {
+  const appData = tempHome(), drive = tempHome();
+  const link = path.join(appData, "openmausbot");
+  symlinkSync(path.join(drive, "profile"), link, "junction");
+  const shown = fakeStart(appData);
+  shown.start();
+  assert.deepEqual(shown.did.exits, [1]);
+  assert.equal(shown.did.boxes.length, 1);
+  assert.ok(shown.did.boxes[0][1].includes(link) && shown.did.boxes[0][1].includes("Connect the drive"));
+  assert.deepEqual(shown.did.set, []);
+  const hidden = fakeStart(appData);
+  hidden.start(["IntelliAI.exe", "--omb-hidden"]);
+  assert.deepEqual(hidden.did.boxes, [], "a hidden start shows no box");
+  assert.deepEqual(hidden.did.exits, [1]);
+  assert.ok(hidden.did.logged[0].includes(link));
+  assert.deepEqual(hidden.did.set, []);
+  assert.ok(lstatSync(link).isSymbolicLink());
+  assert.deepEqual([readdirSync(appData), readdirSync(drive)], [["openmausbot"], []]);
+
+  // A link that fails another way than "not found": one that leads to itself.
+  const looped = tempHome();
+  symlinkSync(path.join(looped, "openmausbot"), path.join(looped, "openmausbot"), "junction");
+  const loop = fakeStart(looped);
+  loop.start(["IntelliAI.exe", "--omb-hidden"]);
+  assert.deepEqual([loop.did.exits, loop.did.boxes, loop.did.set], [[1], [], []]);
+});
+
+test("a plain profile folder, or none, starts as before without a message", () => {
+  const plain = tempHome();
+  mkdirSync(path.join(plain, "openmausbot"));
+  const kept = fakeStart(plain);
+  kept.start();
+  assert.deepEqual(kept.did, { set: [path.join(plain, "openmausbot")], boxes: [], exits: [], logged: [] });
+  const fresh = fakeStart(tempHome());
+  fresh.start();
+  assert.deepEqual(fresh.did, { set: [], boxes: [], exits: [], logged: [] });
+});
+
 test("main.mjs settles userData right after the network guard, before any module that reads it", () => {
   const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   assert.deepEqual(main.split("\n").slice(0, 2), ['import "./local-only-guard.mjs";', 'import "./user-data-early.mjs";']);
   assert.doesNotMatch(readFileSync(new URL("./local-only-guard.mjs", import.meta.url), "utf8"), /userData/);
   const early = readFileSync(new URL("./user-data-early.mjs", import.meta.url), "utf8");
-  assert.match(early, /keepLegacyUserData\(app\)/);
+  assert.match(early, /if \(!stopForMissingProfile\(app, dialog\)\) keepLegacyUserData\(app\);/);
 });

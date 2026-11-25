@@ -693,7 +693,7 @@ export function changedInstanceIds(before: Record<string, unknown>, after: Recor
     .filter((id) => !isDeepStrictEqual(before[id], after[id]));
 }
 
-// ~/.intelliai, or the pre-rename folder for this run while it is in use or could not be copied (electron/data-home.mjs).
+// ~/.intelliai, or the pre-rename folder where only that one exists (electron/data-home.mjs).
 export const DATA_DIR = process.env.OMB_DATA_DIR || defaultDataDir(dataHome());
 const LEGACY_DATA_DIR = join(dataHome(), ".opengrokbot");
 export const EVENTS_DIR = join(DATA_DIR, "events");

@@ -343,7 +343,7 @@ const serverSupervisor = createServerSupervisor({
 
 function desktopDataDir() {
   // An empty OMB_DATA_DIR falls back here too; server/config.ts would not, so the child gets this path.
-  // The app's start: the one place the desktop copies the pre-rename data folder (decided once per run).
+  // The app's start: an install from before the rename keeps its folder; nothing is copied (decided once per run).
   return process.env.OMB_DATA_DIR || ensureDataHome(app.getPath("home"));
 }
 

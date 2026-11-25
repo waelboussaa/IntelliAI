@@ -1,6 +1,6 @@
 import "./local-only-guard.ts";
 import "./codex-home-pin.ts";
-// Before cli.ts loads config.ts: a command that starts a server copies the pre-rename data folder here, once.
+// Before cli.ts loads config.ts: a command that starts a server pins the data folder here, once.
 import "./cli-data-home.ts";
 import { main } from "./cli.ts";
 import { endQuietlyOnClosedPipe, exitAfterFlush } from "./exit.ts";

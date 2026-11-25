@@ -1,5 +1,6 @@
-// Where this computer keeps IntelliAI's data: ~/.intelliai. Installs from before the rename kept it in the folder named
-// LEGACY_DATA_DIR_NAME; a start after the rename copies that folder once, and never changes or deletes it.
+// Where this computer keeps IntelliAI's data: ~/.intelliai for a new install. An install from before the rename keeps
+// using its folder, LEGACY_DATA_DIR_NAME, in place: no start copies, renames or deletes it. user-data-home.mjs follows the
+// same rule for Electron's profile. The copying functions below are kept for a later migration and no start calls them.
 import { cpSync, existsSync, lstatSync, readdirSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 
@@ -11,40 +12,37 @@ export const LEGACY_DATA_DIR_NAME = ".openmausbot";
 /** Files a running server holds for itself: a copy of one would point at a process or socket that is not there. */
 const NOT_COPIED = /\.(?:lease|sock|lock|pid)$/i;
 
-/** What ensureDataHome decided, per home, for the life of a process: a copy that waits never switches folders mid-run. */
+/** What ensureDataHome decided, per home, for the life of a process: a run never switches folders. */
 const chosen = new Map();
 
 /**
  * The data folder to use under `home`, READ-ONLY: it never copies, creates or writes anything, so a tool, test or script
- * that only imports the server's modules cannot make a copy of someone's data (a stale ~/.intelliai would later block
- * the real copy and hide newer data). After ensureDataHome in this process, its answer; otherwise ~/.intelliai when it
- * exists, the legacy folder when only that exists (nothing is lost before the copy), else ~/.intelliai.
+ * that only imports the server's modules cannot make a ~/.intelliai (a stale one would hide the legacy folder and its
+ * newer data). After ensureDataHome in this process, its answer; otherwise ~/.intelliai when it exists, the legacy folder
+ * when only that exists, else ~/.intelliai. A legacy folder that is a link (data moved to another drive) counts as
+ * existing even while its target is missing: the start then fails and says so, instead of making an empty ~/.intelliai
+ * that would hide the data from then on.
  */
 export function defaultDataDir(home) {
   const key = path.resolve(home);
   if (chosen.has(key)) return chosen.get(key);
   const target = path.join(home, DATA_DIR_NAME);
   const legacy = path.join(home, LEGACY_DATA_DIR_NAME);
-  return !existsSync(target) && isFolder(legacy) ? legacy : target;
+  return !existsSync(target) && isFolderOrLink(legacy) ? legacy : target;
 }
 
 /**
  * Only for the real start of the app, its server or a CLI command that starts one, before anything reads the data
- * folder. Decides once per process, copying the legacy folder when ~/.intelliai is missing:
- * - the legacy folder is copied to a temporary sibling and renamed into place, so a failure or a second process never
- *   leaves a half-copied folder, and ~/.intelliai is used;
- * - while a running app or server holds the legacy folder (a live lease), nothing is copied and the legacy folder is
- *   used as it is, so a database in the middle of a write is never copied; a later start copies it;
- * - when the copy fails, ~/.intelliai is not created and this run uses the legacy folder; the next start tries again.
- * The legacy folder is never changed or deleted.
+ * folder: defaultDataDir's answer, fixed for the life of the process. It copies, creates and writes nothing.
  */
-export function ensureDataHome(home, options = {}) {
+export function ensureDataHome(home) {
   const key = path.resolve(home);
-  if (!chosen.has(key)) chosen.set(key, resolveDataDir(home, options));
+  if (!chosen.has(key)) chosen.set(key, defaultDataDir(home));
   return chosen.get(key);
 }
 
-/** ensureDataHome without the per-process memory: decides again from what is on disk now, and may copy. */
+/** Not called by any start: what a start did when it copied. ~/.intelliai after copying the legacy folder there; the
+ * legacy folder while it is in use or when the copy failed. */
 export function resolveDataDir(home, { log = (line) => console.warn(line), inUse = legacyInUse, copy } = {}) {
   const target = path.join(home, DATA_DIR_NAME);
   const legacy = path.join(home, LEGACY_DATA_DIR_NAME);
@@ -57,9 +55,9 @@ export function resolveDataDir(home, { log = (line) => console.warn(line), inUse
 }
 
 /**
- * Copies the legacy data folder, and the folders named after it (`<legacy>-clean`, `<legacy>-profiles`, a local
- * workspace's `<legacy>-<id>`), each to its new name, once: only on a start that finds ~/.intelliai missing and the
- * legacy folder not in use. Whether ~/.intelliai is now there from this copy.
+ * Not called by any start. Copies the legacy data folder, and the folders named after it (`<legacy>-clean`,
+ * `<legacy>-profiles`, a local workspace's `<legacy>-<id>`), each to its new name, once: only when ~/.intelliai is
+ * missing and the legacy folder is not in use. Whether ~/.intelliai is now there from this copy.
  */
 export function migrateLegacyDataDir(home, { log = (line) => console.warn(line), inUse = legacyInUse, copy = cpSync } = {}) {
   const target = path.join(home, DATA_DIR_NAME);
@@ -86,6 +84,15 @@ export function legacyInUse(folder) {
 
 function isFolder(folder) {
   try { return lstatSync(folder).isDirectory(); } catch { return false; }
+}
+
+function isFolderOrLink(folder) {
+  try {
+    const info = lstatSync(folder);
+    return info.isDirectory() || info.isSymbolicLink();
+  } catch {
+    return false;
+  }
 }
 
 function copyFolder(legacy, target, log, copy) {

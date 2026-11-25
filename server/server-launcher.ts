@@ -62,7 +62,7 @@ if (isEntry()) {
   if (init.line) console.warn(init.line);
   if (init.exec) execUnderInit(init.exec);
   delete process.env[UNDER_IMAGE_INIT];
-  // The container's start: copy the pre-rename data folder here, once, and hand the server the folder chosen.
+  // The container's start: choose the data folder here, once, and hand the server the folder chosen.
   const dataDir = process.env.OMB_DATA_DIR || ensureDataHome(homedir());
   process.env.OMB_DATA_DIR = dataDir;
   try {
