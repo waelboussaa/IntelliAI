@@ -343,6 +343,21 @@ it("downloads an update by itself: the first check after launch starts it, and n
   expect(statuses.at(-1)).toBe("downloaded");
 });
 
+it("leaves a Microsoft Store install to the Store: it never checks GitHub for an update", async () => {
+  const rule = mainRule();
+  rule.show(page(LOCAL));
+  const { updater, autoUpdater } = await load(rule.pageAllowed);
+  process.windowsStore = true;
+  try {
+    updater.startUpdater();
+    await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+    await settle();
+    expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled();
+  } finally {
+    delete process.windowsStore;
+  }
+});
+
 it("My Cloud's page reads and drives the update channels, and another server's page is refused", async () => {
   const rule = mainRule();
   const { handlers } = await load(rule.pageAllowed);

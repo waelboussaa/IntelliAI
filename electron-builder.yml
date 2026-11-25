@@ -190,6 +190,13 @@ win:
   # build writes publisherName into app-update.yml, and from then on installed apps accept only updates signed by that
   # publisher: never go back to unsigned, and keep the certificate subject stable.
 
+appx:
+  displayName: IntelliAI
+  applicationId: IntelliAI
+  backgroundColor: "#FE6103"
+  languages: [en-US, ar, fr]
+  artifactName: IntelliAI-${version}-store.${ext}
+
 nsis:
   oneClick: true
   perMachine: false

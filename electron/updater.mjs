@@ -190,7 +190,8 @@ export function attachUpdaterWindow(mainWindow) {
 
 /** `signals` (quietSignals): what tells a quiet moment; without them a downloaded update installs only on Restart or quit. */
 export function startUpdater(signals = null) {
-  if (!app.isPackaged) {
+  // A Store install is updated by the Store; electron-updater would fetch an unsigned NSIS installer over it.
+  if (!app.isPackaged || process.windowsStore) {
     updaterCoordinator = null;
     setState({ status: "idle" });
     return;

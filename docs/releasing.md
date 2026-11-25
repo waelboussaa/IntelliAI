@@ -124,6 +124,39 @@ So:
 Tested in `scripts/win-signing.test.ts` on Windows with real signed and unsigned files and
 electron-updater's real check. Not tested: a real eSigner or Azure signing run (no account yet).
 
+## Microsoft Store
+
+The Store is the free way past Smart App Control: Microsoft signs the package it accepts, so a Store
+install is never blocked, and nothing needs a certificate of ours. The GitHub installer above stays
+as it is; the Store package is a second, separate download.
+
+1. Open a free individual developer account at <https://storedeveloper.microsoft.com>.
+2. In Partner Center, **reserve the name** IntelliAI (Apps and games → New product → MSIX or PWA app).
+3. Open the product's **Product identity** page and copy three values:
+
+   | Partner Center | Environment variable |
+   |---|---|
+   | Package/Identity/Name | `STORE_IDENTITY_NAME` |
+   | Package/Identity/Publisher (starts with `CN=`) | `STORE_PUBLISHER` |
+   | Package/Properties/PublisherDisplayName | `STORE_PUBLISHER_DISPLAY_NAME` |
+
+4. On Windows, with those three set, run `pnpm package:store`. It writes
+   `release/IntelliAI-X.Y.Z-store.appx`. It is unsigned on purpose: the Store signs it.
+5. Create a submission, upload the `.appx`, fill in the listing (the tile images are in
+   `build/appx/`), and submit for certification. The app runs with full trust, so certification
+   asks why it needs the `runFullTrust` capability: it is a desktop app that runs local helper
+   programs and controls the computer for the person's own bots.
+
+The listing's privacy policy is `site/public/privacy/index.html`, live at
+<https://intelliai-bots.waelboussaa-tn.workers.dev/privacy/>; publish a change with
+`npx wrangler deploy` from `site/`.
+
+A Store install never updates itself from GitHub (`process.windowsStore` turns the updater off);
+each new version is a new Store submission with a higher version number.
+
+Not tested yet: a certified Store submission. Open at login likely does not work in the Store
+build, because Windows keeps a packaged app's registry writes to itself.
+
 ## Secrets
 
 None while signing is off; the workflows then use only the run's own `GITHUB_TOKEN`. The signing
