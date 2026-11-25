@@ -151,7 +151,7 @@ Chromium inside the app or the bundled browser, not from IntelliAI's code, and c
 switched off yet: which process makes it is still to be measured before adding a flag such as
 `--disable-component-update`.
 
-Application data remains local in `~/.intelliai`. Electron browser data and window state use the normal XDG
+Application data remains local in `~/.intelliai` (older installs: `~/.openmausbot`). Electron browser data and window state use the normal XDG
 configuration directory (`~/.config/openmausbot` unless the environment overrides it).
 
 ## Develop the desktop shell

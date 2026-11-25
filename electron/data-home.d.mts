@@ -10,10 +10,10 @@ export interface DataHomeOptions {
 /** The data folder under `home`, READ-ONLY (never copies, creates or writes): ensureDataHome's answer once it ran in
  * this process; otherwise ~/.intelliai when it exists, the legacy folder when only that exists, else ~/.intelliai. */
 export function defaultDataDir(home: string): string;
-/** Only for the real start of the app, its server or a server-starting CLI command: decides once per process, copying
- * the legacy folder when ~/.intelliai is missing; the legacy folder while it is in use or when the copy failed. */
-export function ensureDataHome(home: string, options?: DataHomeOptions): string;
-/** ensureDataHome without the per-process memory; may copy. */
+/** Only for the real start of the app, its server or a server-starting CLI command: defaultDataDir's answer, fixed for
+ * the life of the process. Never copies, creates or writes. */
+export function ensureDataHome(home: string): string;
+/** Copies the legacy folder; kept for a later migration, no start calls it or migrateLegacyDataDir. */
 export function resolveDataDir(home: string, options?: DataHomeOptions): string;
 export function migrateLegacyDataDir(home: string, options?: DataHomeOptions): boolean;
 export function legacyInUse(folder: string): boolean;

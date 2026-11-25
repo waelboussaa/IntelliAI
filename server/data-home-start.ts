@@ -1,6 +1,6 @@
-// Where a server starts, and only there, the pre-rename data folder is copied (electron/data-home.mjs ensureDataHome);
-// importing any other module never copies, as defaultDataDir is read-only. Each start pins the folder it chose in
-// OMB_DATA_DIR before config.ts binds DATA_DIR, so this process and every child use the same folder.
+// Where a server starts, it chooses the data folder (electron/data-home.mjs ensureDataHome: the pre-rename one where only
+// that exists) and pins it in OMB_DATA_DIR before config.ts binds DATA_DIR, so this process and every child use the same
+// folder. Nothing is copied or created here.
 import { ensureDataHome } from "../electron/data-home.mjs";
 import { dataHome } from "./data-dir.ts";
 

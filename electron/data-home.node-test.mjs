@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, test } from "node:test";
@@ -133,33 +133,78 @@ test("an old folder a running app or server holds is used as it is, not copied, 
 test("one process keeps one answer: the folder chosen first stays chosen for the whole run", () => {
   const home = tempHome();
   const legacy = legacyWith(home);
-  assert.equal(ensureDataHome(home, { ...quiet, inUse: () => true }), legacy);
-  assert.equal(ensureDataHome(home, quiet), legacy, "not switched to ~/.intelliai mid-run");
+  assert.equal(ensureDataHome(home), legacy);
+  mkdirSync(path.join(home, DATA_DIR_NAME));
+  assert.equal(ensureDataHome(home), legacy, "not switched to ~/.intelliai mid-run");
   assert.equal(defaultDataDir(home), legacy, "readers in the same process see the same answer");
-  assert.equal(existsSync(path.join(home, DATA_DIR_NAME)), false);
 });
 
-test("defaultDataDir only reads: it never copies, creates or writes, and points at the old folder until a start copies it", () => {
+test("a start uses the folder that is there: old only, both, or neither, and writes nothing", () => {
+  const old = tempHome();
+  const legacy = legacyWith(old);
+  const before = tree(old);
+  assert.equal(ensureDataHome(old), legacy, "an install from before the rename keeps its folder");
+  assert.deepEqual(tree(old), before);
+  assert.deepEqual(readdirSync(old), [LEGACY_DATA_DIR_NAME], "no ~/.intelliai, no staging folder");
+
+  const both = tempHome();
+  legacyWith(both);
+  mkdirSync(path.join(both, DATA_DIR_NAME));
+  assert.equal(ensureDataHome(both), path.join(both, DATA_DIR_NAME));
+
+  const neither = tempHome();
+  assert.equal(ensureDataHome(neither), path.join(neither, DATA_DIR_NAME));
+  assert.deepEqual(readdirSync(neither), [], "made by whoever writes first");
+});
+
+test("a start uses an old folder that holds a junction, or that a running copy holds, as it is", () => {
+  const home = tempHome();
+  const legacy = legacyWith(home);
+  const outside = path.join(tempHome(), "skills");
+  mkdirSync(outside);
+  symlinkSync(outside, path.join(legacy, "bots", "skills"), "junction");
+  const lease = acquireDataDirLease(legacy);
+  try {
+    assert.equal(ensureDataHome(home), legacy);
+  } finally {
+    lease.release();
+  }
+  assert.ok(lstatSync(path.join(legacy, "bots", "skills")).isSymbolicLink());
+  assert.deepEqual(readdirSync(home), [LEGACY_DATA_DIR_NAME]);
+});
+
+test("defaultDataDir only reads: it never copies, creates or writes", () => {
   const home = tempHome();
   const legacy = legacyWith(home);
   const before = readdirSync(home).sort();
   for (let i = 0; i < 3; i++) assert.equal(defaultDataDir(home), legacy);
   assert.deepEqual(readdirSync(home).sort(), before, "no ~/.intelliai, no staging folder");
-  assert.equal(ensureDataHome(home, quiet), path.join(home, DATA_DIR_NAME), "the start copies");
-  assert.equal(defaultDataDir(home), path.join(home, DATA_DIR_NAME));
+  assert.equal(ensureDataHome(home), legacy, "a start does not copy either");
+  assert.deepEqual(readdirSync(home).sort(), before);
   const fresh = tempHome();
   assert.equal(defaultDataDir(fresh), path.join(fresh, DATA_DIR_NAME), "a new install: ~/.intelliai, still not created");
   assert.deepEqual(readdirSync(fresh), []);
 });
 
-test("every start copies through ensureDataHome; nothing else in the app or server calls the copying functions", () => {
+test("every start chooses through ensureDataHome, and nothing in the app or server calls the copying functions", () => {
   const read = (file) => readFileSync(new URL(file, import.meta.url), "utf8");
   assert.match(read("./main.mjs"), /process\.env\.OMB_DATA_DIR \|\| ensureDataHome\(app\.getPath\("home"\)\)/);
   const index = read("../server/index.ts");
   assert.ok(index.indexOf('import "./server-data-home.ts";') < index.indexOf("./config.ts"), "the server's start runs before config.ts");
   const cli = read("../server/openmausbot.ts");
   assert.ok(cli.indexOf('import "./cli-data-home.ts";') < cli.indexOf('from "./cli.ts"'), "the CLI's start runs before cli.ts loads config.ts");
-  assert.doesNotMatch(read("../server/config.ts"), /ensureDataHome|migrateLegacyDataDir|resolveDataDir/);
+  assert.match(read("../server/data-home-start.ts"), /ensureDataHome\(home\(\)\)/);
+  assert.match(read("../server/server-launcher.ts"), /process\.env\.OMB_DATA_DIR \|\| ensureDataHome\(homedir\(\)\)/);
+  assert.match(read("./data-home.mjs"), /chosen\.set\(key, defaultDataDir\(home\)\)/);
+  const callers = [];
+  for (const dir of ["./", "../server/"]) {
+    const root = new URL(dir, import.meta.url);
+    for (const name of readdirSync(root, { recursive: true })) {
+      if (!/\.(?:mjs|cjs|ts)$/.test(name) || /test\.|node_modules|data-home\.mjs$/.test(name)) continue;
+      if (/migrateLegacyDataDir|resolveDataDir\(/.test(readFileSync(new URL(name.replaceAll("\\", "/"), root), "utf8"))) callers.push(dir + name);
+    }
+  }
+  assert.deepEqual(callers, []);
 });
 
 test("Electron's profile: the pre-rename userData folder is kept where it exists, and a new install uses the new one", () => {

@@ -1,6 +1,6 @@
-// Importing the server's modules must never copy someone's data: a tool or script that imported config.ts with a real
-// home once made a copy of ~/.openmausbot in ~/.intelliai, and a stale copy would later block the real one and hide
-// newer data. Only a start copies. Each case runs in its own Node process with a temporary home, never the real one.
+// Neither importing the server's modules nor starting the server may copy someone's data: a tool or script that imported
+// config.ts with a real home once made a copy of ~/.openmausbot in ~/.intelliai, and a stale copy would hide newer data.
+// An old install's folder is used in place. Each case runs in its own Node process with a temporary home, never the real one.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -45,14 +45,24 @@ describe("the pre-rename data folder", () => {
     expect(readdirSync(home).sort()).toEqual(before);
   });
 
-  it("is copied by the server's start, before config.ts binds DATA_DIR", () => {
+  it("is used in place by the server's start, before config.ts binds DATA_DIR", () => {
     const home = oldInstall();
-    expect(importIn(home, ["server/server-data-home.ts"])).toBe(join(home, DATA_DIR_NAME));
-    expect(existsSync(join(home, DATA_DIR_NAME, "config.json"))).toBe(true);
-    expect(existsSync(join(home, LEGACY_DATA_DIR_NAME, "config.json")), "the old folder stays").toBe(true);
+    const before = readdirSync(home).sort();
+    expect(importIn(home, ["server/server-data-home.ts"])).toBe(join(home, LEGACY_DATA_DIR_NAME));
+    expect(readdirSync(home).sort(), "no ~/.intelliai").toEqual(before);
   });
 
-  it("is copied by a CLI command that starts a server, and by no other command", () => {
+  it("gives way to ~/.intelliai where that exists, and a new install uses ~/.intelliai", () => {
+    const both = oldInstall();
+    mkdirSync(join(both, DATA_DIR_NAME));
+    expect(importIn(both, ["server/server-data-home.ts"])).toBe(join(both, DATA_DIR_NAME));
+    const neither = mkdtempSync(join(tmpdir(), "intelliai-import-home-"));
+    homes.push(neither);
+    expect(importIn(neither, ["server/server-data-home.ts"])).toBe(join(neither, DATA_DIR_NAME));
+    expect(readdirSync(neither)).not.toContain(LEGACY_DATA_DIR_NAME);
+  });
+
+  it("is pinned by a CLI command that starts a server, and by no other command", () => {
     for (const argv of [[], ["start"], ["serve", "--port", "1"], ["setup"], ["--no-open"]]) expect(cliStartsServerOnDefaultFolder(argv), argv.join(" ")).toBe(true);
     for (const argv of [["pair"], ["status"], ["--help"], ["--version"], ["doctor"], ["serve", "--data-dir", "/x"], ["start", "--data-dir=/x"], ["config", "get"]]) {
       expect(cliStartsServerOnDefaultFolder(argv), argv.join(" ")).toBe(false);
@@ -60,9 +70,10 @@ describe("the pre-rename data folder", () => {
     const home = oldInstall();
     const env: NodeJS.ProcessEnv = {};
     expect(startCliDataHome(["pair"], env, () => home)).toBeNull();
+    expect(env.OMB_DATA_DIR).toBeUndefined();
+    expect(startCliDataHome(["serve"], env, () => home)).toBe(join(home, LEGACY_DATA_DIR_NAME));
+    expect(env.OMB_DATA_DIR).toBe(join(home, LEGACY_DATA_DIR_NAME));
     expect(existsSync(join(home, DATA_DIR_NAME))).toBe(false);
-    expect(startCliDataHome(["serve"], env, () => home)).toBe(join(home, DATA_DIR_NAME));
-    expect(env.OMB_DATA_DIR).toBe(join(home, DATA_DIR_NAME));
   });
 
   it("is left alone when OMB_DATA_DIR already names the folder", () => {
