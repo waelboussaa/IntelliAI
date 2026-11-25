@@ -99,6 +99,7 @@ const noKey = { configured: false, voice: "marin", readTypedReplies: true, idleM
 const CLOUD = { cloudHome: true, tts: { configured: true, ready: true, voice: "preset" }, live: noKey } as AppState["config"];
 const SERVER = { tts: { configured: true, ready: true, voice: "preset" }, live: noKey } as AppState["config"];
 const THIS_COMPUTER = { tts: { configured: true, ready: true, voice: "voice-1" }, live: noKey } as AppState["config"];
+const withKey = (config: AppState["config"]) => ({ ...config, live: { ...noKey, configured: true } }) as AppState["config"];
 const KEY_NEEDED = "Live calls use your own OpenAI key. Add it in Settings → AI → Other services.";
 const APP_REFUSED = "The app didn't let this page use the microphone. Open it in your web browser to make the Live call.";
 
@@ -121,6 +122,7 @@ const createPeer = () => ({
 
 function chat(config: AppState["config"]) {
   flushSync(() => root.render(createElement(Page, {
+    key: String(config?.live?.configured),
     config,
     children: [
       createElement(CallButton, { key: "call", bot: ada, placement: "composer" }),
@@ -139,14 +141,15 @@ const press = (element: Element | null) => {
 const menuItems = () => Array.from(container.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'));
 const text = () => container.textContent ?? "";
 
-async function firstLiveCall() {
+async function firstLiveCall(config: AppState["config"]) {
   const button = callButton();
   expect(button?.getAttribute("aria-label")).toBe("Live call with Ada");
   expect(button?.querySelector(".bg-warning")).toBeNull();
   press(button);
-  await vi.waitFor(() => expect(text()).toContain(KEY_NEEDED));
-  expect(getUserMedia).toHaveBeenCalledTimes(1);
-  expect(requests.map(({ path, method }) => `${method} ${path}`)).toEqual(["POST /api/live/session"]);
+  expect(text()).toContain(KEY_NEEDED);
+  expect(liveMedia().phase).toBe("idle");
+  expect(getUserMedia).not.toHaveBeenCalled();
+  expect(requests).toEqual([]);
   expect(text()).not.toContain("Call unavailable");
   expect(container.querySelector("input")).toBeNull();
   const openApiKeys = Array.from(container.querySelectorAll("button")).find((item) => item.textContent?.trim() === "Open AI › Other services");
@@ -154,9 +157,10 @@ async function firstLiveCall() {
   expect(text()).not.toContain(KEY_NEEDED);
 
   liveKey = "sk-live-test";
+  chat(withKey(config));
   press(callButton());
-  await vi.waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(2));
-  await vi.waitFor(() => expect(requests.filter(({ path }) => path === "/api/live/session")).toHaveLength(2));
+  await vi.waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(1));
+  await vi.waitFor(() => expect(requests.filter(({ path }) => path === "/api/live/session")).toHaveLength(1));
   expect(liveMedia()).toMatchObject({ phase: "starting", botId: "ada", threadId: "thread-ada" });
   await vi.waitFor(() => expect(text()).toContain("Live with Ada"));
   expect(text()).not.toContain(KEY_NEEDED);
@@ -240,30 +244,30 @@ describe("calling a bot off the Mac", () => {
   it("in a browser on the person's Cloud, the first visit's call button is a Live call that points to API keys, then calls once a key is saved", async () => {
     expect(callMode()).toBe("turns");
     chat(CLOUD);
-    await firstLiveCall();
+    await firstLiveCall(CLOUD);
     expect(requests.filter((request) => request.method !== "GET").map(({ path, method }) => `${method} ${path}`))
-      .toEqual(["POST /api/live/session", "POST /api/live/session"]);
+      .toEqual(["POST /api/live/session"]);
   });
 
   it("on My Cloud in the Mac app, the call is Live, and Take turns says it works on This computer", async () => {
     open(desktopApp("darwin", "my-cloud"));
     chat(CLOUD);
     expectTurnsDisabled("Calls where you take turns work with bots on this Mac. They listen with your Mac's own speech recognition, which only bots on this Mac can use.");
-    await firstLiveCall();
+    await firstLiveCall(CLOUD);
   });
 
   it.each(["win32", "linux"] as const)("on My Cloud in the %s app, the call is Live, and Take turns says it works on This computer", async (platform) => {
     open(desktopApp(platform, "my-cloud"));
     chat(CLOUD);
     expectTurnsDisabled("Calls where you take turns work with bots on this computer. They listen from this computer's own window, so only bots on this computer can use them.");
-    await firstLiveCall();
+    await firstLiveCall(CLOUD);
   });
 
   it.each(["win32", "linux"] as const)("on This computer in the %s app with no Fish Audio key, the call is Live, Take turns asks for the key, and Live points to API keys", async (platform) => {
     open(desktopApp(platform, "this-computer"));
     chat(THIS_COMPUTER);
     expectTurnsDisabled("Add a Fish Audio or ElevenLabs key to take turns on calls. On this computer, Take turns hears you through Fish Audio or ElevenLabs speech-to-text. Add either key in Settings → AI → Other services.");
-    await firstLiveCall();
+    await firstLiveCall(THIS_COMPUTER);
   });
 
   it.each(["win32", "linux"] as const)("on This computer in the %s app with a Fish Audio key, Take turns is on and says where the voice goes", (platform) => {
@@ -284,7 +288,7 @@ describe("calling a bot off the Mac", () => {
     microphone = "refused";
     pageMic = answer;
     open(desktopApp(platform, "my-cloud"));
-    chat(config);
+    chat(withKey(config));
     press(callButton());
     await vi.waitFor(() => expect(text()).toContain(APP_REFUSED));
     expect(getUserMedia).toHaveBeenCalledTimes(1);
@@ -298,7 +302,7 @@ describe("calling a bot off the Mac", () => {
   it("in a browser with no microphone support, says how to make the call, and no key is asked for", async () => {
     resetLiveMedia();
     expect(globalThis.navigator.mediaDevices).toBeUndefined();
-    chat(SERVER);
+    chat(withKey(SERVER));
     press(callButton());
     await vi.waitFor(() => expect(text()).toContain("Live calls need a microphone, and this window can't use one. Open IntelliAI at a secure https address to make the call."));
     expect(text()).not.toContain("WebRTC");

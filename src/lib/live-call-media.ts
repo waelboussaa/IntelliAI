@@ -189,13 +189,15 @@ function liveClient(capabilities: DesktopCapabilities): "desktop" | "web" {
   return inWebBrowser(capabilities) ? "web" : "desktop";
 }
 
-/** `provider` is the service Call settings chose; the harness refuses a call that does not match it. */
-export async function startLiveCall(target: { botId: string; threadId: string; provider?: LiveProvider }): Promise<void> {
+/** `provider` is the service Call settings chose; the harness refuses a call that does not match it. `configured: false`:
+ * that service is known to lack its key, so it is asked for before the microphone opens. Otherwise the harness decides. */
+export async function startLiveCall(target: { botId: string; threadId: string; provider?: LiveProvider; configured?: boolean }): Promise<void> {
   if (isLiveCallRunning(state.phase)) return;
   release();
   const mine = ++generation;
   serverAttached = false;
   const where = { botId: target.botId, threadId: target.threadId, ...(target.provider ? { provider: target.provider } : {}) };
+  if (target.configured === false) return set({ ...IDLE, needsKey: true, ...where });
   set({ ...IDLE, phase: "starting", ...where });
   startCall(target.botId);
   try {
