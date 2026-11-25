@@ -107,7 +107,8 @@ beforeAll(async () => {
   team = fx.team!;
   owner = (await team.pair(OWNER)).token!;
   ada = (await team.pair(ADA)).token!;
-  const created = await team.as(owner, "POST", "/api/bots", { name: "Scout", visibility: "everyone" });
+  // On Full access: these tests are about the team's rules, not about approvals (a new bot starts at Ask).
+  const created = await team.as(owner, "POST", "/api/bots", { name: "Scout", visibility: "everyone", settings: { approvalMode: "full" } });
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   botId = created.body.bot.id;
   peerId = (await team.as(owner, "POST", "/api/bots", { name: "Helper", visibility: "everyone" })).body.bot.id;

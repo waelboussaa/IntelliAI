@@ -7838,7 +7838,7 @@ describe("harness HTTP API", () => {
       return argv[argv.indexOf("--permission-mode") + 1];
     };
     type WireBot = { approvalMode?: string; tasks: Array<{ threadId: string; approvalMode?: string }> };
-    const bot = (await api("POST", "/api/bots", { modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot;
+    const bot = (await api("POST", "/api/bots", { settings: { approvalMode: "full" }, modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot;
     const opened: string[] = [];
     const levels = (saved: WireBot) => [bot.threadId, ...opened].map((threadId) =>
       saved.tasks.find((task) => task.threadId === threadId)?.approvalMode ?? saved.approvalMode);
@@ -7872,7 +7872,7 @@ describe("harness HTTP API", () => {
   }, 60_000);
 
   it("asks for the local-computer warning when a team-wide Auto reaches a thread not on Auto yet", async () => {
-    const bot = (await api("POST", "/api/bots")).body.bot;
+    const bot = (await api("POST", "/api/bots", { settings: { approvalMode: "full" } })).body.bot;
     try {
       const opened = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "New thread" })).body.task;
       expect(opened.approvalMode).toBe("full");
@@ -14183,7 +14183,8 @@ describe("bot memory API", () => {
     const bot = (await api("POST", "/api/bots", { name: "Kiwi", title: "Tracker", description: "Files bugs." })).body.bot;
     try {
       // Pin the settings-dependent sentences a fresh record would not guarantee (composio false whatever the connector reports).
-      await api("PATCH", `/api/bots/${bot.id}`, { computer: "off", composio: false });
+      // Full access too: at Ask, where a new bot starts, the overview says what it asks about.
+      await api("PATCH", `/api/bots/${bot.id}`, { computer: "off", composio: false, approvalMode: "full" });
 
       const fresh = await api("GET", `/api/bots/${bot.id}/overview`);
       expect(fresh.status).toBe(200);

@@ -299,7 +299,7 @@ describe("adding from the shelf", () => {
       expect(Object.keys(bot.packageBase!).sort()).toEqual([...app.parts.AGENT_PARTS].sort());
       for (const value of Object.values(bot.packageBase!)) expect(value).toEqual({ r: expect.stringMatching(hex), w: expect.stringMatching(hex) });
       expect(bot.packageBase!.approval!.w).toBe(app.parts.partHash("ask"));
-      expect(bot).not.toHaveProperty("approvalMode");
+      expect(bot.approvalMode).toBe("ask");
     }
     expect(scout.packageBase!.name).toEqual({ r: app.parts.partHash("Scout"), w: app.parts.partHash("Scout 2") });
     const lead = byKey.get("lead")!;

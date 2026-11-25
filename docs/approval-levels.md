@@ -21,14 +21,24 @@ before, and so does every read in a guest's turn, since a bot's folder holds its
 owner's memory. On a Cloud the bot's box also shows it its own `SOUL.md`,
 read-only.
 
-Every bot and conversation starts at **Full access**, the default T3 Code uses
-too: each engine runs in its own most permissive mode, and a real question or
-a missing credential still reaches you. That covers a bot made in New bot,
-through the API or by onboarding, each new thread, a Chief's new teammates,
-and bots imported from a team backup, a shared team file or the organization
-library. A level a person picks stays until someone changes it. On a hosted
-company workspace the default stays Ask, because Full access there comes only
-from the operator's dedicated policy.
+Every new bot starts at **Ask for approval** (`NEW_BOT_APPROVAL_MODE`), saved on
+the bot. That covers a bot made in New bot, through the API or by onboarding, a
+Chief's new teammates, and bots imported from a team backup, a shared team file
+or the organization library. Its threads and routine runs start at the bot's
+level. A level in the saved New-bot defaults or in the request that makes the
+bot wins, and a level a person picks stays until someone changes it. A bot moved
+in or restored from another copy of the app can keep the level it had there.
+
+A bot from before 0.1.172 that nobody changed has no level saved and runs at
+**Full access** (`DEFAULT_APPROVAL_MODE`), as before: each engine runs in its
+own most permissive mode, and a real question or a missing credential still
+reaches you. On a hosted company workspace an unset level is Ask, because Full
+access there comes only from the operator's dedicated policy.
+
+**A bot's settings tool never raises a level**: not its own, another bot's or
+one conversation's, and not the New-bot defaults' level or "Always allow" list
+above what is saved. It may lower one; the person raises it in Settings or the
+composer.
 
 | Level | Behavior |
 | --- | --- |
@@ -161,9 +171,8 @@ There is no signed-approval token that lets an outside page stand in for you.
 
 ### A Chief of Staff's level covers the work it delegates
 
-Teammates start at Full access like every bot, but a person may have set one
-lower, and switching each thread a Chief opens back up by hand was where a
-team's owner spent their day. So **a Chief of Staff's level flows down**. Work
+Teammates start at Ask like every new bot, and switching each thread a Chief on
+a higher level opens back up by hand was where a team's owner spent their day. So **a Chief of Staff's level flows down**. Work
 it hands out with `coordinate_bots` — into the work thread the Chief's
 conversation has with a teammate, a fresh thread with `thread: "new"`, or a
 thread it opened earlier, named by its id —

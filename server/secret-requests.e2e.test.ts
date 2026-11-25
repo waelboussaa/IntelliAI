@@ -147,7 +147,8 @@ function filesHolding(root: string, needle: string): string[] {
 }
 
 it("keeps a file secret and a ref secret out of every record, and the bot uses each once", async () => {
-  const bot = (await api("POST", "/api/bots", { name: "Ledger", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot;
+  // On Full access, where a server the bot adds is switched on at once: a new bot starts at Ask.
+  const bot = (await api("POST", "/api/bots", { name: "Ledger", settings: { approvalMode: "full" }, modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot;
   const tools = await proxyFor(async () => {
     expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "Set up Stripe test charges and Notion's MCP." })).status).toBe(202);
   });

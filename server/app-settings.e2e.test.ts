@@ -214,6 +214,38 @@ it("a Full-access bot's own approval mode changes at once on every thread, and U
   expect((await botNow()).approvalMode).toBe("full");
 }, 90_000);
 
+it("a bot on Ask cannot raise itself, another bot or the New-bot template through its tools", async () => {
+  const other = (await api("POST", "/api/bots", { name: "Other" }, 201)).bot;
+  expect(other.approvalMode).toBe("ask");
+  await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "ask", applyToAllThreads: true });
+  const template = (profile: object) => JSON.stringify({ profile, memory: {}, skills: [], routines: [] });
+  const level = (botId: string, mode: string) => step({ action: "set", id: "bots.approvalModes", value: JSON.stringify({ botId, mode }) }, true);
+  await start("RAISE", [
+    level(bot.id, "full"), level(bot.id, "auto"), level(bot.id, "edits"), level(other.id, "full"),
+    step({ action: "set", id: "bots.newBotTemplate", value: template({ approvalMode: "full" }) }, true),
+    step({ action: "set", id: "bots.newBotTemplate", value: template({ alwaysAllow: ["Bash(*)"] }) }, true),
+    step({ action: "set", id: "bots.settings", value: JSON.stringify({ botId: bot.id, approvalMode: "full" }) }, true),
+    step({ action: "set", id: "bots.settings", value: JSON.stringify({ botId: bot.id, autoApprove: true }) }, true),
+    { tool: "propose_profile", arguments: { approvalMode: "full" }, expectError: true },
+    { tool: "propose_profile", arguments: { botId: other.id, approvalMode: "full", alwaysAllow: ["Bash(*)"] }, expectError: true },
+  ], 60_000);
+  const outcomes = results(await finished("RAISE"));
+  expect(outcomes).toHaveLength(10);
+  for (const outcome of outcomes) expect(outcome, JSON.stringify(outcome)).toMatchObject({ isError: true });
+  for (const id of [bot.id, other.id]) {
+    const now = (await api("GET", "/api/bots")).bots.find((one: any) => one.id === id);
+    expect(now).toMatchObject({ approvalMode: "ask" });
+    expect(now.autoApprove ?? false).toBe(false);
+    for (const task of now.tasks) expect(task.approvalMode ?? "ask").toBe("ask");
+    expect(now.alwaysAllow ?? []).toEqual([]);
+  }
+  expect(config().newBotDefaults?.profile?.approvalMode).toBeUndefined();
+  expect((await api("POST", "/api/bots", { name: "After" }, 201)).bot.approvalMode).toBe("ask");
+  // The person still can.
+  await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "full", applyToAllThreads: true });
+  expect((await botNow()).approvalMode).toBe("full");
+}, 120_000);
+
 it("a bot gives itself and the person a picture from a file in its workspace, refuses a fake picture and a file outside, and Undo takes each back", async () => {
   const PNG = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), Buffer.from("a picture")]);
   const workspace = join(dataDir, "workspaces", bot.id);

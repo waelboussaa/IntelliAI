@@ -24,6 +24,7 @@ import { Store, toWireTask, type BotRecord } from "./store.ts";
 import type { TeamSetupRequest } from "../shared/team-setup.ts";
 import { SECTION_CONTEXTS_FILE, readSectionContext, writeSectionContext } from "./section-context.ts";
 import { TeamComputers } from "./team-computers.ts";
+import { approvalModeFor } from "../shared/approval-mode.ts";
 import { allowsTool } from "../shared/tool-scope.ts";
 import { readRegistry, writeRegistry } from "./testing/registry.ts";
 
@@ -1342,6 +1343,34 @@ describe("Store", () => {
       expect(bot.modelSelection.effort).toBe("medium");
       expect(bot.tasks?.[0].modelSelection).toBeUndefined();
     }
+  });
+
+  it("saves a new bot at Ask, whichever path creates it; its threads follow, a person's choice wins, and an old bot with no level stays on Full", () => {
+    const store = new Store(selection);
+    const made = store.createBot({ name: "Made" });
+    const chief = store.createBot({ name: "Chief", section: "Ops" });
+    store.patchBot(chief.id, { chiefOfStaff: true });
+    // A Chief on Full still makes its teammates at Ask.
+    store.patchBot(chief.id, { approvalMode: "full" });
+    store.applyTeamSetup({ version: 1, requestId: "setup-level", botId: chief.id, threadId: chief.threadId,
+      reason: "Requested", createdAt: 1, requesterRevision: "fixture", newTeams: [], operations: [
+        { action: "create", botId: "teammate", threadId: "teammate-thread", fields: { name: "Analyst", section: "Ops", modelSelection: selection() } },
+      ] });
+    const chosen = store.createBot({ name: "Chosen" }, { settle: (bot) => { store.patchBot(bot.id, { approvalMode: "auto" }); } });
+    const old = store.createBot({ name: "Old" });
+    store.patchBot(old.id, { approvalMode: undefined });
+
+    const reloaded = new Store(selection);
+    for (const id of [made.id, "teammate"]) {
+      expect(reloaded.bot(id)).toMatchObject({ approvalMode: "ask" });
+      const main = reloaded.bot(id)!;
+      expect(approvalModeFor(reloaded.projectBotForTask(id, main.threadId)!)).toBe("ask");
+      expect(reloaded.createTask(id, "Another")!.approvalMode).toBe("ask");
+    }
+    expect(reloaded.bot(chosen.id)!.approvalMode).toBe("auto");
+    expect(reloaded.bot(old.id)).not.toHaveProperty("approvalMode");
+    expect(approvalModeFor(reloaded.bot(old.id)!)).toBe("full");
+    expect(reloaded.createTask(old.id, "Another")!.approvalMode).toBe("full");
   });
 
   it("gives a new department to a Chief in charge of every department once the write that made it is saved", async () => {

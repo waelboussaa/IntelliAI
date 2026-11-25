@@ -4,13 +4,14 @@ import { randomUUID } from "node:crypto";
 
 import { z } from "zod";
 
+import { approvalModeWidens, NEW_BOT_APPROVAL_MODE } from "../../shared/approval-mode.ts";
 import { IMAGE_COMPLEXITIES, IMAGE_PROVIDERS } from "../../shared/image-generation.ts";
 import { EFFORT_LEVELS } from "../../shared/wire.ts";
 import { DEFAULT_WINDOW_MINUTES } from "../cache-keepwarm.ts";
 import { botsTowardLimit } from "../../shared/bot-limit.ts";
 import { parseSocks5Proxy } from "../browser/egress/policy.ts";
 import { CONFIG_PATCH_FIELDS as F, MAX_THREAD_EVENT_LOG_BYTES, MIN_THREAD_EVENT_LOG_BYTES } from "../config.ts";
-import { display, withoutKeys, type RegistryDeps, type SettingEntry, type Where, type WritableSpec } from "./registry.ts";
+import { display, personOnly, withoutKeys, type RegistryDeps, type SettingEntry, type Where, type WritableSpec } from "./registry.ts";
 
 /** Security: what a bot or card reads of a section never carries a key, token, secret or password field. */
 const visible = (value: unknown): unknown => (value && typeof value === "object" && !Array.isArray(value)
@@ -26,10 +27,10 @@ export function configEntries(deps: Pick<RegistryDeps, "cfg" | "saveConfig" | "b
   const cfg = deps.cfg;
   /** A setting saved with PUT /api/config; `says` is the applied card's line, else it shows before → after. */
   const section = <V,>(spec: { id: string; label: string; help: string; where: Where; synonyms: string[]; value: z.ZodType<V>; allowed: string;
-    current(): unknown; patch(value: V): Record<string, unknown>; says?(value: V): string; read?(): string }) => writable({
+    current(): unknown; patch(value: V): Record<string, unknown>; says?(value: V): string; refusal?(value: V): string | null; read?(): string }) => writable({
     id: spec.id, label: spec.label, help: spec.help, where: spec.where, synonyms: spec.synonyms, value: spec.value, allowed: spec.allowed,
     current: spec.current, read: spec.read ?? (() => display(visible(spec.current()))), write: (value: V) => deps.saveConfig(spec.patch(value)),
-    ...(spec.says ? { describe: (value: V) => ({ change: spec.says!(value) }) } : {}),
+    ...(spec.says ? { describe: (value: V) => { const refusal = spec.refusal?.(value); return refusal ? { refusal } : { change: spec.says!(value) }; } } : {}),
   });
   const feature = (id: string, label: string, help: string, where: Where, synonyms: string[], field: string, onUnlessFalse: boolean, yes: string, no: string) => section({
     id, label, help, where, synonyms, value: z.boolean(), allowed: "true or false",
@@ -92,6 +93,13 @@ export function configEntries(deps: Pick<RegistryDeps, "cfg" | "saveConfig" | "b
       id: "bots.newBotTemplate", label: "New-bot template", help: "Everything a new bot starts with (profile, model, approval level, skills), as the new-bot dialog saves it. get shows the current template.", where: "new-bots",
       synonyms: ["new bots", "defaults", "template", "preset"], value: withoutKeys(F.newBotDefaults.unwrap()), allowed: "the whole template object, as get shows it",
       current: () => cfg().newBotDefaults, patch: (newBotDefaults) => ({ newBotDefaults }),
+      // Security: no bot gives the bots made after it a higher level or more "Always allow" than the person saved.
+      refusal: ({ profile }) => {
+        const saved = cfg().newBotDefaults?.profile;
+        const widens = approvalModeWidens(saved?.approvalMode ?? NEW_BOT_APPROVAL_MODE, profile.approvalMode ?? NEW_BOT_APPROVAL_MODE)
+          || (profile.alwaysAllow ?? []).some((key) => !saved?.alwaysAllow?.includes(key));
+        return widens ? personOnly("Giving new bots a higher approval level or more to always allow", "new-bots") : null;
+      },
       says: (template) => `Replace the template every new bot starts from with: ${display(visible(template)).slice(0, 400)}`,
     }),
     section({

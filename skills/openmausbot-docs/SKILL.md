@@ -72,9 +72,9 @@ a hand edit races the next save.
 ## Rules that hold everywhere
 
 - **Approval is per bot, not global**, and applies to that bot's next turn. Each
-  level is a provider's own permission mode, passed through. A personal install
-  starts at Full access; a hosted company workspace starts at Ask. A bot reading
-  its own files never asks.
+  level is a provider's own permission mode, passed through. A new bot starts at
+  Ask; one from before 0.1.172 nobody changed runs at Full access. No bot raises
+  a level: only the person does. A bot reading its own files never asks.
 - **Routines are calendar rules.** Five-field cron plus an explicit IANA zone,
   and the scheduler wakes the bot at that time; no model checks the date. Never
   answer a schedule question with "check every morning instead".

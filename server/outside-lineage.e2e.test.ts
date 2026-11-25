@@ -609,7 +609,7 @@ describe("a personal Cloud someone else has used", () => {
 describe("a desktop", () => {
   it("runs no skill named in a webhook's words, though the turn keeps the bot's level", async () => {
     const local = fx.local;
-    const bot = (await local("POST", "/api/bots", { name: "Desk skills" })).body.bot;
+    const bot = (await local("POST", "/api/bots", { name: "Desk skills", settings: { approvalMode: "full" } })).body.bot;
     expect((await local("POST", `/api/bots/${bot.id}/skill-template`, skillNamed("desk-digest"))).status).toBe(201);
     const hook = (await local("POST", "/api/webhooks", { name: "Desk skill hook", prompt: "Handle the event.", botId: bot.id })).body;
     const port = Number(new URL(fx.desktopBase).port) + 1;

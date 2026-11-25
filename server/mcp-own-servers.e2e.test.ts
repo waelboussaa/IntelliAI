@@ -39,8 +39,9 @@ it("a bot's server from a conversation folder is kept in its own folder, and a s
     } };
   };
   try {
-    const iris = (await api("POST", "/api/bots", { name: "Iris" }, 201)).bot;
-    const paul = (await api("POST", "/api/bots", { name: "Paul" }, 201)).bot;
+    // On Full access, where a server a bot adds is switched on at once: a new bot starts at Ask.
+    const iris = (await api("POST", "/api/bots", { name: "Iris", settings: { approvalMode: "full" } }, 201)).bot;
+    const paul = (await api("POST", "/api/bots", { name: "Paul", settings: { approvalMode: "full" } }, 201)).bot;
     const first = await turnOf(iris);
     const token: string = first.mounts.agents.env.OMB_COMMS_TOKEN;
 

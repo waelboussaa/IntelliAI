@@ -31,8 +31,8 @@ of a real provider's planning quality or authentication.
   Saved profiles, routines, skill content, scope grants, and deletion are
   checked independently of the scripted reply.
 - Immediate tool results say the change was applied. No unanswered review
-  card or extra setup continuation appears, and new specialists start at the
-  default level, Full access.
+  card or extra setup continuation appears, and new specialists start at
+  Ask, as every new bot does.
 - Real peer coordination succeeds. Its one downstream summary is expected;
   unrelated setup continuations are not.
 - An explicit Ask sibling retains four pending reviews even though the bot
