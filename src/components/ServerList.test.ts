@@ -78,12 +78,12 @@ it("the update note shows only for a server behind this app, with the command th
   for (const install of ["npx", "global", null] as const) expect(updateCommand(install), String(install)).toBeNull();
 });
 
-it("a server installed with npx, behind this app, gets the README instead of a command to copy", async () => {
+it("a server installed with npx, behind this app, gets the help page instead of a command to copy", async () => {
   statuses = [{ id: "mac", state: "connected", since: 0, version: "0.1.140", behind: true, install: "npx" }];
   await mount();
   const note = host.querySelector("[data-server-behind]")!;
   expect(note.textContent).not.toContain("Copy update command");
-  expect(note.querySelector("[data-server-update-readme]")?.getAttribute("href")).toBe("https://github.com/waelboussaa/IntelliAI#readme");
+  expect(note.querySelector("[data-server-update-readme]")?.getAttribute("href")).toBe("https://getintelliai.com/help/");
   expect(note.textContent).not.toMatch(/npm|npx/);
 });
 

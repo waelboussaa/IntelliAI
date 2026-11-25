@@ -28,7 +28,7 @@ import { cn } from "@/lib/cn";
 import { meterPercent, resetLine } from "@/lib/usage-meter";
 import type { CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
 import { activeLocale, t, intlTag } from "@/lib/i18n";
-import { FEEDBACK_URL, HELP_CENTER_URL, RELEASES_URL, appVersion, openExternalLink } from "@/lib/app-links";
+import { FEEDBACK_URL, HELP_CENTER_URL, RELEASES_URL, REPOSITORY_PUBLIC, appVersion, openEmailDraft, openExternalLink } from "@/lib/app-links";
 import { pageIsThisComputer } from "@/lib/companion-bridge";
 import { cloudPlanLabel } from "@/lib/cloud-plan";
 import { shortcutLabel } from "./ShortcutHint";
@@ -596,8 +596,8 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
     },
     onAbout: () => setAboutOpen(true),
     onHelp: () => void openExternalLink(HELP_CENTER_URL),
-    onFeedback: () => void openExternalLink(FEEDBACK_URL),
-    onWhatsNew: () => void openExternalLink(RELEASES_URL),
+    onFeedback: () => void openEmailDraft(FEEDBACK_URL),
+    onWhatsNew: REPOSITORY_PUBLIC ? () => void openExternalLink(RELEASES_URL) : undefined,
     announcements: { unread: news.unread, active: state.activeView === "announcements", onSelect: () => dispatch({ type: "showAnnouncements" }) },
     // Every Sign out asks first: "Sign out of MausBot?" and what keeps running.
     signOut: accounts.view?.active ? null

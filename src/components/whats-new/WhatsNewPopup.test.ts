@@ -115,12 +115,12 @@ describe("the What's new popup", () => {
 
     vi.clearAllMocks(); await show();
     await click("See the new Cloud"); await flush();
-    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://github.com/waelboussaa/IntelliAI?src=app_whats_new_pro#readme");
+    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://getintelliai.com/help/?src=app_whats_new_pro");
     expect(props.onDone).toHaveBeenCalledOnce();
 
     vi.clearAllMocks(); await show(); await click("Next");
     await click("Start a Team"); await flush();
-    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://github.com/waelboussaa/IntelliAI?plan=team&src=app_whats_new_team#readme");
+    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://getintelliai.com/help/?plan=team&src=app_whats_new_team");
     expect(props.onDone).toHaveBeenCalledOnce();
     expect(props.onBuy).not.toHaveBeenCalled();
   });

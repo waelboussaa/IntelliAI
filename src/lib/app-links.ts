@@ -1,16 +1,19 @@
+import { HELP_PAGE_URL } from "../../shared/help-page";
+
 export const APP_REPOSITORY = "https://github.com/waelboussaa/IntelliAI";
-/** Every in-app help, docs and Learn more link: no docs site ships with the app, so they open the repository's README. */
-export const README_URL = `${APP_REPOSITORY}#readme`;
-export const DOCS_URL = README_URL;
-export const HELP_CENTER_URL = README_URL;
-export const APPROVAL_LEVELS_URL = README_URL;
-export const PASSKEY_HELP_URL = README_URL;
-export const FEEDBACK_URL = `${APP_REPOSITORY}/issues/new/choose`;
+/** Whether anyone can open the repository. While it is private every link into it is a 404, so the app shows none. */
+export const REPOSITORY_PUBLIC: boolean = false;
+export { HELP_PAGE_URL };
+export const DOCS_URL = HELP_PAGE_URL;
+export const HELP_CENTER_URL = HELP_PAGE_URL;
+export const APPROVAL_LEVELS_URL = HELP_PAGE_URL;
+export const PASSKEY_HELP_URL = HELP_PAGE_URL;
+export const FEEDBACK_URL = "mailto:wael@intelliaihq.com";
 export const RELEASES_URL = `${APP_REPOSITORY}/releases`;
-/** IntelliAI has no Cloud, plans or pricing page (the local-only edition hides every way in): these point to the README. */
-export const PRICING_URL = README_URL;
-export const TEAM_PLANS_URL = README_URL;
-export const CLOUD_PLAN_URL = README_URL;
+/** IntelliAI has no Cloud, plans or pricing page; the local-only edition hides every way in. */
+export const PRICING_URL = HELP_PAGE_URL;
+export const TEAM_PLANS_URL = HELP_PAGE_URL;
+export const CLOUD_PLAN_URL = HELP_PAGE_URL;
 /** A reserved example address, shown only as the placeholder of the (hidden) organization portal field. */
 export const EXAMPLE_ADMIN_ORIGIN = "https://admin.example.com";
 /** The Admin's team People page (openmaus-cloud docs/team-seats.md): people, seats and roles are managed there, never in
@@ -25,11 +28,6 @@ export function withSource(url: string, source: string): string {
   target.searchParams.set("src", source);
   return target.href;
 }
-export const LICENSE_URL = `${APP_REPOSITORY}/blob/main/LICENSE`;
-/** What IntelliAI changed in the work it is built from, and how it is named. */
-export const INTELLIAI_NOTES_URL = `${APP_REPOSITORY}/blob/main/INTELLIAI.md`;
-/** The licenses and notices of the open-source work the app is built from. */
-export const NOTICE_URL = `${APP_REPOSITORY}/blob/main/NOTICE`;
 
 export function appVersion(): string {
   return typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "dev";

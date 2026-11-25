@@ -22,6 +22,12 @@ vi.mock("../../shared/edition", async (original) => {
   const actual = await original<typeof import("../../shared/edition")>();
   return { ...actual, get LOCAL_ONLY() { return edition.localOnly; } };
 });
+// The star card, the lowest notice, exists only once the repository is public: the cases run with it.
+const repository = vi.hoisted(() => ({ open: true }));
+vi.mock("@/lib/app-links", async (original) => {
+  const actual = await original<typeof import("@/lib/app-links")>();
+  return { ...actual, get REPOSITORY_PUBLIC() { return repository.open; } };
+});
 vi.mock("@/lib/notices", async original => ({ ...await original<typeof import("@/lib/notices")>(), TEAMS_ENABLED: true, GROK_POPUP_ENABLED: true }));
 vi.mock("./Layer", () => ({ Layer: ({ children }: { children: ReactNode }) => children, useIsTopLayer: () => () => true }));
 vi.mock("react", async original => ({ ...await original<typeof import("react")>(),
@@ -658,12 +664,12 @@ describe("What's new after the update", () => {
   it("See the new Cloud and Start a Team open the Cloud website with their slide's tag, and end it for good", async () => {
     await launch();
     press("See the new Cloud"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://github.com/waelboussaa/IntelliAI?src=app_whats_new_pro#readme");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://getintelliai.com/help/?src=app_whats_new_pro");
     await keptForGood();
     fresh(); vi.mocked(window.ogb!.openExternal!).mockClear();
     await relaunch(); press("Next");
     press("Start a Team"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://github.com/waelboussaa/IntelliAI?plan=team&src=app_whats_new_team#readme");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://getintelliai.com/help/?plan=team&src=app_whats_new_team");
     await keptForGood();
   });
 
@@ -1509,6 +1515,17 @@ describe("ModelGo's sponsor card", () => {
 
 });
 
+describe("the star card while the repository is private", () => {
+  it("never shows, where it would be the only notice", async () => {
+    returning(); storage.delete(STAR_NOTICE); storage.set(CLOUD_INTRO, "1");
+    expect(await launch(), "public").toContain(STAR);
+    repository.open = false;
+    onTestFinished(() => { repository.open = true; });
+    expect(await relaunch(), "private").not.toContain(STAR);
+    expect(storage.has(STAR_NOTICE)).toBe(false);
+  });
+});
+
 describe("ModelGo in the local-only edition", () => {
   it("has no card, on the desktop, My Cloud or a plain browser", async () => {
     storage.delete(MODELGO_OFFER_NOTICE);
@@ -1834,7 +1851,7 @@ describe("the Teams What's new", () => {
     expect(launchNotice(), "it takes the launch").toBe(TEAMS_NOTICE);
     expect(launchDialogShown(), "IntelliAI's card waits for a later launch").toBe("notices");
     press("Start a team"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://github.com/waelboussaa/IntelliAI?plan=team&src=app_whats_new_teams#readme");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://getintelliai.com/help/?plan=team&src=app_whats_new_teams");
     expect(hints()).toContain(TEAMS_NOTICE); expect(desktopMarks()).toContain(TEAMS_NOTICE);
     expect(render(), "nothing else that launch").toBe("");
     const next = await relaunch();
