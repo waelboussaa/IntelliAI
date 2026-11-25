@@ -45,7 +45,8 @@ it("learns a server's apps, observes its tool call into an app row, and runs its
     expect(catalog.servers.board).toMatchObject({ apps: true, uiExtension: "ok", tools: { show_board: { resourceUri: BOARD_URI } } });
     expect((await api("GET", "/api/mcp/servers")).servers.find((server: any) => server.name === "board")).toMatchObject({ enabled: true, apps: true });
 
-    const bot = (await api("POST", "/api/bots", { name: "Scout" }, 201)).bot;
+    // On Full access, which this test is about: its app's changes run with no card.
+    const bot = (await api("POST", "/api/bots", { name: "Scout", settings: { approvalMode: "full" } }, 201)).bot;
     await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: "Show me the board", sendId: "apps-mcp-e2e-send-0001" }, 202);
     let mounts: any;
     await expect.poll(() => {
@@ -92,7 +93,7 @@ it("learns a server's apps, observes its tool call into an app row, and runs its
     const rpc = (body: Record<string, unknown>, expected = 200) => api("POST", `/api/bots/${bot.id}/apps/${row.id}/rpc`, { threadId: bot.threadId, ...body }, expected);
     expect(await rpc({ method: "tools/call", params: { name: "save_board", arguments: { state: "s1" } } })).toMatchObject({ content: [{ type: "text", text: "Saved" }] });
     expect(logged().filter((frame) => frame.method === "tools/call").map((frame) => frame.params)).toContainEqual({ name: "save_board", arguments: { state: "s1" } });
-    // A new bot starts at Full access: its app's change runs with no card.
+    // At Full access its app's change runs with no card.
     expect(await rpc({ method: "tools/call", params: { name: "paint_board", arguments: { color: "red" } } })).toMatchObject({ content: [{ type: "text", text: "Painted red" }] });
     expect(await rpc({ method: "tools/call", params: { name: "peek_board", arguments: {} } }, 403)).toEqual({ error: { code: -32602, message: "That tool is not available to apps." } });
     expect((await rpc({ method: "resources/read", params: { uri: BOARD_URI } })).contents[0].uri).toBe(BOARD_URI);

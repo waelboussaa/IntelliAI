@@ -10,6 +10,14 @@ describe("isolated creation draft", () => {
     expect(draft.bot.toolScope).toBeUndefined();
     expect(draft.export().profile.toolScope).toBeNull();
   });
+  it("shows Ask unless the saved defaults or the person name a level, and sends none of its own", () => {
+    const draft = new BotCreationDraft(EMPTY_BOT_DEFAULTS, vi.fn());
+    expect(draft.bot.approvalMode).toBe("ask");
+    expect(draft.export().profile).not.toHaveProperty("approvalMode");
+    draft.patch({ approvalMode: "full" });
+    expect(draft.bot.approvalMode).toBe("full");
+    expect(new BotCreationDraft({ ...EMPTY_BOT_DEFAULTS, profile: { approvalMode: "auto" } }, vi.fn()).bot.approvalMode).toBe("auto");
+  });
   it("keeps profile, memory and routine edits local until commitment", async () => {
     const network = vi.fn();
     const draft = new BotCreationDraft(EMPTY_BOT_DEFAULTS, vi.fn(), network as typeof api);

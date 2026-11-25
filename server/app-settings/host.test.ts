@@ -440,14 +440,65 @@ describe("every other setting applies at once with Undo, Full access or not", ()
     expect(readDecisions(fx.dataDir, 10)).toMatchObject([{ decision: "auto-approved", source: "app-settings", tool: "app_settings", summary: expect.stringMatching(new RegExp(`^${id.replaceAll(".", "\\.")}: `)) }]);
   });
 
-  it("an approval mode change says what it allows and applies at once; Undo restores the earlier mode", async () => {
+  it("an approval mode change that lowers says what it does and applies at once; Undo restores the earlier mode", async () => {
     const fx = fixture();
     const got = JSON.parse(String((await fx.host.handle({ action: "get", id: "bots.approvalModes" }, fx.turn)).body.text));
     expect(got).toMatchObject({ tier: "safe", value: "Kiwi: Full access; Clive: Ask for approval" });
-    expect((await fx.set("bots.approvalModes", JSON.stringify({ botId: "clive", mode: "full" }))).status).toBe(200);
-    expect(fx.cards()[0]!.card.subtitle).toBe("Let Clive act without asking (Full access)");
+    expect((await fx.set("bots.approvalModes", JSON.stringify({ botId: "kiwi", mode: "edits" }))).status).toBe(200);
+    expect(fx.cards()[0]!.card.subtitle).toBe("Let Kiwi edit files without asking; other actions still ask you (Auto-accept edits)");
     expect(await fx.undo()).toEqual({ claimed: true, state: "undone" });
-    expect(fx.botPatches).toEqual([{ botId: "clive", body: { approvalMode: "full", applyToAllThreads: true } }, { botId: "clive", body: { approvalMode: "ask", applyToAllThreads: true } }]);
+    expect(fx.botPatches).toEqual([{ botId: "kiwi", body: { approvalMode: "edits", applyToAllThreads: true } }, { botId: "kiwi", body: { approvalMode: "full", applyToAllThreads: true } }]);
+  });
+
+  it("no bot raises a level, its own, another's, or one conversation's, from any level; the same level and lower ones apply", async () => {
+    for (const mode of ["edits", "auto", "full"]) {
+      const fx = fixture();
+      // Clive, on Ask, raises itself, and Kiwi, on Full, raises Clive.
+      for (const botId of ["clive", "kiwi"]) {
+        const refused = await fx.host.handle({ action: "set", id: "bots.approvalModes", value: JSON.stringify({ botId: "clive", mode }) }, { ...fx.turn, botId });
+        expect(refused, `${botId} → ${mode}`).toMatchObject({ status: 409, body: { error: expect.stringMatching(/^Raising Clive's approval level is changed only by the person/) } });
+      }
+      expect(fx.botPatches).toEqual([]);
+      expect(fx.cards()).toEqual([]);
+    }
+    const fx = fixture();
+    const kiwi = fx.bots[0]! as { approvalMode?: string; tasks?: unknown[] };
+    // The write reaches every conversation: one on Ask is raised by "the bot's own level" too.
+    kiwi.tasks = [{ threadId: "t-kiwi" }, { threadId: "t-other", approvalMode: "ask" }];
+    expect((await fx.set("bots.approvalModes", JSON.stringify({ botId: "kiwi", mode: "full" }))).status).toBe(409);
+    expect((await fx.set("bots.approvalModes", JSON.stringify({ botId: "kiwi", mode: "auto" }))).status).toBe(409);
+    expect((await fx.set("bots.approvalModes", JSON.stringify({ botId: "kiwi", mode: "ask" }))).status).toBe(200);
+    // A bot from before 0.1.172 with no level saved runs on Full: it may be lowered, and is no raise.
+    const old = fixture();
+    delete (old.bots[0] as { approvalMode?: string }).approvalMode;
+    expect((await old.set("bots.approvalModes", JSON.stringify({ botId: "kiwi", mode: "ask" }))).status).toBe(200);
+    expect((await old.set("bots.approvalModes", JSON.stringify({ botId: "kiwi", mode: "full" }))).status).toBe(409);
+    expect((await old.set("bots.approvalModes", JSON.stringify({ botId: "clive", mode: "ask" }))).status).toBe(200);
+  });
+
+  it("no bot gives new bots a higher level or more to always allow than the person saved; the same or less applies", async () => {
+    const template = (profile: object) => JSON.stringify({ profile, memory: {}, skills: [], routines: [] });
+    const fx = fixture();
+    const refusedLine = /^Giving new bots a higher approval level or more to always allow is changed only by the person/;
+    for (const profile of [{ approvalMode: "auto" }, { approvalMode: "full" }, { approvalMode: "custom" }, { alwaysAllow: ["Bash(*)"] }, { approvalMode: "ask", alwaysAllow: ["Bash(*)"] }]) {
+      expect(await fx.set("bots.newBotTemplate", template(profile)), JSON.stringify(profile)).toMatchObject({ status: 409, body: { error: expect.stringMatching(refusedLine) } });
+    }
+    expect(fx.saved).toEqual([]);
+    expect(fx.cards()).toEqual([]);
+    expect((await fx.set("bots.newBotTemplate", template({ title: "Helper" }))).status).toBe(200);
+    expect((await fx.set("bots.newBotTemplate", template({ approvalMode: "ask" }))).status).toBe(200);
+
+    const saved = fixture();
+    (saved.cfg as { newBotDefaults?: unknown }).newBotDefaults = { profile: { approvalMode: "auto", alwaysAllow: ["Read"] }, memory: {}, skills: [], routines: [] };
+    expect((await saved.set("bots.newBotTemplate", template({ approvalMode: "full", alwaysAllow: ["Read"] }))).status).toBe(409);
+    expect((await saved.set("bots.newBotTemplate", template({ approvalMode: "auto", alwaysAllow: ["Read", "Edit"] }))).status).toBe(409);
+    expect((await saved.set("bots.newBotTemplate", template({ approvalMode: "auto", alwaysAllow: ["Read"], title: "Helper" }))).status).toBe(200);
+    expect((await saved.set("bots.newBotTemplate", template({}))).status).toBe(200);
+    // Lowered by the bot, then back up: the new saved template is what counts.
+    expect((await saved.set("bots.newBotTemplate", template({ approvalMode: "auto" }))).status).toBe(409);
+    // The person's Undo still restores what they had.
+    expect(await saved.undo()).toEqual({ claimed: true, state: "undone" });
+    expect((saved.cfg as { newBotDefaults?: { profile: object } }).newBotDefaults!.profile).toMatchObject({ approvalMode: "auto", alwaysAllow: ["Read"] });
   });
 
   it("refuses an unknown bot, an invalid mode, Custom, and Approve for me on this computer's own desktop", async () => {

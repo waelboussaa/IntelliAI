@@ -512,6 +512,8 @@ it("returns nested results after Claude rejects the source's prior resume cursor
 }, { FAKE_CLAUDE_MODE: "dead-session", FAKE_CLAUDE_EXIT_AFTER_TURN: "1" }), 45_000);
 
 it("uses recipient bot defaults for its new task, never the sender's or its selected old thread's settings", () => fixture(async f => {
+  // A default other than the Ask every new bot starts at, so it shows where the new task's level comes from.
+  await f.api(`/api/bots/${f.lead.id}`, { approvalMode: "full" }, "PATCH");
   const models = await f.cli("models");
   const options = models.instances.find((instance: any) => instance.instanceId === f.lead.modelSelection.instanceId).models.options;
   const selected = options.find((model: any) => model.id !== f.lead.modelSelection.model);

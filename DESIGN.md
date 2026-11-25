@@ -53,8 +53,9 @@ where they belong instead of adding new places.
   the behaviour automatic with a good default. An optional field on something
   the person sets up is fine.
 - **No new asks.** No new permission asks, approval cards, confirm dialogs,
-  nags or waits that interrupt the person, and no default below Full access.
-  A bot gets on with the work; a change that needs undoing gets **Undo**.
+  nags or waits that interrupt the person. New bots start at Ask for approval
+  (Wael, 25 Nov 2026); no other new asks. A bot gets on with the work; a change
+  that needs undoing gets **Undo**.
 - **Bots set themselves up.** A new bot asks its questions in chat
   (`/setup`). Don't add form fields for things the bot can learn by asking.
 - **Advanced mode is the default; Simple is designed first.** New installs open

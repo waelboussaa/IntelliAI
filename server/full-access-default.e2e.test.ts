@@ -6,8 +6,9 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { waitForExit } from "./testing/cleanup.ts";
+import { readRegistry, writeRegistry } from "./testing/registry.ts";
 
-it("starts new bots and threads at Full access on each engine family, and keeps a person's Ask", async () => {
+it("starts new bots and threads at Ask, runs a bot from before with no level saved at Full access on each engine family, and keeps a person's Ask", async () => {
   const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, undefined, ["codex"]);
   const { dataDir, url, logPath } = fixture.info;
   const codexDump = join(dataDir, "codex-dump.json");
@@ -59,9 +60,22 @@ it("starts new bots and threads at Full access on each engine family, and keeps 
     const bots: Record<string, any> = {};
     for (const instanceId of ["claude", "codex", "droid"]) {
       bots[instanceId] = (await api("POST", "/api/bots", { name: `Default ${instanceId}`, modelSelection: model(instanceId) }, 201)).bot;
-      expect(bots[instanceId].approvalMode).toBe("full");
-      expect(stored(bots[instanceId].id).approvalMode).toBeUndefined();
+      expect(bots[instanceId].approvalMode).toBe("ask");
+      expect(stored(bots[instanceId].id).approvalMode).toBe("ask");
+      expect((await api("POST", `/api/bots/${bots[instanceId].id}/tasks`, { title: "Ask by default" }, 201)).task.approvalMode).toBe("ask");
     }
+    const others = (await api("GET", "/api/bots?messages=0")).bots as any[];
+    for (const bot of others) expect(bot.approvalMode, bot.name).toBe("ask");
+    // Bots from before the change: nobody picked a level, so none is saved, and they run on Full access.
+    await waitForExit(server!, { signal: "SIGTERM" });
+    const registry = readRegistry(dataDir).bots;
+    for (const bot of registry) {
+      delete (bot as any).approvalMode;
+      for (const task of (bot as any).tasks) delete task.approvalMode;
+    }
+    writeRegistry(dataDir, { bots: registry });
+    await start();
+    for (const bot of (await api("GET", "/api/bots?messages=0")).bots as any[]) expect(bot.approvalMode, bot.name).toBe("full");
     const threads: Record<string, string> = {};
     for (const [instanceId, bot] of Object.entries(bots)) {
       const task = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: `New ${instanceId} thread` }, 201)).task;

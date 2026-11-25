@@ -152,7 +152,8 @@ await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-cl
   // 1. The owner's Cloud, used by nobody else.
   await boot(true);
   let owner = await ownersDevice();
-  const bot = (await api("POST", "/api/bots", { token: owner, body: { name: "Brief", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } } })).body.bot;
+  // On Full access, the level the owner's own turn must run at: a new bot starts at Ask.
+  const bot = (await api("POST", "/api/bots", { token: owner, body: { name: "Brief", settings: { approvalMode: "full" }, modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } } })).body.bot;
   await shutdown();
   expect(record()).toMatchObject({ peopleChecked: true });
 

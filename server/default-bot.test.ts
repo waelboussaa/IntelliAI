@@ -42,7 +42,7 @@ describe("IntelliAI, every person's helper", () => {
     boot(again);
     expect(again.bots).toHaveLength(1);
     const maus = placeMausBots(again)[0]!;
-    expect(maus).toMatchObject({ name: "IntelliAI", color: "chrome", chiefOfStaff: true, defaultBot: {} });
+    expect(maus).toMatchObject({ name: "IntelliAI", color: "chrome", chiefOfStaff: true, defaultBot: {}, approvalMode: "ask" });
     expect(intros(again, maus)).toHaveLength(1);
   });
 

@@ -10,6 +10,7 @@
     "notifications": true,
     "color": "blue",
     "unread": false,
+    "approvalMode": "ask",
     "modelSelection": {
       "instanceId": "claude",
       "model": "claude-sonnet-5"
@@ -40,6 +41,7 @@
     "notifications": true,
     "color": "green",
     "unread": true,
+    "approvalMode": "ask",
     "modelSelection": {
       "instanceId": "claude",
       "model": "claude-sonnet-5"
@@ -71,7 +73,7 @@
         "createdAt": 1794819602000,
         "updatedAt": 1794819602000,
         "resumeCursors": {},
-        "approvalMode": "full",
+        "approvalMode": "ask",
         "autoApprove": false,
         "alwaysAllow": [],
         "unread": true,
