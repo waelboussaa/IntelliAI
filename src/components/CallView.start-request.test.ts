@@ -7,7 +7,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppState } from "@/state/store";
 
-const fixture = vi.hoisted(() => ({ liveCall: null as AppState["liveCall"] }));
+const fixture = vi.hoisted(() => ({ liveCall: null as AppState["liveCall"], liveConfigured: true }));
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return {
@@ -17,7 +17,7 @@ vi.mock("@/state/store", async (importOriginal) => {
         ...original.initialState,
         config: {
           tts: { configured: true, ready: true, voice: "v" },
-          live: { configured: true, voice: "marin", readTypedReplies: true, idleMinutes: 5 },
+          live: { configured: fixture.liveConfigured, voice: "marin", readTypedReplies: true, idleMinutes: 5 },
         } as AppState["config"],
         liveCall: fixture.liveCall,
       },
@@ -44,6 +44,7 @@ const render = () => flushSync(() => root.render(createElement(CallTargetButton,
 
 beforeEach(() => {
   fixture.liveCall = null;
+  fixture.liveConfigured = true;
   window.ogb = { speechStart: vi.fn(), speechStop: vi.fn(async () => {}) } as unknown as NonNullable<Window["ogb"]>;
   configureLiveMedia({ getUserMedia: () => new Promise<MediaStream>(() => {}) });
   container = document.createElement("div");
@@ -73,6 +74,19 @@ describe("a call started from the composer's + menu", () => {
     flushSync(() => requestCallStart("atlas", "live"));
     expect(liveMedia()).toMatchObject({ phase: "starting", botId: "atlas", threadId: "thread-atlas" });
     expect(callMode()).toBe("live");
+  });
+
+  it("goes to the key card, with no microphone, when Live has no key", () => {
+    fixture.liveConfigured = false;
+    const getUserMedia = vi.fn(() => new Promise<MediaStream>(() => {}));
+    configureLiveMedia({ getUserMedia });
+    render();
+    flushSync(() => requestCallStart("atlas", "live"));
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(liveMedia()).toMatchObject({ phase: "idle", needsKey: true, botId: "atlas" });
+    expect(currentCall()).toBeNull();
+    expect(container.textContent).toContain("Live calls use your own OpenAI key.");
+    expect(container.textContent).not.toContain("Connecting");
   });
 
   it("is ignored for another bot, and while this one is already on a call", () => {

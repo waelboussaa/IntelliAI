@@ -174,7 +174,7 @@ export function CallTargetButton({
     setHelpOpen(false);
     setMenuOpen(false);
     if (next === "live" && liveThreadId !== undefined) {
-      void startLiveCall({ botId: targetId, threadId: liveThreadId, provider: state.config?.live?.provider });
+      void startLiveCall({ botId: targetId, threadId: liveThreadId, provider: state.config?.live?.provider, configured: state.config?.live?.configured });
       return;
     }
     if (!turnsReady) {

@@ -112,6 +112,32 @@ describe("live call media", () => {
     expect(currentCall()).toBeNull();
   });
 
+  it.each([undefined, "azure", "custom", "fish", "gemini", "elevenlabs"] as const)("with no key known for %s, asks for it before the microphone, the call or any request", async (provider) => {
+    const getUserMedia = vi.fn(fakes().getUserMedia);
+    configureLiveMedia({ ...fakes(), getUserMedia });
+    const phases: string[] = [];
+    const stop = subscribeLiveMedia(() => phases.push(liveMedia().phase));
+    await startLiveCall({ botId: "b1", threadId: "t1", ...(provider ? { provider } : {}), configured: false });
+    stop();
+    expect(liveMedia()).toMatchObject({ phase: "idle", needsKey: true, botId: "b1", threadId: "t1", ...(provider ? { provider } : {}) });
+    expect(phases).not.toContain("starting");
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(request).not.toHaveBeenCalled();
+    expect(currentCall()).toBeNull();
+  });
+
+  it.each([true, undefined])("with configured %s the server decides, as before", async (configured) => {
+    await startLiveCall({ botId: "b1", threadId: "t1", configured });
+    expect(request).toHaveBeenCalledWith("/api/live/session", expect.objectContaining({ method: "POST" }));
+    expect(liveMedia()).toMatchObject({ phase: "starting", callId: "c1", needsKey: false });
+  });
+
+  it("no key known leaves a call that is running alone", async () => {
+    await startLiveCall({ botId: "b1", threadId: "t1" });
+    await startLiveCall({ botId: "b2", threadId: "t2", configured: false });
+    expect(liveMedia()).toMatchObject({ phase: "starting", botId: "b1", needsKey: false });
+  });
+
   it("shows a refusal as the server words it, releases the microphone and offers no retry", async () => {
     const sentence = "Live calls here go through Azure OpenAI, so only an admin or the owner of this server can start one. Ask an admin if you need a call.";
     request.mockRejectedValueOnce(new ApiError(sentence, 403, { error: sentence }));
