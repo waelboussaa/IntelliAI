@@ -319,19 +319,28 @@ Windows uses an explicitly identified IntelliAI build of agent-browser
 0.36.0, with the handle-inheritance fix from
 [upstream PR #1781](https://github.com/vercel-labs/agent-browser/pull/1781).
 The official 0.37.0 release does not contain this fix, so Windows stays on the
-native-verified `0.36.0-omb.1` revision and does not yet get the new recording
-options. Do not replace it with the unpatched 0.37.0 Windows binary.
+`0.36.0-omb.2` revision and does not yet get the new recording options. omb.2 is
+omb.1 plus `CREATE_NO_WINDOW` for Chrome children: the engine runs without a
+console, so Windows used to open a visible one for the generated `.cmd` launcher. Do not replace it with the unpatched 0.37.0 Windows binary.
 The original binary can hang when a newly started background browser holds
 the tool call's output connection open. The backport changes that Windows
 startup behavior; it does not include the PR's broader output-reader rewrite
 or unrelated changes from upstream main.
 
-The artifact-only **Windows browser vendor build** workflow builds the pinned
-source and checked-in patch, retains the licenses and build provenance, and
-tests cold start plus close/reopen through the same MCP connection on Windows.
-Its candidate must be reviewed and its exact size and SHA-256 pinned before
-the normal application packaging workflow consumes it. Candidate testing does
-not replace the packaged-app tests. Published vendor bytes must not be
+`scripts/build-windows-browser-vendor.mjs` builds the pinned source and
+checked-in patch on Linux x64 and retains the licenses and build provenance. The
+build contacts codeload.github.com, crates.io, the npm registry and, for the
+dashboard's font, fonts.googleapis.com and fonts.gstatic.com; the font files end
+up in the dashboard. Its exact size and SHA-256 are pinned in
+`server/browser-engine-release.ts`. Before it ships, check cold start and
+close/reopen through the same MCP connection on native Windows, with no console
+window at any point: these checks are still owed for omb.2. Candidate testing does
+not replace the packaged-app tests.
+
+The pinned URL is our future release asset and returns 404 until it is published,
+so a build needs the bytes under the pinned asset name in `OMB_BROWSER_ARCHIVE_DIR`
+(they are still digest-checked), and an unpackaged Windows development install
+cannot download the engine until then. Published vendor bytes must not be
 overwritten; a changed build needs a new revision and reviewed pins.
 
 The Windows revision has a separate managed installation directory so an old
