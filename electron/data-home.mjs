@@ -19,14 +19,16 @@ const chosen = new Map();
  * The data folder to use under `home`, READ-ONLY: it never copies, creates or writes anything, so a tool, test or script
  * that only imports the server's modules cannot make a ~/.intelliai (a stale one would hide the legacy folder and its
  * newer data). After ensureDataHome in this process, its answer; otherwise ~/.intelliai when it exists, the legacy folder
- * when only that exists, else ~/.intelliai.
+ * when only that exists, else ~/.intelliai. A legacy folder that is a link (data moved to another drive) counts as
+ * existing even while its target is missing: the start then fails and says so, instead of making an empty ~/.intelliai
+ * that would hide the data from then on.
  */
 export function defaultDataDir(home) {
   const key = path.resolve(home);
   if (chosen.has(key)) return chosen.get(key);
   const target = path.join(home, DATA_DIR_NAME);
   const legacy = path.join(home, LEGACY_DATA_DIR_NAME);
-  return !existsSync(target) && isFolder(legacy) ? legacy : target;
+  return !existsSync(target) && isFolderOrLink(legacy) ? legacy : target;
 }
 
 /**
@@ -82,6 +84,15 @@ export function legacyInUse(folder) {
 
 function isFolder(folder) {
   try { return lstatSync(folder).isDirectory(); } catch { return false; }
+}
+
+function isFolderOrLink(folder) {
+  try {
+    const info = lstatSync(folder);
+    return info.isDirectory() || info.isSymbolicLink();
+  } catch {
+    return false;
+  }
 }
 
 function copyFolder(legacy, target, log, copy) {

@@ -3,7 +3,7 @@
 // new work lands there, and no ~/.intelliai is made. Every folder here is a temporary home: the old install is made by a
 // first server, then copied into a second home, so the server under test only ever sees a copy.
 import { spawn, type ChildProcess } from "node:child_process";
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readlinkSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -118,4 +118,32 @@ it("an install from before the rename keeps its folder, with every bot, conversa
   expect((await again.api("GET", "/api/config")).language).toBe("fr");
   await waitForExit(again.child, { signal: "SIGTERM", graceMs: 15_000 });
   inPlace();
-}, hostTimeout(150_000));
+
+  // The same folder reached through a link, as when someone moved it to another drive.
+  const linkedHome = mkdtempSync(join(tmpdir(), "intelliai-migration-linked-"));
+  homes.push(linkedHome);
+  symlinkSync(legacy, join(linkedHome, LEGACY_DATA_DIR_NAME), "junction");
+  const throughLink = await startServer(linkedHome);
+  expect(await bots(throughLink.api)).toEqual(after);
+  expect(await lines(throughLink.api, bot.threadId)).toEqual(before.main);
+  await throughLink.api("POST", "/api/bots", { name: "Through the link" });
+  const seen = await bots(throughLink.api);
+  await waitForExit(throughLink.child, { signal: "SIGTERM", graceMs: 15_000 });
+  expect(readdirSync(linkedHome).filter((name) => name.startsWith(DATA_DIR_NAME))).toEqual([]);
+  expect(lstatSync(join(linkedHome, LEGACY_DATA_DIR_NAME)).isSymbolicLink()).toBe(true);
+  const direct = await startServer(home);
+  expect(await bots(direct.api)).toEqual(seen);
+  await waitForExit(direct.child, { signal: "SIGTERM", graceMs: 15_000 });
+}, hostTimeout(240_000));
+
+it("a link whose drive is missing stops the start, creates no ~/.intelliai and nothing where the link points", async () => {
+  const home = mkdtempSync(join(tmpdir(), "intelliai-migration-dangling-")), drive = mkdtempSync(join(tmpdir(), "intelliai-migration-drive-"));
+  homes.push(home, drive);
+  const link = join(home, LEGACY_DATA_DIR_NAME);
+  symlinkSync(join(drive, "data"), link, "junction");
+  const target = readlinkSync(link);
+  await expect(startServer(home)).rejects.toThrow("the server exited before it was ready");
+  expect(readdirSync(home).sort()).toEqual([LEGACY_DATA_DIR_NAME, "fixture"].sort());
+  expect(readlinkSync(link)).toBe(target);
+  expect(readdirSync(drive)).toEqual([]);
+}, hostTimeout(60_000));

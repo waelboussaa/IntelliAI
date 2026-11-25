@@ -173,6 +173,35 @@ test("a start uses an old folder that holds a junction, or that a running copy h
   assert.deepEqual(readdirSync(home), [LEGACY_DATA_DIR_NAME]);
 });
 
+test("an old folder that is a link is used through it, also while its target is missing, and nothing is created", () => {
+  const home = tempHome(), drive = tempHome();
+  const moved = legacyWith(drive);
+  const link = path.join(home, LEGACY_DATA_DIR_NAME);
+  symlinkSync(moved, link, "junction");
+  assert.equal(ensureDataHome(home), link);
+  assert.equal(readFileSync(path.join(link, "config.json"), "utf8"), '{"theme":"dark"}');
+  assert.deepEqual(readdirSync(home), [LEGACY_DATA_DIR_NAME]);
+
+  const unplugged = tempHome(), gone = tempHome();
+  const dangling = path.join(unplugged, LEGACY_DATA_DIR_NAME);
+  symlinkSync(path.join(gone, "data"), dangling, "junction");
+  assert.equal(ensureDataHome(unplugged), dangling);
+  assert.throws(() => acquireDataDirLease(dangling), /cannot create its data directory/, "the desktop's first step fails and says so");
+  // What an older folder name is renamed over, if anything: never the link.
+  const older = path.join(unplugged, ".opengrokbot");
+  mkdirSync(older);
+  writeFileSync(path.join(older, "keep.txt"), "keep");
+  assert.throws(() => acquireDataDirLease(dangling, { legacyDataDir: older }), /cannot create its data directory/);
+  assert.equal(readFileSync(path.join(older, "keep.txt"), "utf8"), "keep");
+  assert.ok(lstatSync(dangling).isSymbolicLink());
+  assert.deepEqual(readdirSync(unplugged).sort(), [".opengrokbot", LEGACY_DATA_DIR_NAME].sort());
+  assert.deepEqual(readdirSync(gone), [], "nothing is created where the link points");
+
+  const file = tempHome();
+  writeFileSync(path.join(file, LEGACY_DATA_DIR_NAME), "not a folder");
+  assert.equal(ensureDataHome(file), path.join(file, DATA_DIR_NAME));
+});
+
 test("defaultDataDir only reads: it never copies, creates or writes", () => {
   const home = tempHome();
   const legacy = legacyWith(home);

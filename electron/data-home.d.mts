@@ -8,7 +8,8 @@ export interface DataHomeOptions {
   copy?: typeof import("node:fs").cpSync;
 }
 /** The data folder under `home`, READ-ONLY (never copies, creates or writes): ensureDataHome's answer once it ran in
- * this process; otherwise ~/.intelliai when it exists, the legacy folder when only that exists, else ~/.intelliai. */
+ * this process; otherwise ~/.intelliai when it exists, the legacy folder (or a link to it, even a dangling one) when only that exists, else
+ * ~/.intelliai. */
 export function defaultDataDir(home: string): string;
 /** Only for the real start of the app, its server or a server-starting CLI command: defaultDataDir's answer, fixed for
  * the life of the process. Never copies, creates or writes. */
