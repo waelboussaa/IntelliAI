@@ -9724,6 +9724,7 @@
   "botIdentity.uploadUnusable": "上传的图片无法用作头像",
   "app.openBotList": "打开机器人列表",
   "about.tagline": "你的代理的桌面之家：开源，Apache 2.0 许可。",
+  "about.taglinePrivate": "你的代理的桌面之家，Apache 2.0 许可。",
   "about.docs": "文档",
   "about.releases": "发行版",
   "about.license": "许可证",

@@ -83,6 +83,7 @@ test("an email link opens only as a draft to one address with a subject and a bo
   assert.equal(externalLinkUrl(draft), draft);
   assert.equal(externalLinkUrl("MAILTO:support@example.com?Subject=Hi"), "mailto:support@example.com?Subject=Hi");
   assert.equal(externalLinkUrl("https://example.com/help"), "https://example.com/help");
+  assert.equal(externalLinkUrl("mailto:wael@intelliaihq.com"), "mailto:wael@intelliaihq.com");
   for (const url of ["mailto:a@example.com,b@example.com", "mailto:a%2Cb@example.com", "mailto:?to=a@example.com", "mailto:", "mailto:nobody"])
     assert.throws(() => externalLinkUrl(url), /one address/, url);
   for (const url of ["mailto:a@example.com?attach=/etc/passwd", "mailto:a@example.com?subject=Hi&cc=b@example.com", "mailto:a@example.com?bcc=b@example.com",

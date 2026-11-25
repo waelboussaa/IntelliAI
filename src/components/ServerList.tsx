@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Check, Copy, Laptop, Plus, X } from "lucide-react";
 import { serverTransport } from "../../electron/server-address.mjs";
 import type { ServerInstall, ServerStatus } from "../../electron/server-status.mjs";
-import { README_URL } from "@/lib/app-links";
+import { HELP_PAGE_URL } from "@/lib/app-links";
 import { useCopyFeedback } from "@/lib/copy-text";
 import { byHand } from "@/lib/saved-servers";
 import { t } from "@/lib/i18n";
@@ -24,7 +24,7 @@ const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-dig
 
 /** The update command that fits how the server was installed, or null where there is none to give: IntelliAI is not
  * published on npm, so an npm or npx install (or one the server does not name) gets no command, never an npm line that
- * would install someone else's package, and the note links to the README instead. */
+ * would install someone else's package, and the note links to the help page instead. */
 export function updateCommand(install: ServerInstall | null): string | null {
   if (install === "docker") return "git pull && ./update.sh";
   // The rootless Podman service's own update.sh, in the folder its installer uses unless told another.
@@ -40,7 +40,7 @@ function UpdateNote({ name, status, appVersion, onHide }: { name: string; status
     <span className="min-w-0 flex-1">{t("servers.behind", { name, server: status.version ?? "", app: appVersion })}</span>
     {command
       ? <button type="button" onClick={copy} className="shrink-0 font-medium text-accent-text hover:underline">{t(state === "copied" ? "servers.copied" : "servers.behind.copy")}</button>
-      : <a href={README_URL} target="_blank" rel="noreferrer" data-server-update-readme className="shrink-0 font-medium text-accent-text hover:underline">{t("settings.learnMore")}</a>}
+      : <a href={HELP_PAGE_URL} target="_blank" rel="noreferrer" data-server-update-readme className="shrink-0 font-medium text-accent-text hover:underline">{t("settings.learnMore")}</a>}
     <button type="button" onClick={onHide} aria-label={t("servers.behind.hide")} className="shrink-0 text-ink-secondary hover:text-ink"><X size={13} /></button>
   </div>;
 }

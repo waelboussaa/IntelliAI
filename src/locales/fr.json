@@ -8807,6 +8807,7 @@
   "botIdentity.uploadUnusable": "L'image importée n'a pas pu être utilisée comme avatar",
   "app.openBotList": "Ouvrir la liste des bots",
   "about.tagline": "Un espace de bureau pour vos agents : open source, sous licence Apache 2.0.",
+  "about.taglinePrivate": "Un espace de bureau pour vos agents, sous licence Apache 2.0.",
   "about.docs": "Documentation",
   "about.releases": "Versions",
   "about.license": "Licence",
@@ -11269,5 +11270,8 @@
   "onboarding.tour.done": "C'est la fin de la visite, et vous revoilà dans la conversation. Vos IA, vos apps et tout le reste sont dans Réglages. Revoyez-la quand vous voulez depuis Réglages → Cette app → Aide.",
   "page.broken.copy": "Copier les détails",
   "page.broken.copied": "Copié",
-  "about.openSourceLicenses": "Licences open source"
+  "about.openSourceLicenses": "Licences open source",
+  "about.legal.back": "Retour",
+  "about.legal.loading": "Chargement…",
+  "about.legal.failed": "Impossible d'ouvrir {file}."
 }

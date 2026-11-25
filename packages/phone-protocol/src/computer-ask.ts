@@ -2,11 +2,13 @@
 // isn't available asks once with a card: what it wants and why, why it isn't available, and the one-tap fix. The English
 // mirrors src/locales/en.json `computerAsk.*` exactly (a test holds them together): the server has no i18n.
 
+import { HELP_PAGE_URL } from "./help-page.ts";
+
 /** The card's tool name: no engine has a tool by this name, and "Always allow" is never offered for it. */
 export const COMPUTER_ASK_TOOL = "turn_on_your_computer";
 /** The bots' tool that raises the card. */
 export const ASK_FOR_COMPUTER_TOOL = "ask_for_computer";
-export const DESKTOP_DOWNLOAD_URL = "https://github.com/waelboussaa/IntelliAI/releases/latest";
+export const DESKTOP_DOWNLOAD_URL = HELP_PAGE_URL;
 
 export const COMPUTER_NEEDS = ["screen", "folders", "terminal"] as const;
 export type ComputerNeed = (typeof COMPUTER_NEEDS)[number];
