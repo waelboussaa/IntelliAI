@@ -15,8 +15,8 @@ import { createUpdatesConsent, registerUpdatesConsent } from "../../electron/upd
 
 const f = vi.hoisted(() => ({ values: [] as unknown[], index: 0, effects: [] as EffectCallback[], state: {} as any, updater: null as any, dispatch: null as any, brand: "default",
   viewerEmail: undefined as string | null | undefined }));
-// Boat's credit offer is the upstream app's referral, hidden in the local-only edition (src/lib/boat-offer.ts): its own
-// cases run the full edition, everything else the local-only one.
+// The local-only edition shows no sponsor card and no credit offer: their own cases run the full edition, everything else
+// the local-only one.
 const edition = vi.hoisted(() => ({ localOnly: true }));
 vi.mock("../../shared/edition", async (original) => {
   const actual = await original<typeof import("../../shared/edition")>();
@@ -1324,8 +1324,10 @@ describe("bots in two places", () => {
 });
 
 describe("ModelGo's sponsor card", () => {
+  beforeEach(() => { edition.localOnly = false; });
+  afterEach(() => { edition.localOnly = true; });
   const TITLE = "ModelGo is now in IntelliAI", LINE = "One API key, every model.";
-  const URL_EXACT = "https://modelgo.ai/?utm_source=openmausbot&utm_medium=sponsorship&utm_content=app&campaign_id=openmausbot&ad_group_id=app";
+  const URL_EXACT = "https://modelgo.ai/";
   const due = () => { storage.delete(MODELGO_OFFER_NOTICE); };
   const escape = () => tree().find(node => node.type === "aside")!.props.onKeyDown({ key: "Escape", preventDefault() {}, stopPropagation() {} });
   const gone = async () => {
@@ -1345,7 +1347,7 @@ describe("ModelGo's sponsor card", () => {
     expect(await settle()).toContain(TITLE);
   });
 
-  it("opens exactly the sponsor's address, and is gone for good", async () => {
+  it("opens ModelGo's plain address, and is gone for good", async () => {
     await launch(); press("Get a ModelGo key"); await flush();
     expect(window.ogb!.openExternal).toHaveBeenCalledWith(URL_EXACT);
     await gone();
@@ -1507,6 +1509,18 @@ describe("ModelGo's sponsor card", () => {
 
 });
 
+describe("ModelGo in the local-only edition", () => {
+  it("has no card, on the desktop, My Cloud or a plain browser", async () => {
+    storage.delete(MODELGO_OFFER_NOTICE);
+    expect(await launch(), "the desktop").toBe("");
+    session.clear(); f.state.config.cloudHome = true; showWindow(MY_CLOUD);
+    expect(await relaunch(), "My Cloud").not.toContain("ModelGo");
+    session.clear(); viewer = { hosted: false, canSave: true }; vi.stubGlobal("window", { addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    expect(await relaunch(), "a plain browser").not.toContain("ModelGo");
+    expect(storage.has(MODELGO_OFFER_NOTICE)).toBe(false);
+  });
+});
+
 describe("cards from the announcements file", () => {
   const card = (id: string, extra: Record<string, unknown> = {}) => ({ id, kind: "product", label: "New", title: `Title of ${id}`, body: `Body of ${id}.`,
     primary: { label: `Open ${id}`, action: { open_url: `https://example.com/${id}` } }, ends: new Date(NOW + 30 * DAY).toISOString(), ...extra });
@@ -1549,6 +1563,8 @@ describe("cards from the announcements file", () => {
   });
 
   it("follows the built-in sponsor card in its launch once that closes, never beside it", async () => {
+    edition.localOnly = false;
+    onTestFinished(() => { edition.localOnly = true; });
     storage.delete(MODELGO_OFFER_NOTICE);
     const first = await launch();
     expect(first).toContain("ModelGo"); expect(first).not.toContain("Title of phone-app");
@@ -1631,7 +1647,20 @@ describe("cards from the announcements file", () => {
     expect(await relaunch()).not.toContain("Title of branded");
   });
 
+  it("the local-only edition shows no sponsor's card, only the product and tip cards beside it", async () => {
+    feed = [card("sponsor-one", { kind: "sponsor", label: "Sponsor" }), card("product-news"), card("keys-tip", { kind: "tip" })];
+    expect(await launch()).toContain("Title of product-news");
+    press("Not now"); await flush();
+    expect(await relaunch()).toContain("Title of keys-tip");
+    press("Not now"); await flush();
+    expect(await relaunch()).toBe("");
+    now += 7 * DAY;
+    expect(await relaunch(), "nor after a week").toBe("");
+  });
+
   describe("a sponsor's card", () => {
+    beforeEach(() => { edition.localOnly = false; });
+    afterEach(() => { edition.localOnly = true; });
     const sponsor = (id: string) => card(id, { kind: "sponsor", label: "Sponsor" });
 
     it("one a week: a second sponsor waits while a product card may show", async () => {
@@ -1736,6 +1765,8 @@ describe("Update IntelliAI on your phone", () => {
   });
 
   it("is a notice to act on: ahead of the sponsor's card, which follows once it is closed, and behind the Grok Bot popup", async () => {
+    edition.localOnly = false;
+    onTestFinished(() => { edition.localOnly = true; });
     storage.delete(MODELGO_OFFER_NOTICE);
     expect(await launch()).toContain(TITLE);
     press("Not now"); await flush();
@@ -1747,6 +1778,8 @@ describe("Update IntelliAI on your phone", () => {
   });
 
   it("waits while it can't tell yet, and over a live call", async () => {
+    edition.localOnly = false;
+    onTestFinished(() => { edition.localOnly = true; });
     let answer = (_value: unknown) => {};
     companion.mockImplementation(() => new Promise(resolve => { answer = resolve; }));
     storage.delete(MODELGO_OFFER_NOTICE);

@@ -19,6 +19,11 @@ vi.mock("@/state/store", () => ({
   },
   useStore: () => ({ state: { instances: f.instances, config: f.config }, dispatch: f.dispatch }),
 }));
+const edition = vi.hoisted(() => ({ localOnly: true }));
+vi.mock("../../../shared/edition", async (original) => {
+  const actual = await original<typeof import("../../../shared/edition")>();
+  return { ...actual, get LOCAL_ONLY() { return edition.localOnly; } };
+});
 vi.mock("@/lib/email-gate", () => ({ emailGateDone: () => false }));
 vi.mock("@/lib/brand", () => ({ brandStatus: () => ({ source: f.brand }), productName: () => "IntelliAI" }));
 vi.mock("@/lib/app-links", async (original) => ({ ...await original<typeof import("@/lib/app-links")>(), openExternalLink: async (url: string) => { f.opened.push(url); } }));
@@ -275,11 +280,13 @@ describe("connecting an AI on the first screen", () => {
 });
 
 describe("the ModelGo option", () => {
-  const URL_EXACT = "https://modelgo.ai/?utm_source=openmausbot&utm_medium=sponsorship&utm_content=app&campaign_id=openmausbot&ad_group_id=app";
+  beforeEach(() => { edition.localOnly = false; });
+  afterEach(() => { edition.localOnly = true; });
+  const URL_EXACT = "https://modelgo.ai/";
   const option = () => host.querySelector("[data-modelgo-option]");
   const provider = (ready = false) => engine("modelgo", "modelgo", "ModelGo (API)", ready);
 
-  it("sits among the other ways, labelled a sponsor, and its link opens exactly the sponsor's address", async () => {
+  it("sits among the other ways, labelled a sponsor, and its link opens ModelGo's plain address", async () => {
     f.instances.push(provider());
     await show();
     expect(option()?.textContent).toContain("ModelGo"); expect(option()?.textContent).toContain("Sponsor");
@@ -302,5 +309,18 @@ describe("the ModelGo option", () => {
     f.brand = "default"; f.config = { managedPolicy: { companyModelsOnly: false, allowedEngines: ["codex"] } }; await show(); expect(option()).toBeNull();
     f.config = {}; await show({ hosted: true }); expect(option()).toBeNull();
     f.instances.push(provider(true)); await show(); expect(option()).toBeNull();
+  });
+
+  it("is not added in the local-only edition, where ModelGo is one of the other ways like any provider", async () => {
+    edition.localOnly = true;
+    f.instances.push(provider());
+    await show();
+    expect(option()).toBeNull();
+    expect(host.querySelector("[data-modelgo-sponsor]")).toBeNull();
+    expect(text()).not.toContain("Sponsor");
+    const row = [...host.querySelectorAll<HTMLButtonElement>("button[aria-expanded]")].find(button => button.textContent?.includes("ModelGo"))!;
+    expect(row).toBeTruthy();
+    await act(async () => { row.click(); });
+    expect(host.querySelector('[data-engine-setup="modelgo"]')).toBeTruthy();
   });
 });
