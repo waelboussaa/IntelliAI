@@ -6,7 +6,7 @@ import { afterEach, test } from "node:test";
 
 import { acquireDataDirLease } from "./data-dir-lease.mjs";
 import { DATA_DIR_NAME, defaultDataDir, ensureDataHome, isDataDirName, LEGACY_DATA_DIR_NAME, legacyInUse, migrateLegacyDataDir, resolveDataDir } from "./data-home.mjs";
-import { LEGACY_USER_DATA_NAME, keepLegacyUserData, legacyUserDataDir } from "./user-data-home.mjs";
+import { LEGACY_USER_DATA_NAME, keepLegacyUserData, legacyUserDataDir, stopForMissingProfile } from "./user-data-home.mjs";
 
 const homes = [];
 afterEach(() => { for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true }); });
@@ -258,10 +258,71 @@ test("Electron's profile: the pre-rename userData folder is kept where it exists
   assert.equal(legacyUserDataDir({ appData: path.join(appData, "file-not-folder"), current: fresh }), null);
 });
 
+/** A fake Electron app and dialog over `appData`, recording what a start does. */
+function fakeStart(appData) {
+  const paths = { appData, userData: path.join(appData, "intelliai") }, did = { set: [], boxes: [], exits: [], logged: [] };
+  const app = { getPath: (name) => paths[name], setPath: (name, value) => { paths[name] = value; did.set.push(value); }, exit: (code) => did.exits.push(code) };
+  const dialog = { showErrorBox: (...args) => did.boxes.push(args) };
+  // As user-data-early.mjs starts.
+  const start = (argv = ["IntelliAI.exe"]) => {
+    if (!stopForMissingProfile(app, dialog, { argv, log: (line) => did.logged.push(line) })) keepLegacyUserData(app);
+  };
+  return { start, did };
+}
+
+test("a pre-rename profile that is a link is used through it", () => {
+  const appData = tempHome(), drive = tempHome();
+  writeFileSync(path.join(drive, "credentials.bin"), "sealed");
+  symlinkSync(drive, path.join(appData, "openmausbot"), "junction");
+  const { start, did } = fakeStart(appData);
+  start();
+  assert.deepEqual(did, { set: [path.join(appData, "openmausbot")], boxes: [], exits: [], logged: [] });
+  assert.equal(readFileSync(path.join(did.set[0], "credentials.bin"), "utf8"), "sealed");
+  assert.deepEqual(readdirSync(appData), ["openmausbot"], "no second profile");
+});
+
+test("a profile link whose drive is missing stops the start, with a message, and makes no profile", () => {
+  const appData = tempHome(), drive = tempHome();
+  const link = path.join(appData, "openmausbot");
+  symlinkSync(path.join(drive, "profile"), link, "junction");
+  const shown = fakeStart(appData);
+  shown.start();
+  assert.deepEqual(shown.did.exits, [1]);
+  assert.equal(shown.did.boxes.length, 1);
+  assert.ok(shown.did.boxes[0][1].includes(link) && shown.did.boxes[0][1].includes("Connect the drive"));
+  assert.deepEqual(shown.did.set, []);
+  const hidden = fakeStart(appData);
+  hidden.start(["IntelliAI.exe", "--omb-hidden"]);
+  assert.deepEqual(hidden.did.boxes, [], "a hidden start shows no box");
+  assert.deepEqual(hidden.did.exits, [1]);
+  assert.ok(hidden.did.logged[0].includes(link));
+  assert.deepEqual(hidden.did.set, []);
+  assert.ok(lstatSync(link).isSymbolicLink());
+  assert.deepEqual([readdirSync(appData), readdirSync(drive)], [["openmausbot"], []]);
+
+  // A link that fails another way than "not found": one that leads to itself.
+  const looped = tempHome();
+  symlinkSync(path.join(looped, "openmausbot"), path.join(looped, "openmausbot"), "junction");
+  const loop = fakeStart(looped);
+  loop.start(["IntelliAI.exe", "--omb-hidden"]);
+  assert.deepEqual([loop.did.exits, loop.did.boxes, loop.did.set], [[1], [], []]);
+});
+
+test("a plain profile folder, or none, starts as before without a message", () => {
+  const plain = tempHome();
+  mkdirSync(path.join(plain, "openmausbot"));
+  const kept = fakeStart(plain);
+  kept.start();
+  assert.deepEqual(kept.did, { set: [path.join(plain, "openmausbot")], boxes: [], exits: [], logged: [] });
+  const fresh = fakeStart(tempHome());
+  fresh.start();
+  assert.deepEqual(fresh.did, { set: [], boxes: [], exits: [], logged: [] });
+});
+
 test("main.mjs settles userData right after the network guard, before any module that reads it", () => {
   const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   assert.deepEqual(main.split("\n").slice(0, 2), ['import "./local-only-guard.mjs";', 'import "./user-data-early.mjs";']);
   assert.doesNotMatch(readFileSync(new URL("./local-only-guard.mjs", import.meta.url), "utf8"), /userData/);
   const early = readFileSync(new URL("./user-data-early.mjs", import.meta.url), "utf8");
-  assert.match(early, /keepLegacyUserData\(app\)/);
+  assert.match(early, /if \(!stopForMissingProfile\(app, dialog\)\) keepLegacyUserData\(app\);/);
 });
