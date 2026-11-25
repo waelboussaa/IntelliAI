@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { WINDOWS_VENDOR_PATCH_SHA256, WINDOWS_VENDOR_PNPM, WINDOWS_VENDOR_RUST, WINDOWS_VENDOR_SOURCE, WINDOWS_VENDOR_TARGET, WINDOWS_VENDOR_VERSION, parseVendorBuildArgs, verifyVendorCandidate, verifyVendorPatch } from "./build-windows-browser-vendor.mjs";
 import { verifyAssetBytes } from "./prepare-browser.mjs";
+import { resolveAgentBrowserReleaseAsset } from "../server/browser-engine-release.ts";
 
 describe("reviewed Windows browser dependency build", () => {
   it("pins the released base, toolchain, vendor revision and exact patch bytes", () => {
@@ -12,6 +13,8 @@ describe("reviewed Windows browser dependency build", () => {
     expect(WINDOWS_VENDOR_SOURCE.url).toContain(WINDOWS_VENDOR_SOURCE.commit);
     expect(WINDOWS_VENDOR_TARGET).toBe("x86_64-pc-windows-gnu");
     expect(WINDOWS_VENDOR_VERSION).toBe("0.36.0-omb.2");
+    // the app pins the revision this script builds
+    expect(resolveAgentBrowserReleaseAsset("win32", "x64").version).toBe(WINDOWS_VENDOR_VERSION);
     expect(WINDOWS_VENDOR_RUST).toBe("1.97.1");
     expect(WINDOWS_VENDOR_PNPM).toBe("11.1.3");
     expect(WINDOWS_VENDOR_PATCH_SHA256).toMatch(/^[0-9a-f]{64}$/);
@@ -21,6 +24,7 @@ describe("reviewed Windows browser dependency build", () => {
     const changed = [...patch.toString().matchAll(/^diff --git a\/(\S+) /gm)].map((match) => match[1]);
     expect(changed).toEqual(["cli/Cargo.lock", "cli/Cargo.toml", "cli/src/connection.rs", "cli/src/main.rs", "cli/src/native/cdp/chrome.rs"]);
     expect(patch.toString()).toContain("SetHandleInformation(handle as isize, HANDLE_FLAG_INHERIT, 0)");
+    expect(patch.toString()).toContain("command.creation_flags(0x08000000); // CREATE_NO_WINDOW");
     expect(patch.toString()).not.toContain("run_command_returns_partial_output");
   });
 
