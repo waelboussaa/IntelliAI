@@ -2445,7 +2445,7 @@ function setupConnectedApps(bot: Pick<BotRecord, "composio" | "connectorTools">,
     configured: composio.configured(cfg),
     enabled: bot.composio !== false,
     grants: bot.connectorTools,
-    host: CLOUD_HOME ? "cloud" : DESKTOP_MANAGED ? "desktop" : "server",
+    host: CLOUD_HOME ? "cloud" : DESKTOP_MANAGED && !LOCAL_ONLY ? "desktop" : "server",
   });
 }
 
@@ -14849,7 +14849,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       return json(res, 200, {
         configured: composio.configured(cfg),
         mode: composio.connectionMode(cfg),
-        setup: composio.connectorSetup(cfg, DESKTOP_MANAGED || CLOUD_HOME !== null),
+        setup: composio.connectorSetup(cfg, CLOUD_HOME !== null || (DESKTOP_MANAGED && !LOCAL_ONLY)),
         source,
         cards,
         ...(pagination ? { pagination } : {}),
