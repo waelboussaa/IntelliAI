@@ -35,6 +35,8 @@ describe("links the app opens", () => {
       .split("\n").filter((file) => /\.(?:ts|tsx|mjs|cjs|json|html)$/.test(file) && !file.includes(".test."));
     const found = files.flatMap((file) => (readFileSync(new URL(file, ROOT), "utf8").match(OUR_REPOSITORY) ?? []).map((url) => `${file} ${url}`));
     expect(found).toEqual([
+      // The pinned, sha256-checked Windows browser engine download: not a link shown to anyone.
+      "server/browser-engine-release.ts https://github.com/waelboussaa/IntelliAI/releases/download/browser-engine-v0.36.0-omb.2/agent-browser-win32-x64-0.36.0-omb.2.exe",
       "server/model-manifest/manifest.ts https://github.com/${INTELLIAI_REPOSITORY}/releases/latest/download/model-manifest.json",
       "src/lib/app-links.ts https://github.com/waelboussaa/IntelliAI",
     ]);
