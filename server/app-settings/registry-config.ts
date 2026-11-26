@@ -27,9 +27,11 @@ export function configEntries(deps: Pick<RegistryDeps, "cfg" | "saveConfig" | "b
   const cfg = deps.cfg;
   /** A setting saved with PUT /api/config; `says` is the applied card's line, else it shows before → after. */
   const section = <V,>(spec: { id: string; label: string; help: string; where: Where; synonyms: string[]; value: z.ZodType<V>; allowed: string;
-    current(): unknown; patch(value: V): Record<string, unknown>; says?(value: V): string; refusal?(value: V): string | null; read?(): string }) => writable({
+    current(): unknown; patch(value: V): Record<string, unknown>; says?(value: V): string; refusal?(value: V): string | null; read?(): string;
+    reaches?(value: V): readonly string[] | "every" }) => writable({
     id: spec.id, label: spec.label, help: spec.help, where: spec.where, synonyms: spec.synonyms, value: spec.value, allowed: spec.allowed,
     current: spec.current, read: spec.read ?? (() => display(visible(spec.current()))), write: (value: V) => deps.saveConfig(spec.patch(value)),
+    ...(spec.reaches ? { reaches: spec.reaches } : {}),
     ...(spec.says ? { describe: (value: V) => { const refusal = spec.refusal?.(value); return refusal ? { refusal } : { change: spec.says!(value) }; } } : {}),
   });
   const feature = (id: string, label: string, help: string, where: Where, synonyms: string[], field: string, onUnlessFalse: boolean, yes: string, no: string) => section({
@@ -75,11 +77,13 @@ export function configEntries(deps: Pick<RegistryDeps, "cfg" | "saveConfig" | "b
       value: z.union([z.literal(""), z.string().trim().email().max(320)]), allowed: "an email address, or empty to clear", current: () => cfg().profile?.email ?? "", patch: (email) => ({ profile: { email } }),
     }),
     section({
+      reaches: () => "every",
       id: "profile.aboutMe", label: "About you", help: "What every bot knows about you.", where: "about-you", synonyms: ["about me", "about you", "profile", "bio"],
       value: z.string().max(4000), allowed: "text up to 4000 characters, or empty to clear", current: () => cfg().profile?.aboutMe ?? "", read: () => cfg().profile?.aboutMe ?? "",
       patch: (aboutMe) => ({ profile: { aboutMe } }), says: (text) => (text ? `Tell every bot this about you: ${quoted(text)}` : "Clear what every bot knows about you"),
     }),
     section({
+      reaches: () => "every",
       id: "bots.everyBotRules", label: "Rules for every bot", help: "Instructions every bot follows, ahead of its own.", where: "about-you", synonyms: ["rules", "rules for every bot", "instructions", "every bot"],
       value: z.string().max(4000), allowed: "text up to 4000 characters, or empty to clear", current: () => cfg().everyBotRules ?? "", read: () => cfg().everyBotRules ?? "",
       patch: (everyBotRules) => ({ everyBotRules }), says: (text) => (text ? `Make every bot follow: ${quoted(text)}` : "Clear the rules every bot follows"),
@@ -90,6 +94,7 @@ export function configEntries(deps: Pick<RegistryDeps, "cfg" | "saveConfig" | "b
       current: () => cfg().newBots?.effort ?? null, patch: (effort) => ({ newBots: { effort } }),
     }),
     section({
+      reaches: () => "every",
       id: "bots.newBotTemplate", label: "New-bot template", help: "Everything a new bot starts with (profile, model, approval level, skills), as the new-bot dialog saves it. get shows the current template.", where: "new-bots",
       synonyms: ["new bots", "defaults", "template", "preset"], value: withoutKeys(F.newBotDefaults.unwrap()), allowed: "the whole template object, as get shows it",
       current: () => cfg().newBotDefaults, patch: (newBotDefaults) => ({ newBotDefaults }),
@@ -196,6 +201,7 @@ export function configEntries(deps: Pick<RegistryDeps, "cfg" | "saveConfig" | "b
       write: (awake: string[]) => deps.call("starterAwake", "POST", "/api/starter/awake", { awake }),
     }),
     writable({
+      reaches: () => "every",
       id: "skills.library", label: "Skills library", help: "Turn a library skill on or off, or give it to every bot. Library skills are listed in Settings.", where: "skills",
       synonyms: ["skills", "skill library", "library", "every bot skill"],
       value: z.object({ name: z.string().regex(/^[a-z0-9-]{1,64}$/), enabled: z.boolean().optional(), everyBot: z.boolean().optional() }).strict().refine((value) => (value.enabled === undefined) !== (value.everyBot === undefined), "send enabled or everyBot, one of them"),
@@ -208,6 +214,7 @@ export function configEntries(deps: Pick<RegistryDeps, "cfg" | "saveConfig" | "b
       write: ({ name, ...change }: { name: string; enabled?: boolean; everyBot?: boolean }) => deps.call("skills", "PATCH", `/api/skills-library/${name}`, change),
     }),
     writable({
+      reaches: ({ botId }: { botId: string }) => [botId],
       id: "bots.skills", label: "A bot's library skills", help: "Which library skills one bot uses. Send the full list.", where: "bot-settings", synonyms: ["skills", "assign skills", "bot skills"],
       value: z.object({ botId: z.string().regex(/^[\w-]{1,120}$/), skills: z.array(z.string().min(1).max(64)).max(200) }).strict(), allowed: '{"botId","skills":[names]}', read: () => "",
       current: ({ botId }: { botId: string }) => { const bot = deps.bots().find((one) => one.id === botId); return bot ? { botId, skills: bot.assignedSkills ?? [] } : undefined; },

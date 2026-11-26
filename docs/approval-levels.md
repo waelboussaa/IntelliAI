@@ -38,7 +38,13 @@ access there comes only from the operator's dedicated policy.
 **A bot's settings tool never raises a level**: not its own, another bot's or
 one conversation's, and not the New-bot defaults' level or "Always allow" list
 above what is saved. It may lower one; the person raises it in Settings or the
-composer.
+composer. Nor does it reach a bot working at a higher level than the asking
+conversation: that bot's instructions, other settings, picture, skills or tools,
+or what every bot reads (rules for every bot, what they know about you, the
+skills library, sidebar groups, the New-bot template). The person makes those
+changes. A thread a bot opens on itself starts at the level of the conversation
+that opened it when that is lower than the bot's own. Work handed to a teammate
+still runs at the teammate's own level (see below).
 
 | Level | Behavior |
 | --- | --- |

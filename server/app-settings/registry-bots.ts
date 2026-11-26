@@ -66,6 +66,8 @@ export function botEntries(deps: Pick<RegistryDeps, "bots" | "engines" | "patchB
     value: z.ZodType<V>; effect(one: BotRecord, value: V): { change: string } | { refusal: string }; was(one: BotRecord, value: V): V; patch(one: BotRecord, value: V): Record<string, unknown>;
   }) => writable({
     ...spec, current: (value: V) => { const one = bot(value.botId); return one ? spec.was(one, value) : undefined; },
+    // A bot's level has its own guard (no raise); every other setting of a bot reaches that bot.
+    ...(spec.id === "bots.approvalModes" ? {} : { reaches: (value: V) => [value.botId] }),
     describe: (value: V) => { const one = bot(value.botId); return one ? spec.effect(one, value) : missing(value.botId); },
     write: (value: V) => { const one = bot(value.botId); return one ? deps.patchBot(one.id, spec.patch(one, value)) : Promise.resolve(missing(value.botId).refusal); },
   });
