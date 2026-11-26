@@ -3,6 +3,8 @@
 // owner-only setting is only explained.
 import { randomUUID } from "node:crypto";
 
+import { approvalModeFor, approvalModeWidens, threadApproval, type ApprovalMode } from "../../shared/approval-mode.ts";
+
 import { isSettingsCardId, SETTINGS_CARD_IDS, type AppSettingRequest, type SettingsCardId } from "../../shared/app-settings.ts";
 import { appendDecision } from "../decision-log.ts";
 import { UNDO_STALE } from "../direct-apply.ts";
@@ -60,9 +62,11 @@ export type UndoResult =
   | { claimed: true; state: "invalid"; error: string; status: number; stale?: true };
 
 export interface AppSettingsDeps {
-  store: Pick<Store, "appendMessage" | "bot" | "messagesFor" | "patchMessage">;
+  store: Pick<Store, "appendMessage" | "bot" | "bots" | "messagesFor" | "patchMessage">;
   dataDir: string;
   entries: readonly SettingEntry[];
+  /** The approval level the asking turn runs at. Absent: no bot-reach check (tests of other parts). */
+  level?(turn: Turn): ApprovalMode;
   /** Non-null when the turn is the owner's own (phones.turnOwner); null on a Team Cloud or hosted workspace. */
   turnOwner(turn: Turn): string | null;
   guestDriven(threadId: string): boolean;
@@ -90,6 +94,16 @@ export function createAppSettings(deps: AppSettingsDeps) {
   const refuse = (status: number, error: string) => reply(status, { error });
   const describe = (entry: SettingEntry) => ({ id: entry.id, label: entry.label, tier: entry.tier, value: text(entry.read()), where: placePath(entry.where) });
   const from = (bot: BotRecord, threadId: string) => (deps.connectorThread(bot.id, threadId)?.group ? { from: { botId: bot.id, name: bot.name, color: bot.color } } : {});
+  /** Security: a bot the change reaches that works, in itself or in any conversation, above the asking turn's level. A turn
+   * on Ask could otherwise steer a bot on Full (its instructions, skills, the rules every bot reads) and hand it work. */
+  const higherThanTurn = (entry: WritableEntry, value: unknown, turn: Turn): BotRecord | undefined => {
+    const reach = entry.reaches?.(value);
+    if (!reach || !deps.level) return undefined;
+    const asking = deps.level(turn);
+    const reached = reach === "every" ? store.bots : reach.flatMap((id) => store.bot(id) ?? []);
+    return reached.find((one) => [approvalModeFor(one), ...(one.tasks ?? []).map((task) => approvalModeFor(threadApproval(task, one)))]
+      .some((level) => approvalModeWidens(asking, level)));
+  };
   const spendWrite = (turn: Turn): string | null => {
     const spent = writes.get(turn.generation) ?? 0;
     if (spent >= WRITE_BUDGET) return `This turn has already changed ${WRITE_BUDGET} settings. Ask the user to send a new message before changing more.`;
@@ -144,6 +158,8 @@ export function createAppSettings(deps: AppSettingsDeps) {
     }
     const described = entry.describe?.(parsed.data);
     if (described && "refusal" in described) return refuse(409, described.refusal);
+    const higher = higherThanTurn(entry, parsed.data, turn);
+    if (higher) return refuse(403, personOnly(`A change that reaches ${higher.name}, which works at a higher approval level than this conversation,`, entry.where));
     const budget = spendWrite(turn);
     if (budget) return refuse(429, budget);
     const picture = entry.fromFile ? await takePicture(turn, parsed.data) : { value: parsed.data };

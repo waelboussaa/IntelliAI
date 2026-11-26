@@ -47,6 +47,9 @@ interface Writable {
   current(value: unknown): unknown;
   write(value: unknown): Promise<string | null>;
   describe?(value: unknown): { change: string } | { refusal: string };
+  /** The bots a change reaches beyond the setting itself (their instructions, tools, skills, look), or "every" for one
+   * every bot reads. The host refuses it in a turn on a lower approval level than any bot it reaches. */
+  reaches?(value: unknown): readonly string[] | "every";
 }
 interface Secret {
   tier: "secret";
@@ -186,6 +189,7 @@ export function createSettingsRegistry(deps: RegistryDeps): SettingEntry[] {
       },
     }),
     writable({
+      reaches: () => "every",
       id: "bots.groups", label: "Sidebar groups", help: "Which bots sit in which sidebar group (department). Send an object of group name to bot ids; a bot in no listed group is ungrouped.", where: "sidebar",
       synonyms: ["group", "groups", "department", "departments", "section", "sections", "team", "folder"],
       value: z.record(z.string().trim().min(1).max(60), z.array(z.string().regex(/^[\w-]+$/)).max(100)), allowed: "an object: group name → array of bot ids",
