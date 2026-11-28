@@ -269,6 +269,7 @@ posixOnly("usage attribution e2e", () => {
     const health = await api("GET", "/api/health");
     expect(health.body.capabilities.guardedOnBehalfOf).toBe(1);
     const bot = await newBot("claude", "claude-fake");
+    await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "full" });
     const send = async (sendId: string, extra: Record<string, unknown> = {}) => {
       const page = await api("GET", `/api/threads/${bot.threadId}/messages?limit=0`);
       return api("POST", `/api/bots/${bot.id}/messages/guarded`, {
