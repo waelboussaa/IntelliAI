@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createIntelliAIAccount, intelliaiAccountsURL, INTELLIAI_ACCOUNTS_URL } from "./intelliai-account.mjs";
+import { createIntelliAIAccount, installIntelliAIAccountIpc, intelliaiAccountsURL, INTELLIAI_ACCOUNTS_URL } from "./intelliai-account.mjs";
 
 const TOKEN = "signed-bearer-token-with-enough-length";
 
@@ -79,5 +79,18 @@ describe("the optional IntelliAI account", () => {
     expect(intelliaiAccountsURL({})).toBe(INTELLIAI_ACCOUNTS_URL);
     expect(intelliaiAccountsURL({ INTELLIAI_ACCOUNTS_URL: "http://127.0.0.1:8787" })).toBe("http://127.0.0.1:8787");
     expect(intelliaiAccountsURL({ INTELLIAI_ACCOUNTS_URL: "http://accounts.example.com" })).toBe("");
+  });
+
+  it("answers its IPC channels, and only the main window may request a code, verify or sign out", async () => {
+    const handlers = new Map();
+    const ipcMain = { handle: (channel, handler) => handlers.set(channel, handler) };
+    const requireMainWindowSender = vi.fn((event) => { if (!event.main) throw new Error("not the main window"); });
+    installIntelliAIAccountIpc(ipcMain, requireMainWindowSender, { readCredentials: () => ({}), updateCredentials: async () => {}, appVersion: "0.1.171", os: "win32" });
+    expect([...handlers.keys()]).toEqual(["intelliai-account:state", "intelliai-account:refresh", "intelliai-account:request-code", "intelliai-account:verify-code", "intelliai-account:sign-out"]);
+    expect(handlers.get("intelliai-account:state")({})).toEqual({ status: "signed-out" });
+    for (const channel of ["intelliai-account:request-code", "intelliai-account:verify-code", "intelliai-account:sign-out"]) {
+      expect(() => handlers.get(channel)({ main: false }, "ada@example.com", "12345678")).toThrow("not the main window");
+    }
+    expect(await handlers.get("intelliai-account:sign-out")({ main: true })).toEqual({ status: "signed-out" });
   });
 });
