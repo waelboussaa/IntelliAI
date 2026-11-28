@@ -52,6 +52,20 @@ describe("IntelliAI accounts", () => {
     expect(row?.value).not.toMatch(/^\d{8}/);
   });
 
+  it("sends one recipient at most three codes in a window, still answering success, and keys the limit by an HMAC", async () => {
+    const send = () => call("/api/auth/email-otp/send-verification-otp", { method: "POST", body: { email: "Limit@Example.com", type: "sign-in" } });
+    const stored = async () => (await env.DB.prepare("SELECT value FROM verification WHERE identifier = ?").bind("sign-in-otp-limit@example.com").first<{ value: string }>())?.value;
+    for (let i = 0; i < 3; i++) {
+      expect((await send()).status).toBe(200);
+      expect(await stored()).toBeTruthy();
+      await env.DB.prepare("DELETE FROM verification").run();
+    }
+    expect((await send()).status).toBe(200);
+    expect(await stored()).toBeUndefined();
+    const keys = await env.DB.prepare("SELECT recipient_key FROM otp_recipient_rate_limits").all<{ recipient_key: string }>();
+    expect(keys.results.map((row) => row.recipient_key)).toEqual([expect.stringMatching(/^[0-9a-f]{64}$/)]);
+  });
+
   it("creates one account per email, returns it on /v1/me and records the reported app version and OS", async () => {
     const token = await signIn("ada@example.com");
     const me = await call("/v1/me", { token, headers: { "x-intelliai-version": "0.1.171", "x-intelliai-os": "win32 10.0.26300" } });

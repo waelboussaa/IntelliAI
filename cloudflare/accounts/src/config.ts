@@ -8,6 +8,7 @@ export interface AccountsConfig {
   authBaseURL: string;
   allowedOrigins: ReadonlySet<string>;
   emailFrom: string;
+  authSecret: string;
 }
 
 function exactHTTPSOrigin(value: string, label: string): string {
@@ -23,9 +24,8 @@ function exactHTTPSOrigin(value: string, label: string): string {
 }
 
 export function readConfig(env: Env): AccountsConfig {
-  if (!secretSchema.safeParse(env.BETTER_AUTH_SECRET).success) {
-    throw new Error("BETTER_AUTH_SECRET must contain at least 32 characters");
-  }
+  const authSecret = secretSchema.safeParse(env.BETTER_AUTH_SECRET);
+  if (!authSecret.success) throw new Error("BETTER_AUTH_SECRET must contain at least 32 characters");
   const emailFrom = emailSchema.safeParse(env.EMAIL_FROM);
   if (!emailFrom.success) throw new Error("EMAIL_FROM must be a valid email address");
   const authBaseURL = exactHTTPSOrigin(env.BETTER_AUTH_URL, "BETTER_AUTH_URL");
@@ -33,5 +33,5 @@ export function readConfig(env: Env): AccountsConfig {
   if (values.length > MAX_ALLOWED_ORIGINS) throw new Error("ALLOWED_ORIGINS contains too many entries");
   const allowedOrigins = new Set(values.map((value) => exactHTTPSOrigin(value, "ALLOWED_ORIGINS")));
   allowedOrigins.add(authBaseURL);
-  return { authBaseURL, allowedOrigins, emailFrom: emailFrom.data };
+  return { authBaseURL, allowedOrigins, emailFrom: emailFrom.data, authSecret: authSecret.data };
 }
