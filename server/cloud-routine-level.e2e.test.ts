@@ -60,7 +60,7 @@ async function adminPairing(): Promise<string> {
 
 beforeAll(async () => {
   home = mkdtempSync(join(tmpdir(), "omb-cloud-routine-level-"));
-  dataDir = join(home, ".openmausbot");
+  dataDir = join(home, ".intelliai");
   mkdirSync(dataDir, { recursive: true });
   // Claude's turns hold until the test writes the release file; each engine dumps its latest start.
   const claude = join(home, "claude-cli.mjs");
@@ -120,8 +120,9 @@ afterAll(async () => {
 const claudeDump = () => join(home, "claude.json");
 const codexDump = () => join(home, "codex.json");
 const authors = () => JSON.parse(readFileSync(join(dataDir, "lending-routines.json"), "utf8")) as { routines: Record<string, string>; writers: Record<string, string> };
+// On Full access, the level these runs must keep: a new bot starts at Ask.
 const newBot = async (name: string, instanceId: string) =>
-  (await api("POST", "/api/bots", { token: owner, body: { name, modelSelection: { instanceId, model: instanceId === "codex" ? "gpt-5.5" : "claude-sonnet-5" } } })).body.bot as { id: string; threadId: string };
+  (await api("POST", "/api/bots", { token: owner, body: { name, settings: { approvalMode: "full" }, modelSelection: { instanceId, model: instanceId === "codex" ? "gpt-5.5" : "claude-sonnet-5" } } })).body.bot as { id: string; threadId: string };
 const idle = async (botId: string) => expect.poll(async () => (await api("GET", "/api/bots", { token: owner })).body.bots.find((bot: any) => bot.id === botId)?.busy,
   { timeout: hostTimeout(15_000) }).toBe(false);
 const release = async (...botIds: string[]) => {

@@ -83,6 +83,7 @@ test("an email link opens only as a draft to one address with a subject and a bo
   assert.equal(externalLinkUrl(draft), draft);
   assert.equal(externalLinkUrl("MAILTO:support@example.com?Subject=Hi"), "mailto:support@example.com?Subject=Hi");
   assert.equal(externalLinkUrl("https://example.com/help"), "https://example.com/help");
+  assert.equal(externalLinkUrl("mailto:wael@intelliaihq.com"), "mailto:wael@intelliaihq.com");
   for (const url of ["mailto:a@example.com,b@example.com", "mailto:a%2Cb@example.com", "mailto:?to=a@example.com", "mailto:", "mailto:nobody"])
     assert.throws(() => externalLinkUrl(url), /one address/, url);
   for (const url of ["mailto:a@example.com?attach=/etc/passwd", "mailto:a@example.com?subject=Hi&cc=b@example.com", "mailto:a@example.com?bcc=b@example.com",
@@ -283,11 +284,11 @@ function myCloudFixture() {
   const identity = () => ({ cloudContractVersion: 1, expiresAt: f.now + 86_400_000, device: { id: "device-1" }, account: ACCOUNT });
   f.saved = { origin: ADMIN, token: `omc_${"T".repeat(43)}`, ...identity() };
   delete f.saved.cloudContractVersion;
-  // `f.cloud`: the machine OpenMausBot Cloud names for this account (null: none).
+  // `f.cloud`: the machine IntelliAI Cloud names for this account (null: none).
   f.cloud = { state: "ready", origin: CLOUD };
   const session = () => ({ ...identity(), cloud: f.cloud,
     entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: f.now + 30 * 86_400_000, version: 1 } });
-  // OpenMausBot Cloud answers now ("ready"), later (a promise the test releases), never ("down"), or with the sign-in ended ("ended").
+  // IntelliAI Cloud answers now ("ready"), later (a promise the test releases), never ("down"), or with the sign-in ended ("ended").
   const fetch = async (url, { method = "GET" } = {}) => {
     if (!url.endsWith("/api/cloud/desktop/session")) return new Response(JSON.stringify({ error: "not_found" }), { status: 404 });
     if (method === "DELETE") return Response.json({ revoked: true });

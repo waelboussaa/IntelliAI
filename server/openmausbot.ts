@@ -1,5 +1,7 @@
 import "./local-only-guard.ts";
 import "./codex-home-pin.ts";
+// Before cli.ts loads config.ts: a command that starts a server pins the data folder here, once.
+import "./cli-data-home.ts";
 import { main } from "./cli.ts";
 import { endQuietlyOnClosedPipe, exitAfterFlush } from "./exit.ts";
 // The sentinel, run from here, reads the server's own lines back in every language it writes them in.

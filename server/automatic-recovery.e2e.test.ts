@@ -210,6 +210,8 @@ it("recovers a coordinated specialist and returns its result to the Chief exactl
     await api("PATCH", `/api/bots/${chief.id}`, {
       chiefOfStaff: true, managedSections: ["Engineering"], acknowledgePeerScope: true,
     });
+    // Its own default is Full access (a new bot starts at Ask), its old thread Ask: the new thread takes the default.
+    await api("PATCH", `/api/bots/${specialist.id}`, { approvalMode: "full" });
     await api("PATCH", `/api/bots/${specialist.id}/tasks/${specialist.activeTaskId}`, {
       modelSelection: primary, updateBotDefault: true, approvalMode: "ask",
     });

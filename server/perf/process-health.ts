@@ -8,7 +8,7 @@ import { openDescriptors, readCgroupMemory, readCgroupPeaks, readProcessLimits, 
 import { processBudget, type ProcessCounts } from "../process-room.ts";
 import type { ProcessBucket, ProcessRow } from "./process-buckets.ts";
 
-export const PROCESS_HEALTH_DOCS = 'docs/self-hosting.md, "Running on a container platform"';
+export const PROCESS_HEALTH_DOCS = 'deploy/local/README.md';
 /** Above this many zombies nothing is collecting them: a few come and go between a process's exit and its parent's wait. */
 const ZOMBIES_WORTH_SAYING = 20;
 const NEAR_LIMIT = 0.8;

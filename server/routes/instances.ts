@@ -1,7 +1,7 @@
 import { agentEndpointAddress, discoverAgentEndpointModels, hasExplicitModel, isGatewayEndpoint } from "../agent-endpoint-models.ts";
 import { codexEndpointSchema, codexEndpointUpdateSchema, newCodexEndpoint, updateCodexEndpoint, withCodexEndpointInfo, isCodexEndpoint } from "../codex-endpoints.ts";
 import { userError, userErrorFields } from "../user-errors.ts";
-import { modelManifest } from "../model-manifest/manifest.ts";
+import { MANIFEST_REBUILT_DRIVERS, modelManifest } from "../model-manifest/manifest.ts";
 import { randomUUID } from "node:crypto";
 import { providerIconError } from "../../shared/provider-icon.ts";
 import {
@@ -351,8 +351,12 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
               await persistProviderInstance(instanceId, instances);
             } finally { providerConfigBusy.set(false); }
           }
+          // Refresh means now: the model list is checked against IntelliAI's release before the engine rebuilds its own,
+          // and the answer says what happened, so a list that cannot update is never a silent no-op.
+          const manifestEngine = MANIFEST_REBUILT_DRIVERS.has(registry.get(instanceId)?.driverKind ?? "");
+          if (manifestEngine) await modelManifest().refresh({ force: true });
           if (!(await registry.refreshModels(instanceId))) return json(res, 404, { error: "unknown instance" });
-          return json(res, 200, { instances: await describeInstances() });
+          return json(res, 200, { instances: await describeInstances(), ...(manifestEngine ? { modelList: modelManifest().lastOutcome() } : {}) });
         }
         if (action === "install") {
           const installed = await registry.installRuntime(instanceId);
@@ -569,7 +573,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       if (providerInUse(instanceId)) {
         return json(res, 409, { error: "Choose another account for the bots and default model using this account before removing it." });
       }
-      // OpenMausBot keeps a ChatGPT account's sign-in in its own data folder: removing the account clears it.
+      // IntelliAI keeps a ChatGPT account's sign-in in its own data folder: removing the account clears it.
       const live = addedChatgpt ? registry.get(instanceId) : undefined;
       if (live?.signOut) {
         try { await providerAuthSessions.signOut(live, auth.kind === "session" ? auth.session.id : "loopback"); }
@@ -584,7 +588,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       try {
         delete instances[instanceId];
         await persistProviderInstance(instanceId, instances);
-        // An added Antigravity account's Google sign-in lives in OpenMausBot's data folder too: removing the account deletes it.
+        // An added Antigravity account's Google sign-in lives in IntelliAI's data folder too: removing the account deletes it.
         if (addedAntigravity) await removeAntigravityProfile(instanceId);
         return json(res, 200, { instances: await describeInstances() });
       } finally {

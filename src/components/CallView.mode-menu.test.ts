@@ -91,15 +91,17 @@ describe("the call button", () => {
     expect(liveMedia()).toMatchObject({ phase: "starting", botId: "atlas", threadId: "thread-atlas" });
   });
 
-  it("asks for the microphone before the key when Live has none", () => {
+  it("asks for the key before the microphone when Live has none", () => {
     fixture.liveConfigured = false;
     setCallMode("live");
-    const getUserMedia = vi.fn(() => new Promise<MediaStream>(() => {}));
-    configureLiveMedia({ getUserMedia });
+    const getUserMedia = vi.fn(() => new Promise<MediaStream>(() => {})), request = vi.fn();
+    configureLiveMedia({ getUserMedia, request });
     pressPhone();
-    expect(getUserMedia).toHaveBeenCalledTimes(1);
-    expect(liveMedia()).toMatchObject({ phase: "starting", botId: "atlas", threadId: "thread-atlas" });
-    expect(renderButton()).not.toContain("OpenAI API key");
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(request).not.toHaveBeenCalled();
+    expect(currentCall()).toBeNull();
+    expect(liveMedia()).toMatchObject({ phase: "idle", needsKey: true, botId: "atlas", threadId: "thread-atlas" });
+    expect(renderButton()).toContain("Live calls use your own OpenAI key.");
   });
 
   it("hangs up this window's Live call", () => {

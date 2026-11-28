@@ -28,7 +28,8 @@ async function onSignInCard(run: (f: {
   };
   const dump = () => { try { return JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")); } catch { return null; } };
   try {
-    const iris = (await api("POST", "/api/bots", { name: "Iris" }, 201)).bot;
+    // On Full access, where a server a bot adds is switched on at once: a new bot starts at Ask.
+    const iris = (await api("POST", "/api/bots", { name: "Iris", settings: { approvalMode: "full" } }, 201)).bot;
     const messages = async () => (await api("GET", `/api/threads/${iris.threadId}/messages`)).messages as any[];
     await api("POST", `/api/bots/${iris.id}/messages`, { threadId: iris.threadId, text: "Connect Postiz", sendId: "mcp-sign-in-e2e-send-0001" }, 202);
     let first: any;

@@ -1,4 +1,4 @@
-// IntelliAI edition: a local-only build. The upstream OpenMausBot cloud services (cloud account and
+// IntelliAI edition: a local-only build. The upstream IntelliAI cloud services (cloud account and
 // computers, accounts and relay for phone pairing, published pages, the managed connected-apps
 // broker, the organisation portal, pricing) and analytics are switched off: their UI is hidden and
 // no request reaches their hosts. electron/edition.mjs mirrors this file for the Electron main

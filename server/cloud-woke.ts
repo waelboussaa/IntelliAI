@@ -1,6 +1,6 @@
 // A Cloud home that woke (or started) says so to the Admin at once, signed with its machine secret, so the Admin's word
 // on it (the session's `cloud.power`) moves on at the desktops' next read, not a minute later at the Admin's next read
-// of this home: a desktop that lends to it stops calling while it sleeps. docs/cloud-pro.md, "Sleeping homes". An older
+// of this home: a desktop that lends to it stops calling while it sleeps. the upstream Cloud design, "Sleeping homes". An older
 // Admin answers 404 and nothing changes; this never retries.
 import { createHash, createHmac, randomBytes } from "node:crypto";
 

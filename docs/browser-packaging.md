@@ -72,7 +72,7 @@ Nothing is invented: Chrome for Testing reports Chromium brands, Google Chrome
 its own. `OMB_BROWSER_SCREEN`, `OMB_BROWSER_LANG` and `OMB_BROWSER_TIMEZONE`
 override the display, language and zone.
 
-`openmausbot browser status`, the server's startup log and the
+`intelliai browser status`, the server's startup log and the
 `browserEngine.chrome` field of its configuration status name the choice, for
 example `Google Chrome 155 (installed)`. **Rollback:** start the server with
 `OMB_BROWSER_LEGACY_SHELL=1` to run exactly the previous engine.
@@ -95,14 +95,14 @@ default and dropped when lending is turned off; Chrome then travels over the
 device link, to the DevTools port the computer finds itself, and only the
 person's own conversations and routines use it. My Chrome works only on a
 personal Cloud home: on a Team Cloud and on self-hosted servers profiles stay
-built-in. Details: [the browser engine plan, step 5](plans/browser-engine.md)
-and [MausBot Cloud](cloud-pro.md#your-chrome).
+built-in. Details: the browser engine plan, step 5
+and IntelliAI Cloud.
 
 ## What a bot's browser can reach
 
-Every Chrome OpenMausBot launches for a bot sends all of its connections
+Every Chrome IntelliAI launches for a bot sends all of its connections
 through an egress gate: a SOCKS5 server on `127.0.0.1`, one per browser
-session, run by the OpenMausBot server (`server/browser/egress/`). The gate
+session, run by the IntelliAI server (`server/browser/egress/`). The gate
 resolves names itself and checks every address a name resolves to before it
 connects, so redirects and DNS rebinding reach nothing it would refuse. It
 carries bytes only, so TLS, HTTP/2 and WebSockets are unchanged. Chrome sends
@@ -119,16 +119,16 @@ using the person's own Chrome settings. The built-in browser also follows the
 app's language setting for its Chrome locale and `Accept-Language`; an explicit
 `OMB_BROWSER_LANG` environment value takes precedence.
 
-| Destination | Desktop | Self-hosted server | MausBot Cloud |
+| Destination | Desktop | Self-hosted server | IntelliAI Cloud |
 |---|---|---|---|
 | Public internet | yes | yes | yes |
-| OpenMausBot's own ports (loopback and this machine's addresses) | no | no | no |
+| IntelliAI's own ports (loopback and this machine's addresses) | no | no | no |
 | Other ports on this computer | yes, by `localhost` or an address, not by a public name | only servers a bot's own processes opened (Linux), or allowed below; with "Open sites on this server" on, yes, by `localhost`, an address or a name that points at this server's own addresses, not a public name that points at loopback | only servers a bot's own processes opened |
 | Local network: 10/8, 172.16/12, 192.168/16, 100.64/10, fc00::/7 | yes, unless `browserEngine.egress.localNetwork` is `false` | only what `browserEngine.egress.allow` lists, or all of it with "Open sites on this server" on | no |
 | Link-local and cloud metadata (169.254/16, fe80::/10, `fd00:ec2::254`, 100.100.100.200) | no | no | no |
 | 0/8, 198.18/15, multicast | no | no | no |
 
-OpenMausBot's own ports are the server's and its webhook receiver's, the
+IntelliAI's own ports are the server's and its webhook receiver's, the
 desktop client relay, the companion and its control page and gateway, the Vite
 dev server, the Local VM viewer, every port the server process has listened
 on, the ports the desktop app reports, each gate, and agent-browser's stream
@@ -149,33 +149,33 @@ A self-hosted server opens more with `config.json`:
 Each entry is an address or CIDR range with an optional `:port` (IPv6 in
 brackets for a port: `[fd12::1]:443`). `localhost` resolves to both loopback
 addresses, so `127.0.0.1:9000` also allows `[::1]:9000` and the other way
-round, on that port only. OpenMausBot's own ports, metadata and
-link-local addresses stay closed whatever it lists, and MausBot Cloud and shared
+round, on that port only. IntelliAI's own ports, metadata and
+link-local addresses stay closed whatever it lists, and IntelliAI Cloud and shared
 company workspaces ignore it.
 
 Settings > Computer > "Open sites on this server" (`browserEngine.egress.localNetwork: true`, off by default and
 shown only to the server's owner or an admin; not on a shared company workspace, whose network is the operator's) opens this server's own sites and its local network without listing
-them. OpenMausBot's own ports, metadata and link-local addresses stay closed, also through a private address such as
+them. IntelliAI's own ports, metadata and link-local addresses stay closed, also through a private address such as
 a Docker host's gateway, and a public name that resolves to loopback is still refused. It applies to new connections;
 a page already open keeps the ones it has until it closes them. Refused connections show up in the bot's next browser result:
 the first three by name and the rest as a count (up to 20 per result, each destination and reason once):
-`The page tried to reach "127.0.0.1:8799" (blocked: OpenMausBot's own service)`.
+`The page tried to reach "127.0.0.1:8799" (blocked: IntelliAI's own service)`.
 
 `agent_browser_read` reads the page open in the browser. Given an address,
 agent-browser 0.37 would fetch it with its own HTTP client, around the browser
-and the gate, so OpenMausBot does not offer that parameter and refuses a call
+and the gate, so IntelliAI does not offer that parameter and refuses a call
 that passes one; the bot opens the address first.
 
 My Chrome is the person's own browser and does not go through the gate; the
 server never treats a browser as its owner (see
-[self-hosting](self-hosting.md#a-browser-signs-in)), and the companion's
+self-hosting), and the companion's
 control page needs its per-launch token.
 
 ## Process hygiene
 
 Each built-in browser is an agent-browser daemon and the Chrome it starts.
 agent-browser starts the daemon in a session of its own and Chrome in a
-process group of its own, so neither stops with OpenMausBot, and a daemon
+process group of its own, so neither stops with IntelliAI, and a daemon
 nothing closes keeps its Chrome for the engine's one-hour idle timeout. The
 same rules hold on the desktop, a server and Cloud:
 
@@ -198,7 +198,7 @@ same rules hold on the desktop, a server and Cloud:
   read from `/proc`, so an image without `ps` works the same.
 - **Unused browsers close.** A browser nothing has used for
   `browserEngine.idleTimeoutMinutes` in `config.json` (1 to 60; 10 when
-  unset, 3 on a MausBot Cloud home, whose 4 GB fits few browsers) is closed: no bot call (a tool listing counts, and so do a call
+  unset, 3 on a IntelliAI Cloud home, whose 4 GB fits few browsers) is closed: no bot call (a tool listing counts, and so do a call
   waiting behind another, its page-health reads and recorded step, and
   fill_login's typing; a preview frame only holds off a close while it is
   taken), no turn that has used it and is still running, and no person
@@ -215,11 +215,11 @@ same rules hold on the desktop, a server and Cloud:
 - **Leftovers are swept.** A crash or a kill closes nothing, so the server
   sweeps when it starts, every minute, and at shutdown. It closes only this
   data dir's browsers: each bot's own, each built-in profile's, and its
-  temporary browsers, whose names carry a tag of the data dir. On a MausBot
+  temporary browsers, whose names carry a tag of the data dir. On a IntelliAI
   Cloud home, whose HOME is the server's alone, it also closes the browser
   of any bot that no longer exists (a `bot-` session), within a minute.
   Deleting a bot or profile closes its browser and erases its saved
-  sign-ins with the agent-browser OpenMausBot installed, or on a Cloud home
+  sign-ins with the agent-browser IntelliAI installed, or on a Cloud home
   the image's own; an agent-browser found only on PATH elsewhere just has
   the running browser closed, since a wrapper there could fail the erase
   for good. A Chrome whose
@@ -241,7 +241,7 @@ host that passes no `--init` (a container platform), and a Chrome started
 where `/dev/shm` is under 512 MB, or missing, gets
 `--disable-dev-shm-usage`, which keeps its shared memory in `/tmp`. Both
 Docker compose files and the Podman one still set `init: true` and
-`shm_size: 512m`, as OpenMausBot's desktop containers do
+`shm_size: 512m`, as IntelliAI's desktop containers do
 (`--shm-size 512m`); an init on top of the image's own is harmless. A
 server whose entrypoint was replaced, so that it is process 1 itself, says
 so in one line at start and starts itself again under the image's tini,
@@ -254,7 +254,7 @@ Kubernetes pod on cgroup v2, for one) is covered by the `/dev/shm` check.
 The Cloud home image has the same tini entrypoint: on Fly Machines Fly's
 init runs as PID 1 and tini collects beneath it, and on a host that starts
 the image with a plain `docker run` tini is PID 1.
-See [Running on a container platform](self-hosting.md#running-on-a-container-platform-railway-render-kubernetes-cloud-run).
+See Running on a container platform.
 
 ## Video recording
 
@@ -271,7 +271,7 @@ There is no recording control in OMB's browser panel.
 ## Linux sandbox
 
 Use the `.deb` on Ubuntu 24.04. Its package hooks install a narrowly scoped
-AppArmor policy for the root-owned browser executable under `/opt/OpenMausBot`.
+AppArmor policy for the root-owned browser executable under `/opt/IntelliAI`.
 They do not disable the browser sandbox or change the global user-namespace
 restriction. See [Linux desktop](linux-desktop.md).
 
@@ -295,9 +295,9 @@ Run the real browser check against an unpacked app:
 node scripts/smoke-browser-bundle.mjs --resources /absolute/app/resources
 ```
 
-On macOS, use `/absolute/OpenMausBot.app/Contents/Resources`. On Linux, run as
+On macOS, use `/absolute/IntelliAI.app/Contents/Resources`. On Linux, run as
 an unprivileged user against the installed `.deb` at
-`/opt/OpenMausBot/resources`. This check creates its own empty home and local
+`/opt/IntelliAI/resources`. This check creates its own empty home and local
 web page, checks automatic discovery, navigation, typing/clicking, the
 loopback command relay the server reads, pictures and types through
 (`server/browser-relay.ts`), screenshot delivery and two-bot cookie/storage
@@ -315,23 +315,32 @@ browser updater in the desktop bundle.
 
 ### Temporary Windows engine backport
 
-Windows uses an explicitly identified OpenMausBot build of agent-browser
+Windows uses an explicitly identified IntelliAI build of agent-browser
 0.36.0, with the handle-inheritance fix from
 [upstream PR #1781](https://github.com/vercel-labs/agent-browser/pull/1781).
 The official 0.37.0 release does not contain this fix, so Windows stays on the
-native-verified `0.36.0-omb.1` revision and does not yet get the new recording
-options. Do not replace it with the unpatched 0.37.0 Windows binary.
+`0.36.0-omb.2` revision and does not yet get the new recording options. omb.2 is
+omb.1 plus `CREATE_NO_WINDOW` for Chrome children: the engine runs without a
+console, so Windows used to open a visible one for the generated `.cmd` launcher. Do not replace it with the unpatched 0.37.0 Windows binary.
 The original binary can hang when a newly started background browser holds
 the tool call's output connection open. The backport changes that Windows
 startup behavior; it does not include the PR's broader output-reader rewrite
 or unrelated changes from upstream main.
 
-The artifact-only **Windows browser vendor build** workflow builds the pinned
-source and checked-in patch, retains the licenses and build provenance, and
-tests cold start plus close/reopen through the same MCP connection on Windows.
-Its candidate must be reviewed and its exact size and SHA-256 pinned before
-the normal application packaging workflow consumes it. Candidate testing does
-not replace the packaged-app tests. Published vendor bytes must not be
+`scripts/build-windows-browser-vendor.mjs` builds the pinned source and
+checked-in patch on Linux x64 and retains the licenses and build provenance. The
+build contacts codeload.github.com, crates.io, the npm registry and, for the
+dashboard's font, fonts.googleapis.com and fonts.gstatic.com; the font files end
+up in the dashboard. Its exact size and SHA-256 are pinned in
+`server/browser-engine-release.ts`. Before it ships, check cold start and
+close/reopen through the same MCP connection on native Windows, with no console
+window at any point: these checks are still owed for omb.2. Candidate testing does
+not replace the packaged-app tests.
+
+The pinned URL is our future release asset and returns 404 until it is published,
+so a build needs the bytes under the pinned asset name in `OMB_BROWSER_ARCHIVE_DIR`
+(they are still digest-checked), and an unpackaged Windows development install
+cannot download the engine until then. Published vendor bytes must not be
 overwritten; a changed build needs a new revision and reviewed pins.
 
 The Windows revision has a separate managed installation directory so an old

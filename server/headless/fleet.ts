@@ -1,5 +1,5 @@
 // status, bots get|delete|pause|resume|stop, stop, threads and computers. Each change is the request the app makes, so
-// the server's own refusals stand: the MausBot bot is never deleted, and a busy bot or conversation answers "busy".
+// the server's own refusals stand: the IntelliAI bot is never deleted, and a busy bot or conversation answers "busy".
 import { EXIT, flag, HeadlessError, usageError } from "./args.ts";
 import { explain, type HeadlessClient } from "./client.ts";
 import type { VerbContext, VerbOutcome } from "./context.ts";

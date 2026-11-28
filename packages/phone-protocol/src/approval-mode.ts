@@ -1,5 +1,5 @@
 /** The approval levels exposed by the app. Each one is a provider's own
- * permission mode, passed through: OpenMausBot never decides a permission
+ * permission mode, passed through: IntelliAI never decides a permission
  * itself (Full access aside, which answers residual prompts because that is
  * what the person granted). The order is the order the selector shows. */
 export const APPROVAL_MODES = ["ask", "edits", "auto", "full", "custom"] as const;
@@ -68,11 +68,15 @@ export function isApprovalMode(value: unknown): value is ApprovalMode {
   return typeof value === "string" && (APPROVAL_MODES as readonly string[]).includes(value);
 }
 
-/** The level a bot or conversation runs at until a person picks one: Full
- * access, as in t3code (its DEFAULT_RUNTIME_MODE). Each provider maps it to
+/** The level a bot or conversation with none saved runs at (bots made before
+ * 0.1.172; a new bot is saved at NEW_BOT_APPROVAL_MODE): Full access, as in t3code (its DEFAULT_RUNTIME_MODE). Each provider maps it to
  * its own most permissive mode; a real question or a missing credential
  * still reaches a person. */
 export const DEFAULT_APPROVAL_MODE: ApprovalMode = "full";
+
+/** What every new bot is saved with unless the person who makes it, or their saved
+ * New-bot defaults, names a level. */
+export const NEW_BOT_APPROVAL_MODE: ApprovalMode = "ask";
 
 let defaultApprovalMode: ApprovalMode = DEFAULT_APPROVAL_MODE;
 

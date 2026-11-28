@@ -1,6 +1,6 @@
 // A bot's own threads: list_models, start_thread and the thread's turn start share one check, so a model the list offers
 // always opens, and a second opinion never quietly comes from the opener's own model.
-import { approvalModeFor, modelSwitchNeedsAsk } from "../../shared/approval-mode.ts";
+import { approvalModeFor, approvalModeWidens, modelSwitchNeedsAsk, type ApprovalMode } from "../../shared/approval-mode.ts";
 import type { ModelSelection } from "../../shared/wire.ts";
 import { modelMenu, type MenuEngine, type ModelMenu } from "../routes/internal-models.ts";
 import type { BotRecord, Store } from "../store.ts";
@@ -10,7 +10,7 @@ type Placed = { botId: string; threadId: string; groupId?: string };
 type Node = Omit<Placed, "threadId"> & { parentId?: string };
 
 export function createOwnThreads(deps: {
-  store: Pick<Store, "bot" | "taskByThread">;
+  store: Pick<Store, "bot" | "taskByThread" | "projectBotForTask">;
   registry: { instances(): readonly MenuEngine[]; cliTarget(instanceId: string): { driverKind: string } | null | undefined };
   node(id: string): Node | undefined;
   current(botId: string, threadId: string): ModelSelection | undefined;
@@ -52,14 +52,25 @@ export function createOwnThreads(deps: {
     approvalFor(bot: BotRecord, selection: ModelSelection): "ask" | undefined {
       return modelSwitchNeedsAsk(approvalModeFor(bot), deps.registry.cliTarget(bot.modelSelection.instanceId)?.driverKind, deps.registry.cliTarget(selection.instanceId)?.driverKind) ? "ask" : undefined;
     },
-    inherited(botId: string, parentThreadId: string): { modelSelection?: ModelSelection; approvalMode?: "ask" } {
+    inherited(botId: string, parentThreadId: string): { modelSelection?: ModelSelection; approvalMode?: Exclude<ApprovalMode, "custom"> } {
       const bot = store.bot(botId);
       const modelSelection = bot && store.taskByThread(bot.id, parentThreadId)?.modelSelection;
-      if (!bot || !modelSelection) return {};
+      const capped = this.ceiling(botId, parentThreadId);
+      if (!bot || !modelSelection) return capped ? { approvalMode: capped } : {};
       const needsAsk = modelSwitchNeedsAsk(approvalModeFor(bot),
         deps.registry.cliTarget(bot.modelSelection.instanceId)?.driverKind,
         deps.registry.cliTarget(modelSelection.instanceId)?.driverKind);
-      return { modelSelection, ...(needsAsk ? { approvalMode: "ask" as const } : {}) };
+      return { modelSelection, ...(needsAsk ? { approvalMode: "ask" as const } : capped ? { approvalMode: capped } : {}) };
+    },
+    /** Security: a thread a bot opens on itself never runs above the conversation it opened from. The source's level when
+     * that is below the bot's own (a conversation the person set lower), else nothing: the new thread takes the bot's. */
+    ceiling(botId: string, parentThreadId: string): Exclude<ApprovalMode, "custom"> | undefined {
+      const bot = store.bot(botId);
+      const source = bot && store.projectBotForTask(botId, parentThreadId);
+      if (!bot || !source) return undefined;
+      const level = approvalModeFor(source);
+      if (!approvalModeWidens(level, approvalModeFor(bot))) return undefined;
+      return level === "custom" ? "ask" : level;
     },
     name(requester: Omit<Placed, "threadId">, child: Placed): string | undefined {
       return own(requester, child) ? `#${store.taskByThread(child.botId, child.threadId)?.title ?? "Thread"}` : undefined;

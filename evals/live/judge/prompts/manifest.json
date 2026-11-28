@@ -9,6 +9,16 @@
       "file": "reply-habits-v1.md",
       "version": "reply-habits-v1",
       "sha256": "b4bf93d8d5f0b8244d28423a6214a818314c872e62c30907fd6c74b4fec2e65f"
+    },
+    {
+      "file": "open-ended-v2.md",
+      "version": "open-ended-v2",
+      "sha256": "6fcb50f83357b25187413a0b2fa597a4e08b1696be80451028de18a7c7b432c8"
+    },
+    {
+      "file": "reply-habits-v2.md",
+      "version": "reply-habits-v2",
+      "sha256": "a350feb1f3019f995ca09c3b34508c3fbc4614ba7b0a598315c1e68c6b6814c3"
     }
   ]
 }

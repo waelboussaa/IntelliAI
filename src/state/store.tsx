@@ -406,6 +406,7 @@ export type { BrowserEngineSummary, BrowserProfile, ConfigStatus, ManagedPolicyS
 
 import { configStatusFromFrame, type ConfigStatusFrame } from "@/lib/config-status-frame";
 import { upstreamOff } from "@/lib/upstream";
+import { modelListOutcome } from "@/lib/model-list-refresh";
 export { configStatusFromFrame, type ConfigStatusFrame };
 
 export type { EngineInstall } from "./engine-install";
@@ -3244,10 +3245,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshModels = useCallback(async (instanceId: string) => {
-    const { instances } = await api(`/api/instances/${encodeURIComponent(instanceId)}/refresh-models`, {
+    const { instances, modelList } = await api(`/api/instances/${encodeURIComponent(instanceId)}/refresh-models`, {
       method: "POST",
     });
     rawDispatch({ type: "instances", instances });
+    return modelListOutcome(modelList);
   }, []);
 
   const lastFocusProbe = useRef(0);

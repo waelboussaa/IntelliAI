@@ -85,7 +85,7 @@ pnpm exec vitest run src/components/DigestChip.test.ts
 (cd android && ./gradlew :core:test --tests '*TurnDigestTest' --tests '*ChatPreferencesTest' :app:testDebugUnitTest --tests '*TranscriptPresentationTest')
 ```
 
-For the real desktop renderer, follow [the chat UI recipe](chat-ui.md), launching
+For the real desktop renderer, follow the chat UI recipe, launching
 with `--tool-calls '[]'` and setting `features.showToolCalls=true`. Send `hello`
 and wait for settlement: the reply remains visible and the transcript contains
 no `[data-testid="digest-chip"]`. Repeat in a new disposable fixture with

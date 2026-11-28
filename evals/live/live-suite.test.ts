@@ -129,6 +129,9 @@ describe("judge prompts", () => {
     expect(prompt.text).toContain("{{reply}}");
     expect(() => loadJudgePrompt("missing-v9")).toThrow(/no judge prompt version/);
     expect(loadJudgePrompt("reply-habits-v1").text).toContain("{{reply}}");
+    // v1 stays byte for byte as pinned; v2 is the same prompt with the product named IntelliAI, and the scenarios use it.
+    expect(loadJudgePrompt("open-ended-v2").text).toContain("an IntelliAI live smoke scenario");
+    expect(loadJudgePrompt("reply-habits-v2").text).toContain("an IntelliAI live smoke scenario");
   });
 
   it("parses strict verdicts from plain, fenced, or prose-wrapped replies", () => {

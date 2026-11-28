@@ -3,7 +3,7 @@
 What a bot's page reports (console errors, uncaught errors, failed requests)
 reaches the bot in its browser tool results, and a bot set to **Record browser
 steps** leaves a screenshot and a short note of each browser action with the
-conversation. Design: [the browser engine plan](../plans/browser-engine.md#7-page-health-and-recorded-browser-steps-implemented).
+conversation.
 
 ## The automated check
 
@@ -48,7 +48,7 @@ requests, a ref's box and a screenshot after an MCP open.
 
 ## By hand
 
-1. Launch the [live browser fixture](browser-live.md). In Pepper's settings,
+1. Launch the live browser fixture. In Pepper's settings,
    Access → Browser, turn on **Record browser steps**. The row says the steps
    stay with the conversation for 30 days; with the browser off it asks for the
    browser first.

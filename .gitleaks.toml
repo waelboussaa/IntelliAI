@@ -3,8 +3,7 @@
 #   1. test fixtures: fake keys that the redaction and secret-handling tests need. Each file is listed by its exact path, so a
 #      new file with a key-shaped string fails the scan until someone checks it and adds it here.
 #   2. src/locales/source-hashes.json: content hashes of the English strings, not secrets.
-#   3. two regular expressions that match the *shape* of a PEM key in cloudflare/control-plane/src (no key material).
-#   4. two single false positives: a speech model name in docs/meeting-notes.md and an aria-keyshortcuts value.
+#   3. two single false positives: a speech model name in docs/meeting-notes.md and an aria-keyshortcuts value.
 # Analytics were removed (launch plan M1). The upstream PostHog token only remains in old commits of the
 # history; a full-history scan reports it until the history is replaced at launch.
 
@@ -14,8 +13,6 @@ useDefault = true
 [[allowlists]]
 description = "Test fixtures with fake keys (checked by hand, 2026-11-20)"
 paths = [
-  '''^cloudflare/control-plane/test/push-activity.test.ts$''',
-  '''^cloudflare/control-plane/test/push-fcm.test.ts$''',
   '''^companion/src/e2e/vectors/v1.json$''',
   '''^electron/companion-e2e.test.mjs$''',
   '''^electron/device-chrome.node-test.mjs$''',
@@ -75,14 +72,6 @@ paths = [
 [[allowlists]]
 description = "Hashes of the English source strings"
 paths = ['''^src/locales/source-hashes\.json$''']
-
-[[allowlists]]
-description = "PEM-shaped validation regexes, no key material"
-targetRules = ["private-key"]
-paths = [
-  '''^cloudflare/control-plane/src/push\.ts$''',
-  '''^cloudflare/control-plane/src/push-fcm\.ts$''',
-]
 
 [[allowlists]]
 description = "Speech model names (whisper-...) are not keys"

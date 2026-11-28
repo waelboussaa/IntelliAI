@@ -84,7 +84,7 @@ General's Chief; see [Teams](teams.md) for those lifecycle checks.
 
 ## Activity, quieter rows, and notification preference
 
-Use the full-app [threads fixture](threads.md) for channel activity, search,
+Use the full-app threads fixture for channel activity, search,
 and snooze interactions. Compact/quiet rows must retain live status and
 keyboard-accessible owner-row New thread/New folder controls. The matching
 sole thread must still appear during search even when its normal tree is hidden.

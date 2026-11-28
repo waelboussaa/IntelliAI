@@ -1,4 +1,4 @@
-# Edge for a Cloud home on a server with its own domain (docs/cloud-pro.md, "On
+# Edge for a Cloud home on a server with its own domain (the upstream Cloud design, "On
 # your own server"): the same routes as Caddyfile on :8080, for the connector,
 # and on 443 for OMB_PUBLIC_URL's name, with a Let's Encrypt certificate this
 # edge gets and renews itself (a fallback CA's when Let's Encrypt refuses and

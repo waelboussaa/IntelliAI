@@ -29,7 +29,7 @@ let scout: Bot, ledger: Bot;
 let bobThread = "", benThread = "", fileName = "";
 let kumquat = "", quince = "", standup = "", tally = "", digest = "", justMe = "", mausbotRoutine = "";
 
-const dataDir = (...rest: string[]) => join(team.home, ".openmausbot", ...rest);
+const dataDir = (...rest: string[]) => join(team.home, ".intelliai", ...rest);
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
 async function until(done: () => Promise<boolean> | boolean, timeoutMs = 60_000): Promise<void> {
   const end = Date.now() + timeoutMs;
@@ -223,7 +223,7 @@ it("a member's routine for the shared chat lands where everyone reads it, run by
     expect((await routinesOf(token)).routines.map((routine) => routine.id)).not.toContain(justMe);
     expect((await team.as(token, "GET", `/api/threads/${ran.threadId}/messages`)).status).toBe(404);
   }
-  // A teammate's own MausBot takes no routine from anyone else, and one Bob sets up for his is his alone.
+  // A teammate's own IntelliAI takes no routine from anyone else, and one Bob sets up for his is his alone.
   const bobsMausBot = (await botsOf(bob)).find((bot) => bot.name === "IntelliAI")!;
   expect((await team.as(owner, "POST", "/api/routines", { name: "Peek", prompt: "x", botId: bobsMausBot.id, schedule: LATER })).status).toBe(404);
   const own = await team.as(bob, "POST", "/api/routines", { name: "Bee check", prompt: "Check the bees", botId: bobsMausBot.id, schedule: LATER });

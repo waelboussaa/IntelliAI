@@ -2,12 +2,12 @@
 // exact effect, written through PATCH /api/bots/:id so that route's checks still run.
 import { z } from "zod";
 
-import { approvalModeFor, type ApprovalMode } from "../../shared/approval-mode.ts";
+import { approvalModeFor, approvalModeWidens, threadApproval, type ApprovalMode } from "../../shared/approval-mode.ts";
 import { BOT_PROFILE_LIMITS } from "../../shared/bot-profile.ts";
 import { TOOL_GROUP_LABELS, TOOL_GROUPS, type ToolGroup } from "../../shared/tool-groups.ts";
 import { EFFORT_LEVELS, MAUS_COLOR_NAMES } from "../../shared/wire.ts";
 import type { BotRecord } from "../store.ts";
-import { withoutKeys, type RegistryDeps, type SettingEntry, type WritableSpec } from "./registry.ts";
+import { personOnly, withoutKeys, type RegistryDeps, type SettingEntry, type WritableSpec } from "./registry.ts";
 
 const botId = z.string().regex(/^[\w-]{1,120}$/);
 const forBot = <S extends z.ZodRawShape>(shape: S) => withoutKeys(z.object({ botId, ...shape }).strict());
@@ -66,6 +66,8 @@ export function botEntries(deps: Pick<RegistryDeps, "bots" | "engines" | "patchB
     value: z.ZodType<V>; effect(one: BotRecord, value: V): { change: string } | { refusal: string }; was(one: BotRecord, value: V): V; patch(one: BotRecord, value: V): Record<string, unknown>;
   }) => writable({
     ...spec, current: (value: V) => { const one = bot(value.botId); return one ? spec.was(one, value) : undefined; },
+    // A bot's level has its own guard (no raise); every other setting of a bot reaches that bot.
+    ...(spec.id === "bots.approvalModes" ? {} : { reaches: (value: V) => [value.botId] }),
     describe: (value: V) => { const one = bot(value.botId); return one ? spec.effect(one, value) : missing(value.botId); },
     write: (value: V) => { const one = bot(value.botId); return one ? deps.patchBot(one.id, spec.patch(one, value)) : Promise.resolve(missing(value.botId).refusal); },
   });
@@ -81,6 +83,11 @@ export function botEntries(deps: Pick<RegistryDeps, "bots" | "engines" | "patchB
         if (approvalModeFor(one) === "custom") return { refusal: `${one.name} is on Custom approval, which is changed only in the desktop app, in ${one.name}'s Settings. Tell the user where.` };
         // The route takes Approve for me on this computer's own desktop only with the warning its Settings dialog shows.
         if (mode === "auto" && one.computer === "local") return { refusal: `Approve for me while ${one.name} uses this computer's own desktop needs a warning only ${one.name}'s Settings shows. Tell the user to choose it there.` };
+        // Security: no bot raises a bot's level, its own or another's. The change reaches every conversation, so one that
+        // is below the bot's own level counts too.
+        if ([one, ...(one.tasks ?? []).map((task) => threadApproval(task, one))].some((held) => approvalModeWidens(approvalModeFor(held), mode))) {
+          return { refusal: personOnly(`Raising ${one.name}'s approval level`, "bot-settings") };
+        }
         return { change: `${APPROVAL[mode].effect(one.name)} (${APPROVAL[mode].label})` };
       },
       was: (one, { botId }) => ({ botId, mode: approvalModeFor(one) as Exclude<ApprovalMode, "custom"> }),

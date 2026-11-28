@@ -3,6 +3,7 @@ import nativeText from "./native-text.cjs";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
+import { DATA_DIR_NAME, LEGACY_DATA_DIR_NAME } from "./data-home.mjs";
 
 export function revealDownloadWhenDone(item, reveal) {
   item.once("done", (_event, state) => {
@@ -35,8 +36,8 @@ async function canonicalPath(target, fsp, message) {
   }
 }
 
-function assertInside(root, target) {
-  if (target !== root && !target.startsWith(root + path.sep)) {
+function assertInside(roots, target) {
+  if (!roots.some((root) => target === root || target.startsWith(root + path.sep))) {
     throw new Error("Only files created by your bots can be saved");
   }
 }
@@ -52,19 +53,20 @@ function isSameFile(left, right) {
 // Paths come from model-rendered markdown, so they are untrusted.
 async function resolveSource(rawPath, { home, fsp, platform }) {
   const target = normalizeSourcePath(rawPath);
-  const root = await canonicalPath(
-    path.join(home, ".openmausbot"),
-    fsp,
-    "Only files created by your bots can be saved",
-  );
+  // The data folder, and the one from before the rename: a path saved before the update may still point there.
+  const roots = [];
+  for (const name of [DATA_DIR_NAME, LEGACY_DATA_DIR_NAME]) {
+    try { roots.push(await fsp.realpath(path.join(home, name))); } catch { /* not on this computer */ }
+  }
+  if (!roots.length) throw new Error("Only files created by your bots can be saved");
   const filePath = await canonicalPath(target, fsp, "That file no longer exists");
-  assertInside(root, filePath);
+  assertInside(roots, filePath);
 
   const stats = await fsp.stat(filePath, { bigint: true });
   assertRegularFile(stats);
   if (platform === "win32") {
     const pathAfterStat = await canonicalPath(filePath, fsp, "That file no longer exists");
-    assertInside(root, pathAfterStat);
+    assertInside(roots, pathAfterStat);
   }
   return { filePath, stats };
 }

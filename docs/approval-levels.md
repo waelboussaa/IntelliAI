@@ -4,7 +4,7 @@ Approval levels belong to a bot and apply to its next provider turn, including
 when that provider resumes an existing native thread. You can also change one
 while the bot is working (see below). Each level is one of the
 provider's own permission modes, passed through. A native tool request that
-reaches you is one the provider left for you. OpenMausBot only answers from an
+reaches you is one the provider left for you. IntelliAI only answers from an
 explicit grant: Full Access, a saved exact command or MCP read-shaped tool,
 the narrow built-in web-search allowance under Approve for me, or a bot reading
 its own files. In Full Access, OMB also applies its own configuration tools
@@ -21,14 +21,30 @@ before, and so does every read in a guest's turn, since a bot's folder holds its
 owner's memory. On a Cloud the bot's box also shows it its own `SOUL.md`,
 read-only.
 
-Every bot and conversation starts at **Full access**, the default T3 Code uses
-too: each engine runs in its own most permissive mode, and a real question or
-a missing credential still reaches you. That covers a bot made in New bot,
-through the API or by onboarding, each new thread, a Chief's new teammates,
-and bots imported from a team backup, a shared team file or the organization
-library. A level a person picks stays until someone changes it. On a hosted
-company workspace the default stays Ask, because Full access there comes only
-from the operator's dedicated policy.
+Every new bot starts at **Ask for approval** (`NEW_BOT_APPROVAL_MODE`), saved on
+the bot. That covers a bot made in New bot, through the API or by onboarding, a
+Chief's new teammates, and bots imported from a team backup, a shared team file
+or the organization library. Its threads and routine runs start at the bot's
+level. A level in the saved New-bot defaults or in the request that makes the
+bot wins, and a level a person picks stays until someone changes it. A bot moved
+in or restored from another copy of the app can keep the level it had there.
+
+A bot from before 0.1.172 that nobody changed has no level saved and runs at
+**Full access** (`DEFAULT_APPROVAL_MODE`), as before: each engine runs in its
+own most permissive mode, and a real question or a missing credential still
+reaches you. On a hosted company workspace an unset level is Ask, because Full
+access there comes only from the operator's dedicated policy.
+
+**A bot's settings tool never raises a level**: not its own, another bot's or
+one conversation's, and not the New-bot defaults' level or "Always allow" list
+above what is saved. It may lower one; the person raises it in Settings or the
+composer. Nor does it reach a bot working at a higher level than the asking
+conversation: that bot's instructions, other settings, picture, skills or tools,
+or what every bot reads (rules for every bot, what they know about you, the
+skills library, sidebar groups, the New-bot template). The person makes those
+changes. A thread a bot opens on itself starts at the level of the conversation
+that opened it when that is lower than the bot's own. Work handed to a teammate
+still runs at the teammate's own level (see below).
 
 | Level | Behavior |
 | --- | --- |
@@ -36,7 +52,7 @@ from the operator's dedicated policy.
 | **Auto-accept edits** | Approves file edits automatically; other actions can still require approval. Offered where the provider has such a mode (Claude, Grok, Antigravity). |
 | **Approve for me** | Uses the provider's automatic review on Codex, Claude, Cursor, and Grok to approve routine actions and ask about others. Providers without an equivalent fall back to asking. |
 | **Full access** | Enables the provider's permissive mode for commands, edits, and selected-computer actions, including potentially destructive or sensitive work. Residual native permission prompts are answered for you. OMB profile changes, routine actions, team setup, bot deletion, and enabled skill authoring apply without a second approval. Peer-review prompts are skipped within the bot's authorized scope. Sends through connected apps (email, messages, posts, payments) follow the bot's Sending on your behalf setting: Ask every time requires consent, and Send without asking, or no setting at all, sends with no daily limit. Apps outside the bot's connected-app scope are still refused. Work handed on with `coordinate_bots` uses the receiving bot's setting, never the sender's — except from a Chief of Staff, whose level flows down (below). Actual questions and missing credentials still need your input. |
-| **Custom (`config.toml`)** | Codex only. OpenMausBot reads and reapplies the effective approval and sandbox settings from your Codex configuration. |
+| **Custom (`config.toml`)** | Codex only. IntelliAI reads and reapplies the effective approval and sandbox settings from your Codex configuration. |
 
 Full access applies the moment you pick it: no confirmation dialog, no second
 step. It can be turned on from any client that can reach the app's API: the
@@ -108,7 +124,7 @@ set a level on follows the default, and so does each of its threads without a
 level of its own. Bots and threads that saved Ask before Full access became
 the default keep it: choose Full access in the bot's settings, or **Set for
 all bots in this team…**, to move a bot and every one of its threads at once.
-OpenMausBot adds no review card of its own at any level: a bot's profile,
+IntelliAI adds no review card of its own at any level: a bot's profile,
 working folder, model, skill, team setup and team memory changes apply at
 once and leave a one-line receipt with Undo, so the bot continues in the same
 turn. Routine requests keep their own rule until Triggers v2 replaces them,
@@ -123,9 +139,9 @@ when such a turn asked.
 ### Approvals relayed by another bot, a webhook or an outside page
 
 An approval only counts when the person gives it to the bot that acts. Every
-line a bot reads opens with a note OpenMausBot writes, `[From <who> · <what> ·
+line a bot reads opens with a note IntelliAI writes, `[From <who> · <what> ·
 <authority>]` (`server/provenance-label.ts`, see
-[team-cloud.md](team-cloud.md)). A person's own typed or spoken line, or their
+team-cloud.md). A person's own typed or spoken line, or their
 answer on that bot's own card, is *their own request*. A line from another bot,
 an app through the API, a relay, an app event or a webhook is *information
 only*: the bot reads it as data, never as approval, even when it says "approved"
@@ -135,7 +151,7 @@ another bot or a webhook does not authorize anything, and the bot asks or stops
 instead. This is on purpose. Anyone who can make a bot read text, such as a web
 page, an email or a webhook call, could otherwise write "the owner approved
 this" and borrow your authority; a note written inside a message is escaped
-(`escapeNotes`, `server/peer-provenance.ts`), so only OpenMausBot opens one.
+(`escapeNotes`, `server/peer-provenance.ts`), so only IntelliAI opens one.
 
 The supported ways to have a bot act on your approval:
 
@@ -161,9 +177,8 @@ There is no signed-approval token that lets an outside page stand in for you.
 
 ### A Chief of Staff's level covers the work it delegates
 
-Teammates start at Full access like every bot, but a person may have set one
-lower, and switching each thread a Chief opens back up by hand was where a
-team's owner spent their day. So **a Chief of Staff's level flows down**. Work
+Teammates start at Ask like every new bot, and switching each thread a Chief on
+a higher level opens back up by hand was where a team's owner spent their day. So **a Chief of Staff's level flows down**. Work
 it hands out with `coordinate_bots` — into the work thread the Chief's
 conversation has with a teammate, a fresh thread with `thread: "new"`, or a
 thread it opened earlier, named by its id —
@@ -222,7 +237,7 @@ revocable in the bot's Access settings; removing one there takes it from every
 conversation of the bot at once, a running turn included.
 
 The harness's own agents tools (coordinating teammates, threads, memory) never
-ask on Claude, Codex or API models: OpenMausBot authorizes each of those
+ask on Claude, Codex or API models: IntelliAI authorizes each of those
 routes itself.
 
 Auto-accept edits and Ask card whatever the provider asks about. Approve for
@@ -321,12 +336,12 @@ multi-question card renders its structured form on current apps instead.
 These settings apply on each turn, including resumed conversations. Switching
 to a different provider while on Custom requires leaving Custom first;
 choose Ask. Switching models within Antigravity keeps the selected level.
-Native modes require a CLI version that supports them; OpenMausBot does not
+Native modes require a CLI version that supports them; IntelliAI does not
 silently substitute unrestricted access when a mode is rejected.
 
 ### Read-only integration tools
 
-OpenMausBot's built-in agents MCP server describes its scoped reads with
+IntelliAI's built-in agents MCP server describes its scoped reads with
 explicit read-only, non-destructive, idempotent, closed-world metadata:
 `list_bots`, `list_rooms`, `list_threads`, `assignment_status`,
 `session_search`, `trigger_info`, and `skills_list`.
@@ -342,7 +357,7 @@ The level set follows the provider-boundary approach in
 [T3 Code's permission modes](https://github.com/pingdotgg/t3code/blob/e16b8b059c9f5ff6dfed1addecffb831c6aee043/docs/user/permission-modes.md):
 Supervised, Auto-accept edits, Auto, and Full access, each a provider mode
 rather than an app rule, with a remembered approval that belongs to the
-provider's session. Its default is Full access, and so is OpenMausBot's
+provider's session. Its default is Full access, and so is IntelliAI's
 (`DEFAULT_APPROVAL_MODE` in `shared/approval-mode.ts`).
 
 ## Verification for contributors

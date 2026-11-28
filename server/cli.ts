@@ -1,8 +1,8 @@
 // `openmausbot` on the command line: run the server anywhere and pair devices to it.
 //
-//   intelliai setup [--data-dir ~/.openmausbot]
+//   intelliai setup [--data-dir ~/.intelliai]
 //   intelliai start [serve options]
-//   intelliai serve [--port 8799] [--data-dir ~/.openmausbot] [--label "cab mini"]
+//   intelliai serve [--port 8799] [--data-dir ~/.intelliai] [--label "cab mini"]
 //                     [--public-url https://host] [--tailscale | --tunnel | --domain HOST] [--relay] [--no-pair]
 //   intelliai pair  [--label "My MacBook"] [--client] [--public-url https://host]
 //   intelliai sessions [revoke <id>]
@@ -66,6 +66,7 @@ import {
   type TunnelAccount,
   type TunnelRecovery,
 } from "./tunnel.ts";
+import { defaultDataDir } from "../electron/data-home.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -133,7 +134,7 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
   const options: CliOptions = {
     command: command === "--help" || command === "-h" ? "help" : command === "--version" || command === "-v" ? "version" : command === "devices" ? "sessions" : (command as CliOptions["command"]),
     port: Number(env.OMB_PORT || 8799),
-    dataDir: env.OMB_DATA_DIR || join(homedir(), ".openmausbot"),
+    dataDir: env.OMB_DATA_DIR || defaultDataDir(homedir()),
     tailscale: false,
     tunnel: false,
     client: false,
@@ -299,7 +300,7 @@ export async function openDashboard(port: number, env = process.env): Promise<bo
   });
 }
 
-/** Something already answers there as a MausBot server (before this one has started). */
+/** Something already answers there as a IntelliAI server (before this one has started). */
 const answersAsMausBot = async (origin: string) => typeof (await fetch(`${origin}/.well-known/openmausbot/environment`, { signal: AbortSignal.timeout(3_000) }).then((r) => r.json() as Promise<{ environmentId?: unknown }>).catch(() => null))?.environmentId === "string";
 
 /** Its public descriptor must identify this exact server; never sends a pairing code or credential. */
@@ -958,7 +959,7 @@ export async function runOnboardingCommand(
     }
     if (options.command === "setup") {
       io.log(`\nAll set. Start with: ${cliPrefix()}`);
-      if (options.dataDir !== join(homedir(), ".openmausbot") || options.port !== 8799) {
+      if (options.dataDir !== defaultDataDir(homedir()) || options.port !== 8799) {
         io.log(`Use the same --data-dir (${options.dataDir}) and --port (${options.port}) options when starting.`);
       }
       return 0;

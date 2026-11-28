@@ -29,6 +29,6 @@ Internal names (file names, `~/.openmausbot`, env vars `OMB_*`, URL scheme) are 
 
 - Replace `src/assets/mausbot-steel/cursor-*.webp` with a high-resolution export of the mascot (current source is 275 px).
 - Replace the traced star in `public/app-icon.svg` / builders with the original SVG from Figma.
-- Packaging: `build/linux-after-*.sh` still install to `/opt/OpenMausBot`; update with the new product name before shipping Linux packages. Update the release feed (`electron-builder.yml` `publish:`) to your own GitHub repo.
+- Packaging (Linux beta): the deb package and executable are `intelliai`, installed to `/opt/IntelliAI`, desktop entry `com.intelliai.app.desktop`, browser AppArmor profile `intelliai-browser` (`build/linux-intelliai-browser.apparmor`).
 - `src/assets/whats-new/*.webp` are screenshots with the old look.
 - Arabic (`ar`) and Tunisian (`aeb`) locale packs and right-to-left fixes.

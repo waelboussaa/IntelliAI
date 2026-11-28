@@ -1,5 +1,5 @@
 // Slack on a personal Cloud (docs/team-slack.md): a My Cloud, with no team. The Admin's part is played here: a session
-// opened for the owner through the signed pairing (label "Slack (MausBot Cloud)"), the three routes called with it,
+// opened for the owner through the signed pairing (label "Slack (IntelliAI Cloud)"), the three routes called with it,
 // and a stand-in Admin that takes the Cloud's signed reports and checks them as the real one does. A channel message
 // and a direct message each become an ordinary conversation of the owner's. Disposable homes and the synthetic Claude
 // CLI; no Slack and no real Admin are reached.
@@ -51,7 +51,7 @@ let owner = "", ownerSlack = "";
 let scout: Bot, mausbot: Bot;
 
 const file = (name: string) => join(fx.root, "cloud", name);
-const dataFile = (name: string) => join(fx.root, "cloud", ".openmausbot", name);
+const dataFile = (name: string) => join(fx.root, "cloud", ".intelliai", name);
 async function as(token: string | null, method: string, path: string, body?: unknown): Promise<{ status: number; body: any }> {
   const response = await fetch(`${fx.cloudBase}${path}`, { method, headers: { ...fx.edge, ...(token ? { authorization: `Bearer ${token}` } : {}),
     ...(body === undefined ? {} : { "content-type": "application/json" }) }, body: body === undefined ? undefined : JSON.stringify(body) });

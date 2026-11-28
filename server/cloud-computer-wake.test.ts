@@ -200,7 +200,7 @@ const call = (boxId: () => string, extra: Partial<Parameters<typeof tools.cloudC
     cfg, signal: new AbortController().signal, boxId, gate: async () => ({ held: false }), assertActive: () => {}, recovery, ...extra,
   });
 const ranEcho = () => requests.filter((request) => request.command?.includes("echo hi")).length;
-/** Left as it is: a passing failure that says MausBot keeps trying, never "do not retry". */
+/** Left as it is: a passing failure that says IntelliAI keeps trying, never "do not retry". */
 function keptAsItIs(error: Error | null) {
   expect(error).toBeInstanceOf(Error);
   expect(error!.message).toMatch(/IntelliAI keeps trying in the background; trying again later is fine/);

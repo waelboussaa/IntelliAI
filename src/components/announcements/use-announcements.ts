@@ -12,6 +12,7 @@ import { modelgoOfferable } from "@/lib/modelgo-offer";
 import { usedBefore } from "@/lib/notices";
 import type { WelcomeViewer } from "@/lib/onboarding";
 import { useStore } from "@/state/store";
+import { LOCAL_ONLY } from "../../../shared/edition";
 import { useDesktopNotices } from "../desktop-notices";
 import { localDesktopPage, useWelcomeViewer } from "../onboarding/WelcomeGate";
 
@@ -72,7 +73,7 @@ export function useAnnouncements(now: () => number = Date.now): Announcements {
   const team = Boolean(state.config?.team);
   const canSave = viewer?.canSave !== false;
   const cloudHome = Boolean(state.config?.cloudHome || viewer?.cloudHome);
-  const sponsors = SPONSOR_CARDS_FOR_TEAM_MEMBERS || !team || viewer?.canSave === true;
+  const sponsors = !LOCAL_ONLY && (SPONSOR_CARDS_FOR_TEAM_MEMBERS || !team || viewer?.canSave === true);
   const facts: HistoryFacts = {
     branded, organization, remote, team, canSave, sponsors,
     cloudSale: Boolean(bridge && desktop), cloudCards: Boolean(bridge || (!remote && cloudHome && window.ogb?.cloudPlan)),

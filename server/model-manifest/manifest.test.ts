@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BUNDLED_MODEL_MANIFEST, engineCatalogFrom } from "./bundled.ts";
 import {
   MANIFEST_DISABLE_ENV,
+  MANIFEST_HOSTS,
+  MODEL_MANIFEST_URL,
   MANIFEST_ON_DEMAND_TTL_MS,
   MANIFEST_RETRY_MS,
   MANIFEST_TTL_MS,
@@ -61,7 +63,7 @@ function store(options: Partial<ConstructorParameters<typeof ModelManifestStore>
 function writeCache(dir: string, data: unknown, fetchedAtMs = NOW - 1000): void {
   const path = modelManifestCachePath(dir);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, JSON.stringify({ fetchedAtMs, manifest: data }));
+  writeFileSync(path, JSON.stringify({ source: MODEL_MANIFEST_URL, fetchedAtMs, manifest: data }));
 }
 
 describe("reading the current list", () => {
@@ -279,5 +281,92 @@ describe("the schema", () => {
     const data = manifest("2026-11-09T00:00:00Z", ["only-model"]);
     data.engines.claude!.default = "other-model";
     expect(parseModelManifest(data).ok).toBe(false);
+  });
+});
+
+describe("IntelliAI's own source only", () => {
+  // The exact file a test once wrote into a real app's data folder: a newer date, two Claude models, a floor of 9.9.9.
+  const leaked = { fetchedAtMs: NOW, manifest: manifest("2026-11-22T01:02:10.352Z", ["claude-synthetic-9", "claude-sonnet-5"]) };
+
+  it("ignores a cached list that did not come from IntelliAI's release, however new, and keeps the bundled one", () => {
+    const dir = dataDir();
+    mkdirSync(dirname(modelManifestCachePath(dir)), { recursive: true });
+    writeFileSync(modelManifestCachePath(dir), JSON.stringify(leaked));
+    const subject = store({ dir });
+    expect(subject.manifest.current()).toBe(bundled);
+    expect(subject.manifest.describe()).toEqual({ source: "bundled", updatedAt: bundled.updatedAt });
+    writeFileSync(modelManifestCachePath(dir), JSON.stringify({ ...leaked, source: "https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/server/model-manifest/model-manifest.json" }));
+    expect(store({ dir }).manifest.current()).toBe(bundled);
+  });
+
+  it("asks only IntelliAI's release on GitHub, follows GitHub's own redirect, and never contacts an upstream host", async () => {
+    const asked: string[] = [];
+    const fetchMock = vi.fn(async (url: string | URL) => {
+      asked.push(String(url));
+      if (String(url) === MODEL_MANIFEST_URL) return new Response(null, { status: 302, headers: { location: "https://release-assets.githubusercontent.com/a/b?sig=1" } });
+      return json(manifest("2026-11-09T00:00:00Z", ["release-model"]));
+    });
+    const subject = store({ fetch: fetchMock as unknown as typeof fetch });
+    await subject.manifest.refresh({ force: true });
+    expect(subject.manifest.current().engines.claude!.models[0]!.id).toBe("release-model");
+    expect(subject.manifest.lastOutcome()).toMatchObject({ result: "updated", source: "download" });
+    expect(asked[0]).toBe("https://github.com/waelboussaa/IntelliAI/releases/latest/download/model-manifest.json");
+    for (const url of asked) {
+      expect(MANIFEST_HOSTS).toContain(new URL(url).hostname);
+      expect(url).not.toMatch(/milind-soni|openmausbot|mausbot|raw\.githubusercontent\.com/i);
+    }
+    const cached = JSON.parse(readFileSync(modelManifestCachePath(subject.dir), "utf8"));
+    expect(cached.source).toBe(MODEL_MANIFEST_URL);
+  });
+
+  it("refuses a redirect to any other host, upstream included, before requesting it", async () => {
+    for (const location of ["https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/server/model-manifest/model-manifest.json", "https://openmausbot.com/m.json", "http://github.com/x"]) {
+      const asked: string[] = [];
+      const fetchMock = vi.fn(async (url: string | URL) => {
+        asked.push(String(url));
+        return new Response(null, { status: 302, headers: { location } });
+      });
+      const subject = store({ fetch: fetchMock as unknown as typeof fetch });
+      await subject.manifest.refresh({ force: true });
+      expect(asked).toEqual([MODEL_MANIFEST_URL]);
+      expect(subject.manifest.current()).toBe(bundled);
+      expect(subject.manifest.lastOutcome()).toMatchObject({ result: "failed", source: "bundled", error: expect.stringMatching(/refusing/) });
+    }
+  });
+
+  it("a private repository's 404 keeps the bundled list quietly and says so", async () => {
+    const subject = store({ fetch: vi.fn(async () => new Response("Not Found", { status: 404 })) as unknown as typeof fetch });
+    await subject.manifest.refresh({ force: true });
+    expect(subject.manifest.current()).toBe(bundled);
+    expect(subject.manifest.lastOutcome()).toEqual({ result: "not-published", source: "bundled", updatedAt: bundled.updatedAt });
+    expect(subject.log).not.toHaveBeenCalled();
+  });
+
+  it("an offline machine gets a failed outcome with the reason, never a silent no-op", async () => {
+    const subject = store({ fetch: vi.fn(async () => { throw new Error("getaddrinfo ENOTFOUND github.com"); }) as unknown as typeof fetch });
+    await subject.manifest.refresh({ force: true });
+    expect(subject.manifest.lastOutcome()).toMatchObject({ result: "failed", source: "bundled", error: expect.stringContaining("ENOTFOUND") });
+  });
+});
+
+describe("the bundled Claude list and the CLI floor", () => {
+  const real = (version: string) => {
+    const source = new ModelManifestStore({ dataDir: dataDir(), env: { [MANIFEST_DISABLE_ENV]: "1" }, log: () => {} });
+    const catalog = engineCatalogFrom(BUNDLED_MODEL_MANIFEST, "claude")!;
+    const [a, b, c] = version.split(".").map(Number) as [number, number, number];
+    return withCliVersionGate(catalog, "claude", [a, b, c], source);
+  };
+
+  it("offers Opus, Sonnet and Haiku, none marked for an update, on Claude Code 2.1.330", () => {
+    const gated = real("2.1.330");
+    const ids = gated.options.map((option) => option.id);
+    for (const family of ["opus", "sonnet", "haiku"]) expect(ids.some((id) => id.includes(family))).toBe(true);
+    expect(gated.options.filter((option) => option.needsCliUpdate)).toEqual([]);
+  });
+
+  it("an older Claude Code sees which version a model needs, and the default stays usable", () => {
+    const gated = real("2.1.300");
+    expect(gated.options.find((option) => option.id === "claude-fable-5-2")?.needsCliUpdate).toBe("2.1.321");
+    expect(gated.options.find((option) => option.id === gated.default)?.needsCliUpdate).toBeUndefined();
   });
 });

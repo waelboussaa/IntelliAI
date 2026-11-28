@@ -5,6 +5,7 @@ import type { Routine, RoutineInput } from "./routines";
 import type { ChosenPreset } from "./bot-presets";
 import { t } from "@/lib/i18n";
 import { randomUuid } from "./random-uuid";
+import { NEW_BOT_APPROVAL_MODE } from "../../shared/approval-mode";
 
 export const EMPTY_BOT_DEFAULTS: NewBotDefaults = { profile: {}, memory: {}, skills: [], routines: [] };
 
@@ -35,7 +36,7 @@ export class BotCreationDraft {
     return {
       id: this.id, threadId: this.id, name: "", title: "", description: "", soul: "",
       color: "green", notifications: true, unread: false, messages: [],
-      modelSelection: { instanceId: "", model: "" }, ...profile,
+      modelSelection: { instanceId: "", model: "" }, approvalMode: NEW_BOT_APPROVAL_MODE, ...profile,
       computer: computer ?? undefined, cwd: cwd ?? undefined,
       toolScope: toolScope ?? undefined,
     };

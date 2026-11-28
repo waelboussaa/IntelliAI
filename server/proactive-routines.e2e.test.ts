@@ -8,7 +8,7 @@ import { launchVerificationServer } from "../scripts/control-omb.ts";
 import { startFakeConnectedApps, type FakeConnectedApps } from "./testing/fake-connected-apps.ts";
 
 // The proactive main agent end to end on a real server (temporary home, the fake Claude CLI) against a stand-in for the
-// connected-apps service: MausBot's default watch, its checks, the one batched run, the brief, Dismiss, presence and
+// connected-apps service: IntelliAI's default watch, its checks, the one batched run, the brief, Dismiss, presence and
 // the read-and-draft fence. Nothing here reaches a real Google account or a model.
 const MINUTE = 60_000;
 // The brief lists only the person's meetings today. Their zone is one where it is midday when the suite starts, so the
@@ -167,6 +167,8 @@ describe("IntelliAI keeps an eye on the day, hidden from the sidebar", () => {
   });
 
   it("a routine of the person's own runs as before: its own level, its own line in the chat", async () => {
+    // A level other than the Ask a new bot starts at, so the run shows it is the bot's own.
+    await api("PATCH", `/api/bots/${chief.id}`, { approvalMode: "full" });
     const { routine } = await api("POST", "/api/routines", { name: "Plain report", prompt: "Say hello.", botId: chief.id, enabled: false,
       schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_600_000 } }, 201);
     expect(routine.access).toBeUndefined();
@@ -263,7 +265,8 @@ describe("a read-and-draft run", () => {
     const read = transcript.find((message) => message.kind === "activity" && String(message.tool?.output).includes("GMAIL_FETCH_EMAILS"));
     expect(String(read.tool.output)).toContain("[Records from a connected app (Gmail or Google Calendar).");
 
-    // An ordinary turn of the Chief afterwards: its conversation search never finds the run, whose prompt held the mail.
+    // An ordinary turn of the Chief afterwards, on Full access so nothing waits on a card: its conversation search never finds the run, whose prompt held the mail.
+    await api("PATCH", `/api/bots/${chief.id}`, { approvalMode: "full", applyToAllThreads: true });
     await api("POST", `/api/bots/${chief.id}/messages`, { threadId: chief.threadId, text: "What do you remember about the Q3 numbers?" }, 202);
     await expect.poll(async () => (await api("GET", `/api/threads/${chief.threadId}/messages?limit=200`)).messages
       .some((message: any) => message.kind === "activity" && message.tool?.name === "session_search" && message.tool.output !== undefined), { timeout: 30_000 }).toBe(true);

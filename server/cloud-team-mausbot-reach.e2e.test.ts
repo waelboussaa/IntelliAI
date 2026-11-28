@@ -1,7 +1,7 @@
-// A person's own MausBot hands work to the team's shared bots, on a Team Cloud with the synthetic Claude CLI. Mira (a
-// User) asks her MausBot; the work runs in Sales' own private chat with her, at her level, and its result comes back whole
+// A person's own IntelliAI hands work to the team's shared bots, on a Team Cloud with the synthetic Claude CLI. Mira (a
+// User) asks her IntelliAI; the work runs in Sales' own private chat with her, at her level, and its result comes back whole
 // to her private chat. Ben (a User) and Ada (an Admin) see none of it: not by id, not in lists, counts, search,
-// notifications, streams, Sales' shared chat or its notes. A bot Mira cannot see is never named to her MausBot, a bot she
+// notifications, streams, Sales' shared chat or its notes. A bot Mira cannot see is never named to her IntelliAI, a bot she
 // can only view refuses work, and a turn her own request isn't behind hands nothing on. The engine plays a script through
 // the real agents tools, so this proves the routes and what each person can see, not a model's judgement.
 import { randomBytes } from "node:crypto";
@@ -35,7 +35,7 @@ let sales: Bot, archive: Bot, payroll: Bot, counsel: Bot, mausbot: Bot, mine = "
 let room = "";
 
 const planPath = () => join(team.home, "plan.json");
-const dataDir = (...rest: string[]) => join(team.home, ".openmausbot", ...rest);
+const dataDir = (...rest: string[]) => join(team.home, ".intelliai", ...rest);
 const turns = (): Turn[] => existsSync(`${planPath()}.evidence.jsonl`)
   ? readFileSync(`${planPath()}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line) as Turn) : [];
 const turn = (key: string): Turn => { const found = turns().find((one) => one.planKey === key); if (!found) throw new Error(`no turn ${key}`); return found; };

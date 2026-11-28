@@ -147,7 +147,7 @@ export function welcomeFinishedThisLaunch(): boolean {
   }
 }
 
-export const DEFAULT_ADMIN_ORIGIN = "https://admin.openmausbot.com";
+export { EXAMPLE_ADMIN_ORIGIN as DEFAULT_ADMIN_ORIGIN } from "@/lib/app-links";
 
 export function organisationSignIn<Bridge>(
   ogb: { organization?: Bridge; remoteClient?: { active?: boolean } } | undefined,

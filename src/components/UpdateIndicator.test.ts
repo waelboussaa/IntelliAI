@@ -1,12 +1,17 @@
 // @vitest-environment happy-dom
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import type { UpdaterState } from "@/lib/updater";
 import { UpdateIndicator, updateIndicatorLabel, updateIndicatorShown } from "./UpdateIndicator";
 import { updateHasButton } from "./SidebarProfileMenu";
 
+const repository = vi.hoisted(() => ({ open: true }));
+vi.mock("@/lib/app-links", async (original) => {
+  const actual = await original<typeof import("@/lib/app-links")>();
+  return { ...actual, get REPOSITORY_PUBLIC() { return repository.open; } };
+});
 const NOTES = "- **Faster start.** Opens at once. (#1)\n- **Rooms keep actions.** Same as chats. (#2)\n- **Mentions say who they reach.** (#3)";
 
 let push: (state: UpdaterState) => void = () => {};
@@ -173,6 +178,15 @@ describe("the update card", () => {
     await act(async () => button()!.click());
     expect(card()!.querySelectorAll("li")).toHaveLength(0);
     expect(card()!.textContent).toContain("All release notes");
+  });
+
+  it("has no link to the release notes while the repository is private", async () => {
+    repository.open = false;
+    onTestFinished(() => { repository.open = true; });
+    await emit({ status: "downloaded", version: "0.2.0", releaseNotes: NOTES });
+    await act(async () => button()!.click());
+    expect(card()!.querySelectorAll("li").length).toBeGreaterThan(0);
+    expect(card()!.textContent).not.toContain("All release notes");
   });
 
   it("uses one md button scale in the footer", async () => {

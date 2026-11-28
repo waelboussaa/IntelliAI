@@ -1,3 +1,4 @@
+import { HELP_PAGE_URL } from "@/lib/app-links";
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, ExternalLink, MonitorCog, Power, RotateCcw } from "lucide-react";
 
@@ -6,10 +7,8 @@ import { t } from "@/lib/i18n";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
 import { BusyOrb } from "@/components/WorkingIndicator";
 
-const LINUX_GUIDE_URL =
-  "https://github.com/waelboussaa/IntelliAI/blob/main/docs/linux-desktop.md#enable-local-control";
-const OMARCHY_DOCS_URL =
-  "https://github.com/waelboussaa/IntelliAI/blob/main/docs/linux-desktop.md#omarchy-hyprland-experimental";
+const LINUX_GUIDE_URL = HELP_PAGE_URL;
+const OMARCHY_DOCS_URL = HELP_PAGE_URL;
 const CUA_OMARCHY_GUIDE_URL = "https://cua.ai/docs/cua-sdk/guides/omarchy";
 
 export function LinuxLocalControl() {
