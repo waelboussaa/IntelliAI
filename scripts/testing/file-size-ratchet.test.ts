@@ -16,9 +16,9 @@ const HARD_CAP = 2000;
 const LISTED_FROM = 1000;
 
 const LINES: Record<string, number> = {
-  "server/index.ts": 15393,
+  "server/index.ts": 15386,
   "src/state/store.tsx": 3292,
-  "electron/main.mjs": 3136,
+  "electron/main.mjs": 3130,
   "server/store.ts": 2265,
   "src/components/Sidebar.tsx": 1680,
   "server/drivers/claude.ts": 2069,
@@ -26,11 +26,11 @@ const LINES: Record<string, number> = {
   "server/drivers/codex.ts": 1593,
   "server/routines.ts": 1553,
   "src/components/ComputerPanel.tsx": 1783,
-  "src/components/RoutineCalendarPage.tsx": 1622,
+  "src/components/RoutineCalendarPage.tsx": 1601,
   "server/config.ts": 1245,
   "src/components/ChatView.tsx": 1266,
   "server/routine-requests.ts": 1468,
-  "src/components/LocalComputerSection.tsx": 1437,
+  "src/components/LocalComputerSection.tsx": 1429,
   "src/components/CursorAvatar.tsx": 1324,
   "server/skills.ts": 1379,
   "server/composio.ts": 1038,
@@ -41,9 +41,9 @@ const LINES: Record<string, number> = {
   "server/plan-usage.ts": 1045,
   "server/container-computer.ts": 1175,
   "src/components/ModelPicker.tsx": 1050,
-  "src/components/PhoneSetupFlow.tsx": 1088,
+  "src/components/PhoneSetupFlow.tsx": 1081,
   "server/cli.ts": 1054,
-  "src/components/AttachmentPreview.tsx": 1034,
+  "src/components/AttachmentPreview.tsx": 1021,
   "server/meetings/meetbot.ts": 1047,
   "electron/data-dir-lease.node-test.mjs": 846, // the data-folder lease's own tests: many platform cases (Windows probes in data-dir-lease-windows.node-test.mjs)
 };
