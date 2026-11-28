@@ -1,3 +1,4 @@
+import { HELP_PAGE_URL } from "../../shared/help-page";
 import { hintSeen, hintSeenPatch, type OnboardingStatus } from "@/lib/onboarding";
 
 /** "MausBot is better with your team": every person sees it once, on every surface but a branded build or an organization's
@@ -17,7 +18,7 @@ export const STAR_NOTICE = "github-star-dismissed";
 /** Bots on this computer and on another place of the person's (two-places.ts): dismissed per place, by main. */
 export const TWO_PLACES_NOTICE = "two-places";
 export const PRODUCT_HUNT_NOTICE = "product-hunt-launch-2026-10";
-export const PRODUCT_HUNT_URL = "https://www.producthunt.com/products/mausbot";
+export const PRODUCT_HUNT_URL = HELP_PAGE_URL;
 export const PRODUCT_HUNT_UNTIL = Date.UTC(2026, 10, 1);
 export const BOAT_OFFER_NOTICE = "boat-credit-2026-11";
 /** The Move from Grok Bot popup: each person sees it once, first of all, after their welcome. */

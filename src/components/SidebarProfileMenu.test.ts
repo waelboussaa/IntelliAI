@@ -195,13 +195,13 @@ describe("updateNoteworthy", () => {
 });
 
 describe("outward links", () => {
-  it("sends Help Center to the docs the website also links to", () => {
+  it("sends Help Center to the help page", () => {
     expect(HELP_CENTER_URL).toBe(DOCS_URL);
-    expect(DOCS_URL).toBe("https://github.com/waelboussaa/IntelliAI/tree/main/docs");
+    expect(DOCS_URL).toBe("https://getintelliai.com/help/");
   });
 
-  it("sends Send Feedback to IntelliAI's GitHub issues", () => {
-    expect(FEEDBACK_URL).toBe("https://github.com/waelboussaa/IntelliAI/issues/new/choose");
+  it("sends Send Feedback to an email draft", () => {
+    expect(FEEDBACK_URL).toBe("mailto:wael@intelliaihq.com");
   });
 });
 

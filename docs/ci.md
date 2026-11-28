@@ -1,7 +1,7 @@
 # CI
 
 IntelliAI's GitHub Actions setup: five workflows in `.github/workflows/`. They were retargeted
-from the upstream OpenMausBot project, whose CI ran on Boat VMs, a merge queue, macOS runners and
+from the upstream IntelliAI project, whose CI ran on Boat VMs, a merge queue, macOS runners and
 the upstream cloud services. IntelliAI v1 is a private, Windows-first, local-only desktop app, so
 none of those remain. `scripts/ci-workflow.test.ts` checks the rules below on every run.
 

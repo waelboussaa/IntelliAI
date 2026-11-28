@@ -2,7 +2,7 @@ import { HEADLESS_VERBS } from "./headless/args.ts";
 
 export { HEADLESS_VERBS as HEADLESS_VERB_NAMES };
 
-/** Where a command line goes: the OpenMausBot account (`account login|logout|status`, and `login --email` or `--relay`
+/** Where a command line goes: the IntelliAI account (`account login|logout|status`, and `login --email` or `--relay`
  * as before) and the other classic commands to cli.ts, the headless verbs to headless/main.ts. */
 export function routeCli(argv: readonly string[]): { headless: boolean; argv: string[] } {
   if (argv[0] === "account") return { headless: false, argv: ["login", "logout", "status"].includes(argv[1] ?? "") ? argv.slice(1) : ["--help"] };
@@ -39,7 +39,7 @@ export const HEADLESS_USAGE = `Drive a running workspace (scripts, CI, other age
   progress goes to stderr (--quiet drops it). Exit: 0 done, 1 failed, 2 usage, 4 needs login, 5 not allowed,
   6 busy, 7 not found. intelliai help VERB for the details.`;
 
-/** The usage text, its commands written the way this CLI was started (`npx openmausbot …`, or `intelliai …`). */
+/** The usage text, its commands written the way this CLI was started (`intelliai …`, `pnpm omb …` or the Docker form). */
 export function usage(prefix = "intelliai"): string {
   return USAGE.split("\n").map((line) => line.replace(/^(\s+)intelliai(?= )/, `$1${prefix}`)).join("\n");
 }
@@ -132,6 +132,6 @@ Ways in (pick one; --lan can join any):
 
 ${HEADLESS_USAGE}
 
-Install once with \`npm install -g openmausbot\`, then type \`intelliai\` (\`openmausbot\` works too).
-Or run without a global install: \`npx openmausbot\`. Node 24+ is required.
+The \`intelliai\` command comes with IntelliAI (the desktop app, the Docker image, or \`pnpm omb\` in a checkout).
+Node 24+ is required.
 `;

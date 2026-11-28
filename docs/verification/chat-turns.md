@@ -100,7 +100,7 @@ mounted. Repeat through a channel — the room path resolves its surface
 separately — and mention a second Auto bot in the same room as the control.
 
 Proving the browser server's own absence from `mcpConfig` needs a fixture with
-a real browser engine; see [Live browser and profiles](browser-live.md). The
+a real browser engine; see Live browser and profiles. The
 dump above proves what the model was told, not what a native browser would do.
 
 ### Last exercised
@@ -214,7 +214,7 @@ The fixture prints its server log and a retained `.log.json` evidence path with
 the exact control commands, wait results, and bounded transcripts. Its temporary
 home is removed after the test.
 
-See the [Threads renderer recipe](threads.md) for the real sidebar, composer,
+See the Threads renderer recipe for the real sidebar, composer,
 optional folders, and group-history navigation checks.
 
 ## CLI Stop regression
@@ -280,7 +280,7 @@ question stayed unanswered for 30 s and the test failed.
 pnpm exec vitest run server/cloud-team-asker-owns.e2e.test.ts server/host/run-owner.test.ts src/components/SharedQueueLine.test.ts
 ```
 
-On a Team Cloud, whoever asked owns the run ([team-cloud.md](../team-cloud.md#whoever-asked-owns-the-run)). The
+On a Team Cloud, whoever asked owns the run (team-cloud.md). The
 e2e test pairs an Owner and three members, holds Priya's request in the same scripted CI poll, and checks with
 `OMB_PERSON_FIRST_MS=1500`: Tom's line is queued (never steered, never cut short to be answered first) and runs after
 hers as his own turn; everyone sees the waiting lines with their writers, in order; only a line's writer removes it

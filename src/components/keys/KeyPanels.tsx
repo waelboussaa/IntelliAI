@@ -1,3 +1,4 @@
+import { HELP_PAGE_URL } from "@/lib/app-links";
 import { useEffect, useRef, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { api, useStore, type ConfigStatus } from "@/state/store";
@@ -169,7 +170,7 @@ export function VpsConnection() {
     <div className="flex flex-col gap-2">
       <p className="text-[12px] leading-4 text-ink-secondary">
         {t("keys.vps.descBefore")}
-        <a href="https://github.com/waelboussaa/IntelliAI/blob/main/docs/byo-vps.md" target="_blank" rel="noopener noreferrer" className="text-accent-text hover:underline">
+        <a href={HELP_PAGE_URL} target="_blank" rel="noopener noreferrer" className="text-accent-text hover:underline">
           {t("keys.vps.descLink")}
         </a>
         {t("keys.vps.descAfter")}

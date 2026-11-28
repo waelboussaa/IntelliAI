@@ -3,6 +3,8 @@
 // a flat model list with CLI floors and prices in place of capability profiles and adapter schemas.
 //
 // To add a model: edit model-manifest.json, bump `updatedAt`, open a PR. `scripts/check-model-manifest.mjs` runs in CI.
+// Installed apps pick it up from the bundled copy in the next release, or sooner from a `model-manifest.json` asset on
+// IntelliAI's latest GitHub release (MODEL_MANIFEST_URL in manifest.ts).
 import { z } from "zod";
 
 // Claude Code's `[1m]` suffix selects a model's 1M-token context.

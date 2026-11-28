@@ -24,7 +24,7 @@ describe("openmausbot service", () => {
     expect(serviceServeArgs({ port: 1, dataDir: "/d", publicUrl: "https://maus.example.com", lan: true })).toEqual(["--port", "1", "--data-dir", "/d", "--public-url", "https://maus.example.com", "--lan"]);
   });
 
-  it("writes the unit next to the data and prints how to install it; under npx, runs a copy kept beside the data", () => {
+  it("writes the unit next to the data and prints how to install it; under npx, refuses and never installs from npm", () => {
     const code = runServiceCommand({ action: "install", dataDir: dir, port: 8799, domain: "maus.example.com", script: "/usr/lib/node_modules/openmausbot/cli.js", node: "/usr/bin/node", platform: "linux", home: "/home/maus", user: "maus" }, io);
     expect(code).toBe(0);
     const unit = readFileSync(join(dir, "openmausbot.service"), "utf8");
@@ -35,18 +35,10 @@ describe("openmausbot service", () => {
 
     out.length = 0;
     const npx = { action: "install" as const, dataDir: join(dir, "x"), port: 8799, publicUrl: "https://maus.example.com", script: "/home/maus/.npm/_npx/deadbeef/node_modules/openmausbot/dist-server/openmausbot.js", node: "/usr/bin/node", platform: "linux" as const, home: "/home/maus", user: "maus" };
-    const installs: string[] = [];
-    expect(runServiceCommand({ ...npx, installCopy: (prefix) => { installs.push(prefix); return false; } }, io)).toBe(1);
-    expect(err.join("\n")).toContain(`npm install --prefix ${join(dir, "x", "app", "latest")} openmausbot@latest`);
+    expect(runServiceCommand(npx, io)).toBe(1);
+    expect(err.join(" ")).toContain("Run the service install from a lasting copy of IntelliAI");
+    expect(err.join(" ")).not.toMatch(/npm install|openmausbot@/);
     expect(existsSync(join(dir, "x", "openmausbot.service"))).toBe(false);
-    expect(runServiceCommand({ ...npx, installCopy: (prefix) => { installs.push(prefix); return true; }, exists: () => true }, io)).toBe(0);
-    const pinned = readFileSync(join(dir, "x", "openmausbot.service"), "utf8");
-    const script = join(dir, "x", "app", "latest", "node_modules", "openmausbot", "dist-server", "openmausbot.js");
-    expect(pinned).toContain(`ExecStart=/usr/bin/node ${/[\s"\\]/.test(script) ? `"${script.replace(/[\\"]/g, "\\$&")}"` : script} serve`);
-    expect(pinned).toContain("--public-url https://maus.example.com");
-    expect(pinned).not.toContain("--no-pair");
-    expect(pinned).toContain('Environment="OMB_CLI_PREFIX=npx openmausbot"');
-    expect(installs).toEqual([join(dir, "x", "app", "latest"), join(dir, "x", "app", "latest")]);
   });
 
   it("writes a launchd agent on macOS and explains uninstall on both", () => {
@@ -86,7 +78,7 @@ describe("openmausbot service", () => {
     expect(out.join("\n")).toContain("systemctl --user disable --now openmausbot-sentinel.timer");
 
     // Windows gets a schtasks line, with the platform's own folder as --out
-    expect(runServiceCommand({ ...base, sentinelOut: undefined, platform: "win32", dataDir: "C:\\Users\\maus\\.openmausbot", home: "C:\\Users\\maus", env: {} }, io)).toBe(1);
+    expect(runServiceCommand({ ...base, sentinelOut: undefined, platform: "win32", dataDir: "C:\\Users\\maus\\.intelliai", home: "C:\\Users\\maus", env: {} }, io)).toBe(1);
     expect(err.join("\n")).toContain('schtasks /Create /SC MINUTE /MO 2 /TN "IntelliAI Sentinel" /TR "\\"/usr/bin/node\\" \\"/usr/lib/node_modules/openmausbot/cli.js\\" \\"sentinel\\"');
     expect(err.join("\n")).toContain("\\\"--out\\\" \\\"C:\\Users\\maus\\AppData\\Local\\openmausbot-sentinel\\\"");
   });

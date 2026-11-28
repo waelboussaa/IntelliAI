@@ -1,4 +1,4 @@
-name: ${COMPOSE_PROJECT_NAME:-openmausbot}
+name: ${COMPOSE_PROJECT_NAME:-intelliai}
 services:
   omb:
     # Collects exited browser processes; Chrome's shared memory as on the
@@ -8,9 +8,9 @@ services:
     build:
       context: ./deploy/local
       args:
-        BASE_IMAGE: ${OMB_BASE_IMAGE:-ghcr.io/milind-soni/openmausbot:latest}
+        BASE_IMAGE: ${OMB_BASE_IMAGE:-ghcr.io/waelboussaa/intelliai:latest}
         ENGINES: ${ENGINES-@anthropic-ai/claude-code @openai/codex}
-    image: ${OMB_LOCAL_IMAGE:-openmausbot-local:latest}
+    image: ${OMB_LOCAL_IMAGE:-intelliai-local:latest}
     restart: unless-stopped
     volumes:
       - data:/data
@@ -24,11 +24,11 @@ services:
       OMB_TUNNEL_SOCKET: /run/openmausbot/http.sock
       OMB_WEBHOOK_SOCKET: /run/openmausbot/hooks.sock
       # The name the desktop app shows for this server (a container's own hostname is a random id).
-      OMB_SERVER_NAME: ${OMB_SERVER_NAME:-mausbot-docker}
+      OMB_SERVER_NAME: ${OMB_SERVER_NAME:-intelliai-docker}
       OMB_PUBLIC_URL: ${OMB_PUBLIC_URL:-http://localhost:${OMB_HTTP_PORT:-8080}}
       OMB_WEBHOOK_PUBLIC_URL: ${OMB_WEBHOOK_PUBLIC_URL:-${OMB_PUBLIC_URL:-http://localhost:${OMB_HTTP_PORT:-8080}}}
-      # "1": phones pair by QR through MausBot Relay (docs/phone-relay-server.md). Sign the
-      # container in once first: docker compose exec omb openmausbot login --relay
+      # "1": phones pair by QR through IntelliAI Relay (docs/phone-relay-server.md). Sign the
+      # container in once first: docker compose exec omb intelliai login --relay
       OMB_PHONE_RELAY: ${OMB_PHONE_RELAY:-}
     healthcheck:
       test:
@@ -77,7 +77,7 @@ services:
 volumes:
   data:
     external: ${OMB_DATA_EXTERNAL:-false}
-    name: ${OMB_DATA_VOLUME:-${COMPOSE_PROJECT_NAME:-openmausbot}_data}
+    name: ${OMB_DATA_VOLUME:-${COMPOSE_PROJECT_NAME:-intelliai}_data}
   # The two sockets: in memory, made afresh by the server at each start. Not under /data, which every bot's sandbox
   # sees; the sandbox has its own /run.
   edge:

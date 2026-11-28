@@ -71,11 +71,20 @@ it("the update note shows only for a server behind this app, with the command th
   expect(notes[0]!.textContent).toContain("Copy update command");
   await click(buttonIn(notes[0]!, "Hide this note"));
   expect(host.querySelector("[data-server-behind]")).toBeNull();
-  expect(updateCommand("docker", "0.1.147")).toBe("git pull && ./update.sh");
-  expect(updateCommand("npx", "0.1.147")).toBe("npx openmausbot@0.1.147 serve");
-  expect(updateCommand(null, "0.1.147")).toBe("npx openmausbot@0.1.147 serve");
-  expect(updateCommand("global", "0.1.147")).toBe("npm install -g openmausbot@0.1.147");
-  expect(updateCommand("podman-service", "0.1.147")).toBe("~/.local/share/openmausbot/update.sh");
+  expect(updateCommand("docker")).toBe("git pull && ./update.sh");
+  expect(updateCommand("podman-service")).toBe("~/.local/share/openmausbot/update.sh");
+  expect(updateCommand("source")).toBe("git pull && pnpm install");
+  // IntelliAI is not on npm: an npm, npx or unnamed install gets no command, never an npm line for someone else's package.
+  for (const install of ["npx", "global", null] as const) expect(updateCommand(install), String(install)).toBeNull();
+});
+
+it("a server installed with npx, behind this app, gets the help page instead of a command to copy", async () => {
+  statuses = [{ id: "mac", state: "connected", since: 0, version: "0.1.140", behind: true, install: "npx" }];
+  await mount();
+  const note = host.querySelector("[data-server-behind]")!;
+  expect(note.textContent).not.toContain("Copy update command");
+  expect(note.querySelector("[data-server-update-readme]")?.getAttribute("href")).toBe("https://getintelliai.com/help/");
+  expect(note.textContent).not.toMatch(/npm|npx/);
 });
 
 it("Pair again opens the Connect sheet with the address locked and the code field ready; Remove only asks main", async () => {

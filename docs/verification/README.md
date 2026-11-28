@@ -1,7 +1,7 @@
-# Verifying OpenMausBot
+# Verifying IntelliAI
 
-OpenMausBot has one development control surface: `pnpm control:omb`. It runs
-the published `openmausbot` verbs (docs/headless-cli.md), which call the MCP
+IntelliAI has one development control surface: `pnpm control:omb`. It runs
+the published `intelliai` verbs (docs/headless-cli.md), which call the MCP
 tools in `scripts/mcp-server.ts`, so verification uses the same URL
 validation, task pinning, bounded transcripts, wait states, and redaction as
 external MCP clients and scripts.
@@ -20,7 +20,7 @@ it receives Ctrl-C and can stop its child before removing the temporary data.
 It gives the child a temporary data directory and home, chooses a free
 harness/webhook port pair, installs only the repository's fake engine, prints
 the URL, PID, data directory, and persistent log path, then stays attached to
-that exact child. The parent shell and the user's OpenMausBot data are
+that exact child. The parent shell and the user's IntelliAI data are
 untouched. Only `FAKE_CLAUDE_*` variables cross from the launcher's
 environment into that child, so a recipe can script the fake engine's mode,
 replies and tool calls without writing a wrapper CLI. Live calls add one
@@ -54,51 +54,35 @@ recipe from sending messages to the user's running app by accident.
 
 Use only mapped, tested commands:
 
-- [The headless command line](headless-cli.md)
 - [Chat turns](chat-turns.md)
 - [OpenAI reply readout](openai-readout.md)
-- [Conversation context compaction](context-compaction.md)
 - [Work summaries and engine hooks](digests.md)
 - [OpenAI-compatible structured tools](openai-tools.md)
-- [Per-bot tool selection and local-model checks](tool-selection.md)
 - [OpenCode model variants through ACP](opencode-variants.md)
 - [Bot setup, model scope, and file continuity](bot-continuity.md)
 - [Reviewed Chief team setup and scoped deletion](team-setup.md)
-- [MausBot, everyone's helper](mausbot.md)
 - [Profile proposal and credential-card lifecycle](proposal-cards.md)
 - [Full Access without duplicate approvals](full-access.md)
 - [Bots changing app settings, and the guards Full access cannot skip](app-settings.md)
 - [Gmail draft creation, send approval and revision](gmail-drafts.md)
-- [Exact command allowlist UI and saved rules](command-allowlist.md)
 - [The safety floor: a never-list no grant can allow](safety-floor.md)
 - [Waiting for an occupied desktop](computer-wait.md)
-- [Chat UI, driven headlessly](chat-ui.md)
 - [Computer panel focus hand-off](computer-panel-focus.md)
 - [Taking control of a bot's computer](take-control.md)
 - [Saved steps: repeating a computer task without AI](saved-steps.md)
 - [Native dictation retention and send-to-stop](dictation.md)
-- [Proactive routines and the brief](proactive-routines.md)
-- [Waits: tell me when, with no AI while waiting](waits.md)
 - [Check-backs: a bot comes back later by itself](check-backs.md)
 - [Hand-off status: who's working on what](handoff-status.md)
 - [A new Cloud's first hour](first-hour.md)
-- [Chat widgets](widgets.md)
-- [Pages and apps in a room](room-pages.md)
 - [Published apps](published-apps.md)
-- [Included app hosting](included-hosting.md)
 - [The Inbox on every plan](inbox.md)
-- [Reactions](reactions.md)
-- [Chat widgets: prompts to try with a real bot](widget-prompts.md)
 - [Phone web app installation and safe areas](phone-web-app.md)
-- [Welcome flow and guided tour](onboarding.md)
 - [Channels](channels.md)
 - [In-chat team coordination](room-coordination.md)
 - [Question cards: a teammate's question, in its chat and the person's inbox](question-cards.md)
-- [Chief authority over additional departments](team-access.md)
 - [Engines and Doctor](engines.md)
 - [Cline engine and native loopback qualification](cline.md)
 - [Claude coordination and turn-scoped tools](claude-tool-lifecycle.md)
-- [Codex bot instructions](codex-instructions.md)
 - [Codex browser routing and native search](codex-browser-routing.md)
 - [Codex helper event isolation](codex-helpers.md)
 - [Qwen model route selection](qwen-models.md)
@@ -109,10 +93,6 @@ Use only mapped, tested commands:
 - [Preset bots](presets.md)
 - [Teams and shared instructions](teams.md)
 - [Full workspace backups](workspace-backups.md)
-- [Optional company cloud backups](company-backups.md)
-- [Organization library: the desktop channel](desktop-library.md)
-- [Fleet: many workspaces on one server](fleet.md)
-- [Workspaces screen and the fleet agent](workspaces.md)
 - [Shared-workspace trust: loopback, card answerers, decision log](shared-workspace-trust.md)
 - [Shared-workspace governance: bot visibility and admin activity](shared-workspace-governance.md)
 - [Who can see, chat with and change each team bot](team-bot-access.md)
@@ -121,7 +101,7 @@ Use only mapped, tested commands:
 - [Memory: recall, upkeep and the tidy-up](memory-layer.md)
 - [Spend cap and sell prices](spend-cap.md)
 
-`control-omb ui` ([Chat UI, driven headlessly](chat-ui.md)) drives the real
+`control-omb ui` (Chat UI, driven headlessly) drives the real
 renderer in a headless Chrome by accessible name, so composer sends, transcript
 rows, tool chips and server feature flags are provable from the command line.
 Other renderer-only behavior—Settings, sidebar drag-and-drop, the VM modal, the
@@ -129,12 +109,12 @@ built-in browser panel, and updater UI—is still not proven by the harness. Use
 the relevant Electron/package smoke test and state that limitation. Add a map
 entry only after the shared control surface can really drive it.
 
-The [switchable local environments recipe](local-environments.md) verifies
+The switchable local environments recipe verifies
 creating, switching between and recovering named local environments by hand on
 a packaged desktop install; the control surface cannot drive it, so it is not
 in the map above.
 
-The [talk shortcut recipe](talk-shortcut.md) checks hold-to-talk from any app, the
+The talk shortcut recipe checks hold-to-talk from any app, the
 reply box and the Quick asks chat by hand on a packaged side-by-side build; the
 control surface cannot drive a global shortcut or the microphone, so it is not
 in the map above.
@@ -182,14 +162,14 @@ real Settings connection component in disposable Electron windows.
 The [loading screen and tray smoke](startup-tray.md) checks the startup close
 button, hidden handoff, tray restore, and Quit in a disposable Electron profile.
 
-The [optional organization connection smoke](organization-settings.md) checks
+The optional organization connection smoke checks
 the real Settings panel and production desktop client against a synthetic
 Admin server, including cancellation, revocation and unchanged normal startup.
 
-The [personal Cloud account smoke](cloud-account.md) checks optional browser
+The personal Cloud account smoke checks optional browser
 sign-in, server-verified Pro status and sign-out in a disposable Electron profile.
 
-The [rail of Clouds](cloud-rail.md) checks the session's list of Clouds, which
+The rail of Clouds checks the session's list of Clouds, which
 pages may read the rail, opening a place by its id, hiding the rail, and buying
 another Cloud, with a loopback Admin and the real app in a disposable preview.
 
@@ -205,13 +185,13 @@ comms capability from `external-runtimes.json` against a disposable server and
 the fake engine: scope, on-demand token reads, `coordinate_bots` roots polled
 through `assignment_status`, and immediate dispatch to a free teammate.
 
-The [cloud preview fixture](cloud-preview.md) mounts the real Computer panel
+The cloud preview fixture mounts the real Computer panel
 against an isolated server for image decoding, loading, and recovery UI checks.
 
 The [VPS recovery fixtures](vps-recovery.md) reproduce preview/startup contention
 and Docker-over-SSH timeout cleanup without contacting a real server.
 
-The [live browser fixture](browser-live.md) mounts the real Browser panel with
+The live browser fixture mounts the real Browser panel with
 an explicitly selected native engine and Chrome in a disposable home, covering
 watching, takeover, input, and profile switching.
 
@@ -230,10 +210,10 @@ The [remote desktop viewer fixture](desktop-viewer.md) checks the bundled
 noVNC page, authenticated WebSocket proxy, desktop input, reconnect and logout
 against an isolated server, synthetic desktop and VPS SSH forward.
 
-The [bot settings fixture](bot-settings.md) checks profile saves, standing
+The bot settings fixture checks profile saves, standing
 instructions, history restore, skill/memory refresh, and stale-response isolation.
 
-The [hosted Slack management fixture](hosted-slack-management.md) checks the
+The hosted Slack management fixture checks the
 agent settings link to Admin: hosted-only availability, the member-readable
 route module, and stale-response isolation.
 
@@ -242,7 +222,7 @@ a channel's shared conversation, a direct message's private chat, who may ask an
 stand-in Admin takes; and the same on a My Cloud, where both are the owner's ordinary conversations. It reaches no
 Slack workspace and no real Admin.
 
-The [chat and settings polish fixture](chat-polish.md) exercises attachment
+The chat and settings polish fixture exercises attachment
 galleries, opt-in video playback, persisted tool details, and responsive settings
 through the real renderer in an isolated fake-engine workspace.
 
@@ -253,7 +233,7 @@ interaction in a disposable workspace.
 The [recent files fixture](computer-files.md) mounts the Files panel with synthetic
 digest rows and real message-scoped downloads from a disposable workspace.
 
-The [Data viewer fixture](data.md) checks real DuckDB loading, querying, export,
+The Data viewer fixture checks real DuckDB loading, querying, export,
 restart persistence, result history and the full renderer's 100,000-row grid
 in a disposable workspace with synthetic data.
 
@@ -273,7 +253,7 @@ left edge and loses its title.
 The [avatar provider fixture](avatar-providers.md) checks image-provider settings,
 keyless local generation, saved-key handling, and safe errors with a local fake API.
 
-The [independent threads fixture](threads.md) checks nested sidebar navigation,
+The independent threads fixture checks nested sidebar navigation,
 per-thread models, simultaneous direct conversations and thread-scoped Stop.
 
 The [custom ACP model fixture](custom-acp-models.md) checks native model and
@@ -293,7 +273,7 @@ steer messages from external interfaces. It also verifies bounded request
 lineage snapshots, Chief continuations and exact-execution Stop without
 interrupting a newer request.
 
-The [Live calls fixture](live-calls.md) checks the call id on spoken requests,
+The Live calls fixture checks the call id on spoken requests,
 the one "call" row a finished call leaves, its generated title and the desktop's
 record row, against the fake GPT-Live in a disposable workspace. `control-omb`
 cannot start a call, so the recipe also calls the harness's own routes. It
@@ -346,7 +326,7 @@ offline Codex CLI whose identity is synthetic and whose credential directory is 
 The [ChatGPT plan recipe](chatgpt-plan.md) checks the separate official OAuth
 flow, credential rotation, account ownership, and native Responses routing.
 
-The [mention fixture](mentions.md) checks candidate selection, composer highlighting,
+The mention fixture checks candidate selection, composer highlighting,
 sent mentions, multiline scrolling and responsive wrapping in real chat views.
 
 The [Group and Goal Local VM recipe](group-local-vm.md) checks per-speaker
@@ -371,14 +351,14 @@ and worker exports using synthetic data, with isolated backup workflow checks.
 The [Japanese desktop font recipe](japanese-desktop.md) checks real Firefox and
 XFCE glyph rendering in disposable managed desktops, including fresh recreation.
 
-The optional [Podman full-stack acceptance recipe](podman-self-hosting.md)
+The optional Podman full-stack acceptance recipe
 checks the Compose deployment with a fresh home, fake engine, and two desktops.
 It includes workspace ownership, persistence, and proxy authentication checks.
 
 The [Podman Firefox sandbox recipe](podman-firefox.md) checks the capability set a
 managed desktop keeps so Firefox can start, with before/after acceptance evidence.
 
-The [Hetzner launch record](hetzner-launch-2026-09-07.md) is a dated self-hosting
+The Hetzner launch record is a dated self-hosting
 run on a disposable VPS: what passed, what was corrected, and what it does not prove.
 
 Keep the JSON from `wait` and `messages`, the exact command sequence, and the

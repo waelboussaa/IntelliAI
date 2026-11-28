@@ -19,7 +19,7 @@ const HOST = "omb-t-0123456789ab.fly.dev";
 const MACHINE_ID = "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93";
 const secret = randomBytes(32).toString("base64url");
 const home = mkdtempSync(join(tmpdir(), "omb-cloud-sharing-"));
-const dataDir = join(home, ".openmausbot");
+const dataDir = join(home, ".intelliai");
 const dump = join(home, "claude.json");
 let base = "";
 let port = 0;
@@ -152,7 +152,8 @@ await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-cl
   // 1. The owner's Cloud, used by nobody else.
   await boot(true);
   let owner = await ownersDevice();
-  const bot = (await api("POST", "/api/bots", { token: owner, body: { name: "Brief", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } } })).body.bot;
+  // On Full access, the level the owner's own turn must run at: a new bot starts at Ask.
+  const bot = (await api("POST", "/api/bots", { token: owner, body: { name: "Brief", settings: { approvalMode: "full" }, modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } } })).body.bot;
   await shutdown();
   expect(record()).toMatchObject({ peopleChecked: true });
 

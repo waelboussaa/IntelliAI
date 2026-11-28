@@ -69,7 +69,7 @@ describe("the process-room record", () => {
     const zombies = [row(1, 0, "node"), ...Array.from({ length: 25 }, (_, index) => row(500 + index, 1, "sleep", 1, "Z"))];
     for (let sample = 0; sample < 3; sample++) health.sample(zombies, classifyProcesses(zombies, 1, true));
     expect(said.map(([kind]) => kind)).toEqual(["processes:near", "processes:zombies"]);
-    expect(said[0]![1]).toBe('this server runs 420 processes and threads of the 512 its container allows (25 of them zombies). Past the limit nothing new can start; turns wait for room before that. See docs/self-hosting.md, "Running on a container platform".');
+    expect(said[0]![1]).toBe('this server runs 420 processes and threads of the 512 its container allows (25 of them zombies). Past the limit nothing new can start; turns wait for room before that. See deploy/local/README.md.');
     expect(said[1]![1]).toContain("25 exited processes are waiting to be collected and nothing collects them");
     expect(health.startLine()).toBe("processes: process 1 is this app, with no init; limits: processes and threads 512, memory none, ulimit -u unlimited, /dev/shm 64 MB");
     const calm = createProcessHealth({ platform: "linux", limits: () => limits({ pidsCurrent: 100 }), memoryLimitBytes: () => null, fds: () => 30, turns: () => quiet, counts: () => none,
@@ -84,7 +84,7 @@ describe("the process-room record", () => {
     expect(memory).toEqual([]);
     used = 3_500 * 1024 * 1024;
     for (let sample = 0; sample < 3; sample++) tight.sample(rows(), classifyProcesses(rows(), SERVER, true));
-    expect(memory).toEqual([["processes:memory", 'this server uses 3500 MB of the 4096 MB its container allows. Past the limit the kernel stops an engine; turns wait for room before that. See docs/self-hosting.md, "Running on a container platform".']]);
+    expect(memory).toEqual([["processes:memory", 'this server uses 3500 MB of the 4096 MB its container allows. Past the limit the kernel stops an engine; turns wait for room before that. See deploy/local/README.md.']]);
   });
 
   it("carries numbers and fixed words only: no executable's name, path, argument, bot or engine name a person chose", () => {

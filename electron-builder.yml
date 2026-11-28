@@ -58,7 +58,7 @@ extraResources:
   - from: NOTICE
     to: licenses/OpenMausBot-NOTICE.txt
   # cloudflared is distributed under Apache-2.0 as a separate executable.
-  # OpenMausBot itself uses the same full license text; ship another named
+  # IntelliAI itself uses the same full license text; ship another named
   # copy so the third-party executable's terms remain unambiguous.
   - from: LICENSE
     to: licenses/cloudflared-LICENSE.txt
@@ -190,6 +190,13 @@ win:
   # build writes publisherName into app-update.yml, and from then on installed apps accept only updates signed by that
   # publisher: never go back to unsigned, and keep the certificate subject stable.
 
+appx:
+  displayName: IntelliAI
+  applicationId: IntelliAI
+  backgroundColor: "#FE6103"
+  languages: [en-US, ar, fr]
+  artifactName: IntelliAI-${version}-store.${ext}
+
 nsis:
   oneClick: true
   perMachine: false
@@ -209,7 +216,7 @@ linux:
   # lone 1024px PNG is not indexed by GNOME's hicolor theme on Ubuntu 24.04.
   icon: build/icon.svg
   category: Utility
-  executableName: openmausbot
+  executableName: intelliai
   synopsis: Your own team of AI bots, in a chat app
   description: A local-first chat app for running a team of AI agents.
   maintainer: IntelliAI
@@ -226,8 +233,8 @@ linux:
       to: browser-engine
     - from: dist-native/duckdb/linux-x64/node_modules
       to: duckdb/node_modules
-    - from: build/linux-openmausbot-browser.apparmor
-      to: openmausbot-browser.apparmor
+    - from: build/linux-intelliai-browser.apparmor
+      to: intelliai-browser.apparmor
   desktop:
     entry:
       Name: IntelliAI
@@ -237,9 +244,10 @@ linux:
 deb:
   packageCategory: utils
   priority: optional
-  # Add the narrow browser policy's parser without replacing Electron's
-  # default shared-library dependencies.
-  fpm: ["--depends", "apparmor"]
+  # Add to Electron's default shared-library dependencies, never replace them: the narrow browser policy's
+  # parser, and ALSA, which the app and the bundled headless Chrome link but electron-builder does not list (a minimal
+  # Ubuntu 24.04 failed to start with "libasound.so.2: cannot open shared object file"). 24.04 renamed it libasound2t64.
+  fpm: ["--depends", "apparmor", "--depends", "libasound2t64 | libasound2"]
   # dpkg can preserve legacy directory modes during an upgrade. This
   # idempotent hook repairs only the exact package-owned CUA path.
   afterInstall: build/linux-after-install.sh

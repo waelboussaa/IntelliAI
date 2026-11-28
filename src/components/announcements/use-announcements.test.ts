@@ -1,11 +1,16 @@
 // @vitest-environment happy-dom
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { EMPTY_ONBOARDING } from "@/lib/onboarding";
-import { TEAMS_NOTICE } from "@/lib/notices";
+import { MODELGO_OFFER_NOTICE, TEAMS_NOTICE } from "@/lib/notices";
 
 const f = vi.hoisted(() => ({ state: {} as Record<string, unknown>, dispatch: vi.fn(), session: {} as Record<string, unknown>, cards: [] as unknown[] }));
+const edition = vi.hoisted(() => ({ localOnly: true }));
+vi.mock("../../../shared/edition", async (original) => {
+  const actual = await original<typeof import("../../../shared/edition")>();
+  return { ...actual, get LOCAL_ONLY() { return edition.localOnly; } };
+});
 vi.mock("@/state/store", () => ({
   useStore: () => ({ state: f.state, dispatch: f.dispatch }),
   api: vi.fn(async (path: string, init?: RequestInit) => {
@@ -78,4 +83,19 @@ it("a Team Cloud's member: Teams is theirs, the dot too, and clearing it writes 
   expect(vi.mocked(api).mock.calls.some(([path]) => path === "/api/me/welcome")).toBe(true);
   expect(vi.mocked(api).mock.calls.some(([path, init]) => path === "/api/config" && (init as RequestInit | undefined)?.method === "PUT"), "never the team's record").toBe(false);
   expect(found.unread).toBe(false);
+});
+
+it("the local-only edition lists no sponsor: neither ModelGo's entry nor a sponsor's card; product and tip cards stay", async () => {
+  const card = (id: string, kind: string) => ({ id, kind, label: "New", title: `Title of ${id}`, body: "Body.", starts: "2026-11-12T00:00:00Z", ends: "2026-12-12T00:00:00Z",
+    primary: { label: "Open", action: { open_url: "https://example.com/" } } });
+  f.cards = [card("sponsor-one", "sponsor"), card("product-news", "product"), card("keys-tip", "tip")];
+  const listed = async () => { await mount(); return found.items.map(item => item.id); };
+  const here = await listed();
+  expect(here).toEqual(expect.arrayContaining(["product-news", "keys-tip"]));
+  expect(here).not.toContain("sponsor-one");
+  expect(here).not.toContain(MODELGO_OFFER_NOTICE);
+  await act(async () => root?.unmount());
+  edition.localOnly = false;
+  onTestFinished(() => { edition.localOnly = true; });
+  expect(await listed(), "the full edition").toEqual(expect.arrayContaining(["sponsor-one", MODELGO_OFFER_NOTICE]));
 });

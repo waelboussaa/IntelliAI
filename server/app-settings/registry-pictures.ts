@@ -25,7 +25,7 @@ export function pictureEntries(deps: Pick<RegistryDeps, "bots" | "patchBot" | "c
   const ownPicture = () => deps.cfg().profile?.avatarUrl ?? "";
   return [
     writable({
-      id: "bots.picture", label: "Bot picture", where: "bot-settings", fromFile: true,
+      id: "bots.picture", label: "Bot picture", where: "bot-settings", fromFile: true, reaches: ({ botId }: BotPicture) => [botId],
       help: "A bot's own picture, shown instead of its mascot face wherever the bot appears. Use a picture file you have: one you made or downloaded, or one the person sent in this conversation.",
       synonyms: ["picture", "avatar", "photo", "image", "profile picture", "icon", "face", "pfp", "bot picture"],
       value: withoutKeys(z.object({ botId: z.string().regex(/^[\w-]{1,120}$/), path }).strict()),

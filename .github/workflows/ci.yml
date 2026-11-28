@@ -1,4 +1,4 @@
-# IntelliAI CI. Retargeted from the upstream OpenMausBot workflow for a private, Windows-first, local-only v1 (docs/ci.md):
+# IntelliAI CI. Retargeted from the upstream IntelliAI workflow for a private, Windows-first, local-only v1 (docs/ci.md):
 # no Boat VMs, no merge queue, no macOS or Linux packaging, no upstream cloud services (control plane, relay, Composio
 # broker deploy) and no repository secrets. The jobs and the vitest shard counts are fixed here instead of picked by a
 # script; scripts/ci-matrix.mjs holds the shard counts and scripts/ci-workflow.test.ts checks the two agree.

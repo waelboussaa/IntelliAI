@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -30,8 +29,6 @@ export interface ServiceInstallInput {
   hasSentinel?: (script: string) => boolean;
   script: string;
   node: string;
-  /** Under npx: installs `openmausbot@version` into `prefix` and resolves whether npm succeeded. */
-  installCopy?: (prefix: string, version: string) => boolean;
   platform?: NodeJS.Platform;
   home?: string;
   user?: string;
@@ -70,11 +67,10 @@ export function runServiceCommand(input: ServiceInstallInput, io: ServiceIo): nu
     for (const line of plan.deactivate) io.log(`  ${line}`);
     return 0;
   }
-  let script = input.script;
+  const script = input.script;
   if (unstableInstallWarning(script)) {
-    const pinned = pinnedCopy(input, io);
-    if (!pinned) return 1;
-    script = pinned;
+    refuseNpxCopy(input, io);
+    return 1;
   }
   const spec = {
     node: input.node,
@@ -85,7 +81,6 @@ export function runServiceCommand(input: ServiceInstallInput, io: ServiceIo): nu
     home,
     bindsLowPorts: Boolean(input.domain),
     ...(input.label ? { label: input.label } : {}),
-    ...(script !== input.script ? { cliPrefix: "npx openmausbot" } : {}),
   };
   const rendered = platform === "darwin" ? launchdPlist(spec) : systemdUnit(spec);
   mkdirSync(input.dataDir, { recursive: true, mode: 0o700 });
@@ -101,28 +96,16 @@ export function runServiceCommand(input: ServiceInstallInput, io: ServiceIo): nu
   return 0;
 }
 
-/** npm prunes its npx cache, so a service runs a copy of this exact version kept beside the data instead. */
-function pinnedCopy(input: ServiceInstallInput, io: ServiceIo): string | null {
+/** npm prunes its npx cache, so a service must run from a lasting copy. IntelliAI is not published on npm, and
+ * "openmausbot" there is the upstream project's: never install a copy from it, only say where a lasting one comes from. */
+function refuseNpxCopy(input: ServiceInstallInput, io: ServiceIo): void {
   let version: string | undefined;
   try {
     version = JSON.parse(readFileSync(join(dirname(input.script), "..", "package.json"), "utf8")).version;
   } catch {
     version = undefined;
   }
-  const prefix = join(input.dataDir, "app", version ?? "latest");
-  const command = `npm install --prefix ${prefix} openmausbot@${version ?? "latest"}`;
-  io.log(`this run comes from npx's cache, which npm prunes: installing openmausbot ${version ?? ""} into ${prefix} for the service`.replace("  ", " "));
-  const installed = (input.installCopy ?? installWithNpm)(prefix, version ?? "latest");
-  const script = join(prefix, "node_modules", "openmausbot", "dist-server", "openmausbot.js");
-  if (installed && (input.exists ?? existsSync)(script)) return script;
-  io.error(`could not install that copy. Run this, then the same service install command again from it:\n  ${command}\n  node ${script} service install …`);
-  return null;
-}
-
-function installWithNpm(prefix: string, version: string): boolean {
-  mkdirSync(prefix, { recursive: true, mode: 0o700 });
-  const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-  return spawnSync(npm, ["install", "--prefix", prefix, `openmausbot@${version}`, "--no-audit", "--no-fund"], { stdio: "inherit" }).status === 0;
+  io.error(`this run comes from npx's cache, which npm prunes. Run the service install from a lasting copy of IntelliAI instead (the desktop app, the Docker image or a checkout); version ${version ?? "unknown"}.`);
 }
 
 function bundleHasSentinel(script: string): boolean {

@@ -34,8 +34,8 @@ upstream issue #109.
 
 Choose one Ubuntu 24.04 x86_64 package from the latest release:
 
-- [Debian package (`IntelliAI-amd64.deb`)](https://github.com/waelboussaa/IntelliAI/releases/latest/download/OpenMausBot-amd64.deb) — recommended; APT installs its desktop dependencies and configures the bundled bot browser's sandbox.
-- [Portable AppImage (`IntelliAI.AppImage`)](https://github.com/waelboussaa/IntelliAI/releases/latest/download/OpenMausBot.AppImage) — does not install system files.
+- [Debian package (`IntelliAI-amd64.deb`)](https://github.com/waelboussaa/IntelliAI/releases/latest/download/IntelliAI-amd64.deb) — recommended; APT installs its desktop dependencies and configures the bundled bot browser's sandbox.
+- [Portable AppImage (`IntelliAI.AppImage`)](https://github.com/waelboussaa/IntelliAI/releases/latest/download/IntelliAI.AppImage) — does not install system files.
 - [SHA-256 checksums](https://github.com/waelboussaa/IntelliAI/releases/latest/download/SHA256SUMS-ubuntu-x64.txt)
 
 Versioned packages and previous releases remain available on the
@@ -59,8 +59,8 @@ pnpm package:linux
 
 The build creates:
 
-- `release/OpenMausBot-<version>-amd64.deb`
-- `release/OpenMausBot-<version>-x86_64.AppImage`
+- `release/IntelliAI-<version>-amd64.deb`
+- `release/IntelliAI-<version>-x86_64.AppImage`
 
 The AppImage uses a static runtime and does not require the legacy `libfuse2` package.
 
@@ -69,20 +69,22 @@ The AppImage uses a static runtime and does not require the legacy `libfuse2` pa
 Install a downloaded Debian package with APT so its desktop dependencies are resolved:
 
 ```sh
-sudo apt install ./OpenMausBot-amd64.deb
+sudo apt install ./IntelliAI-amd64.deb
 ```
 
-Then open **IntelliAI** from the GNOME application launcher. To remove it:
+Then open **IntelliAI** from the GNOME application launcher, or run `intelliai` in a terminal: the package
+adds that command to `/usr/bin` (through `update-alternatives`) and never replaces another program's `intelliai`.
+To remove it:
 
 ```sh
-sudo apt remove openmausbot
+sudo apt remove intelliai
 ```
 
 The portable AppImage does not install system files:
 
 ```sh
-chmod +x release/OpenMausBot-*-x86_64.AppImage
-./release/OpenMausBot-*-x86_64.AppImage
+chmod +x release/IntelliAI-*-x86_64.AppImage
+./release/IntelliAI-*-x86_64.AppImage
 ```
 
 For a downloaded release AppImage, use `IntelliAI.AppImage` in place of the versioned path above.
@@ -98,10 +100,10 @@ profile; whether a pacman upgrade re-applies the install steps has not been veri
 
 ```sh
 pnpm package:arch
-sudo pacman -U release/OpenMausBot-<version>-x64.pacman
+sudo pacman -U release/IntelliAI-<version>-x64.pacman
 ```
 
-Replace `<version>` with the built version (for example, `0.1.149`). Then launch `openmausbot` from the application launcher or command line.
+Replace `<version>` with the built version (for example, `0.1.149`). Then launch `intelliai` from the application launcher or command line.
 
 #### Portable AppImage
 A minimal Arch install lacks the FUSE helper and some desktop libraries the AppImage needs, so install them first:
@@ -109,7 +111,7 @@ A minimal Arch install lacks the FUSE helper and some desktop libraries the AppI
 ```sh
 sudo pacman -S --needed fuse3 gtk3 nss alsa-lib libcups mesa
 chmod +x IntelliAI.AppImage
-./OpenMausBot.AppImage
+./IntelliAI.AppImage
 ```
 
 A full desktop install (for example EndeavourOS with KDE or GNOME) usually has all of these already, and
@@ -143,7 +145,13 @@ user namespaces, its bundled browser can still report `No usable sandbox`. Insta
 do not add `--no-sandbox`, disable AppArmor globally, or allowlist arbitrary executables under your home
 directory. See [Chromium's explanation of the Ubuntu restriction](https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md).
 
-Application data remains local in `~/.openmausbot`. Electron browser data and window state use the normal XDG
+Known network call (not upstream, not analytics): a QA run on Ubuntu 24.04 saw two requests to
+`redirector.gvt1.com`, Google's download redirector that Chromium's component updater uses. It comes from the
+Chromium inside the app or the bundled browser, not from IntelliAI's code, and carries no IntelliAI data. It is not
+switched off yet: which process makes it is still to be measured before adding a flag such as
+`--disable-component-update`.
+
+Application data remains local in `~/.intelliai` (older installs: `~/.openmausbot`). Electron browser data and window state use the normal XDG
 configuration directory (`~/.config/openmausbot` unless the environment overrides it).
 
 ## Develop the desktop shell
@@ -160,7 +168,7 @@ For a package-shaped build without creating `.deb` or AppImage artifacts:
 
 ```sh
 pnpm package:linux:dir
-./release/linux-unpacked/openmausbot
+./release/linux-unpacked/intelliai
 ```
 
 ## Agent CLI discovery
@@ -181,7 +189,7 @@ It also probes the login shell in the background. If a CLI still is not detected
 path before launching the app from a terminal and verify it there:
 
 ```sh
-OMB_EXTRA_PATH=/your/custom/bin ./release/OpenMausBot-*-x86_64.AppImage
+OMB_EXTRA_PATH=/your/custom/bin ./release/IntelliAI-*-x86_64.AppImage
 ```
 
 Restart IntelliAI after installing or signing in to a CLI.
@@ -323,7 +331,7 @@ pnpm smoke:linux-package
 The verifier checks `.deb` metadata, desktop identity, the exact dormant Cua resource tree and provenance,
 SquashFS/DEB directory modes, runtime path policy, and matching binary hashes across all artifacts. The local smoke
 launches the unpacked app and AppImage without `--no-sandbox`; CI first reproduces a `0.1.7` in-place DEB upgrade and
-then runs the same smoke against `/opt/OpenMausBot/openmausbot`. These lanes prove the embedded server and UI are
+then runs the same smoke against `/opt/IntelliAI/intelliai`. These lanes prove the embedded server and UI are
 usable while an optional Composio broker stalls, verify that an old local-control opt-in is cleared, and assert that
 no Cua executable starts on Xorg or simulated Wayland. Low-level runtime tests retain the future private-daemon
 contract without activating it in a packaged app. Only a real-seat acceptance matrix can authorize re-enablement.

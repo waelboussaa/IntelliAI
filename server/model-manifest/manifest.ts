@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { INTELLIAI_RAW_MAIN } from "../../shared/edition.ts";
+import { INTELLIAI_REPOSITORY, isBlockedUpstreamUrl } from "../../shared/edition.ts";
 import { writeFileAtomic } from "../atomic.ts";
 import { DATA_DIR } from "../config.ts";
 import type { ModelCatalog } from "../contracts.ts";
@@ -12,7 +12,14 @@ import { parseVersionTriple, versionAtLeast, type VersionTriple } from "../drive
 import { BUNDLED_MODEL_MANIFEST, bundledEngineCatalog, engineCatalogFrom } from "./bundled.ts";
 import { parseModelManifest, type ManifestEngine, type ManifestPrice, type ModelManifestData } from "./schema.ts";
 
-export const MODEL_MANIFEST_URL = `${INTELLIAI_RAW_MAIN}/server/model-manifest/model-manifest.json`;
+/** An asset of IntelliAI's own latest GitHub release, never the upstream project's repository. Until the repository is
+ * public, or while a release has no such asset, it answers 404: the bundled copy stands, quietly. */
+export const MODEL_MANIFEST_URL = `https://github.com/${INTELLIAI_REPOSITORY}/releases/latest/download/model-manifest.json`;
+/** GitHub answers a release download with redirects to its asset storage; a hop anywhere else is refused. */
+export const MANIFEST_HOSTS: readonly string[] = ["github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"];
+const MANIFEST_MAX_REDIRECTS = 4;
+/** Engines that rebuild their model list from the manifest without starting a CLI, so a downloaded change applies at once. */
+export const MANIFEST_REBUILT_DRIVERS: ReadonlySet<string> = new Set(["claudeAgent", "grokAgent", "kimiAgent"]);
 export const MANIFEST_DISABLE_ENV = "OMB_DISABLE_MODEL_MANIFEST_FETCH";
 export const MANIFEST_TTL_MS = 60 * 60 * 1000;
 /** GitHub's raw CDN caches about this long, so a shorter window buys nothing. */
@@ -25,6 +32,14 @@ export const MANIFEST_MAX_BYTES = 512 * 1024;
 /** Under providers/, so backups and Move to Cloud leave it out. */
 export function modelManifestCachePath(dataDir: string): string {
   return join(dataDir, "providers", "model-manifest", "model-manifest.json");
+}
+
+/** What the last refresh did, for a person who pressed Refresh: never a silent no-op. */
+export interface ManifestRefreshOutcome {
+  result: "updated" | "unchanged" | "not-published" | "failed" | "disabled" | "skipped";
+  source: "bundled" | "download";
+  updatedAt: string;
+  error?: string;
 }
 
 export interface ModelManifestOptions {
@@ -52,6 +67,7 @@ export class ModelManifestStore {
   private diskChecked = false;
   private inflight: Promise<ModelManifestData> | undefined;
   private readonly listeners = new Set<() => void>();
+  private outcome: ManifestRefreshOutcome | undefined;
 
   constructor(options: ModelManifestOptions) {
     this.options = options;
@@ -86,7 +102,10 @@ export class ModelManifestStore {
 
   /** Skipped inside `ttlMs` of the last good fetch and for a while after a failed one, unless `force`. Concurrent calls share one request. Never throws. */
   refresh(options: { force?: boolean; ttlMs?: number } = {}): Promise<ModelManifestData> {
-    if (this.fetchDisabled) return Promise.resolve(this.current());
+    if (this.fetchDisabled) {
+      this.outcome = { result: "disabled", ...this.describe() };
+      return Promise.resolve(this.current());
+    }
     this.inflight ??= this.fetchAndStore(Boolean(options.force), options.ttlMs ?? MANIFEST_TTL_MS).finally(() => {
       this.inflight = undefined;
     });
@@ -106,7 +125,13 @@ export class ModelManifestStore {
     this.diskChecked = true;
     try {
       if (!existsSync(this.cachePath) || statSync(this.cachePath).size > this.maxBytes * 2) return;
-      const raw = JSON.parse(readFileSync(this.cachePath, "utf8")) as { fetchedAtMs?: unknown; manifest?: unknown };
+      const raw = JSON.parse(readFileSync(this.cachePath, "utf8")) as { fetchedAtMs?: unknown; manifest?: unknown; source?: unknown };
+      // Only a copy this build downloaded from its own address counts. Anything else here (an older build's download
+      // from the upstream project, a test fixture written into a real data folder) would pin the picker to that list.
+      if (raw.source !== MODEL_MANIFEST_URL) {
+        this.log("ignoring a cached model list that did not come from IntelliAI's release; using the bundled one");
+        return;
+      }
       const parsed = parseModelManifest(raw.manifest, { nowMs: this.now });
       if (!parsed.ok) {
         this.log(`ignoring the cached manifest (${parsed.error})`);
@@ -130,8 +155,10 @@ export class ModelManifestStore {
     const now = this.now;
     // Expire timestamps from the future after a clock rollback; disk caches cross restarts, so a monotonic clock cannot be used.
     const within = (sinceMs: number | null, windowMs: number) => sinceMs !== null && now >= sinceMs && now - sinceMs < windowMs;
-    if (!force && within(this.fetchedAtMs, ttlMs)) return this.manifest;
-    if (!force && within(this.lastAttemptMs, MANIFEST_RETRY_MS)) return this.manifest;
+    if (!force && (within(this.fetchedAtMs, ttlMs) || within(this.lastAttemptMs, MANIFEST_RETRY_MS))) {
+      this.outcome = { result: "skipped", ...this.describe() };
+      return this.manifest;
+    }
     this.lastAttemptMs = now;
 
     let fetched: ModelManifestData;
@@ -139,11 +166,13 @@ export class ModelManifestStore {
       fetched = await this.download();
     } catch (error) {
       if (!notPublished(error)) this.log(`could not refresh the model list (${message(error)}); keeping the current one`);
+      this.outcome = notPublished(error) ? { result: "not-published", ...this.describe() } : { result: "failed", ...this.describe(), error: message(error) };
       return this.manifest;
     }
     // A stale CDN copy loses to what we already have, so it cannot bring back a model a newer copy removed.
     if (updatedAtMs(fetched) < updatedAtMs(this.manifest)) {
       this.log(`ignoring a downloaded list older than the current one (${fetched.updatedAt})`);
+      this.outcome = { result: "unchanged", ...this.describe() };
       return this.manifest;
     }
     const changed = JSON.stringify(fetched) !== JSON.stringify(this.manifest);
@@ -152,10 +181,11 @@ export class ModelManifestStore {
     this.lastAttemptMs = null;
     try {
       mkdirSync(dirname(this.cachePath), { recursive: true });
-      writeFileAtomic(this.cachePath, JSON.stringify({ fetchedAtMs: now, manifest: fetched }));
+      writeFileAtomic(this.cachePath, JSON.stringify({ source: MODEL_MANIFEST_URL, fetchedAtMs: now, manifest: fetched }));
     } catch (error) {
       this.log(`could not save the downloaded model list (${message(error)})`);
     }
+    this.outcome = { result: changed ? "updated" : "unchanged", ...this.describe() };
     if (changed) {
       for (const listener of this.listeners) {
         try { listener(); } catch (error) { this.log(`a listener failed (${message(error)})`); }
@@ -164,16 +194,40 @@ export class ModelManifestStore {
     return this.manifest;
   }
 
+  /** Where the list in use came from and how new it is. */
+  describe(): { source: "bundled" | "download"; updatedAt: string } {
+    const manifest = this.current();
+    return { source: manifest === this.bundled ? "bundled" : "download", updatedAt: manifest.updatedAt };
+  }
+
+  /** What the last refresh did; before any, what is in use. */
+  lastOutcome(): ManifestRefreshOutcome {
+    return this.outcome ?? { result: "skipped", ...this.describe() };
+  }
+
   private async download(): Promise<ModelManifestData> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.options.timeoutMs ?? MANIFEST_FETCH_TIMEOUT_MS);
     try {
-      const response = await (this.options.fetch ?? fetch)(MODEL_MANIFEST_URL, {
-        headers: { accept: "application/json", "user-agent": "IntelliAI" },
-        // raw.githubusercontent.com answers directly; anywhere else is not the file we meant to read.
-        redirect: "error",
-        signal: controller.signal,
-      });
+      let url = MODEL_MANIFEST_URL;
+      let response: Response;
+      // Each hop is checked before it is requested: only GitHub's own hosts over https, never an upstream one.
+      for (let hop = 0; ; hop++) {
+        const target = new URL(url);
+        if (target.protocol !== "https:" || !MANIFEST_HOSTS.includes(target.hostname) || isBlockedUpstreamUrl(target)) {
+          throw new Error(`refusing to download the model list from ${target.hostname}`);
+        }
+        response = await (this.options.fetch ?? fetch)(url, {
+          headers: { accept: "application/octet-stream, application/json", "user-agent": "IntelliAI" },
+          redirect: "manual",
+          signal: controller.signal,
+        });
+        const location = response.headers.get("location");
+        if (response.status < 300 || response.status >= 400 || !location) break;
+        void response.body?.cancel().catch(() => {});
+        if (hop >= MANIFEST_MAX_REDIRECTS) throw new Error("too many redirects");
+        url = new URL(location, url).toString();
+      }
       if (response.status !== 200) {
         void response.body?.cancel().catch(() => {});
         throw httpError(response.status);
@@ -198,7 +252,8 @@ export class ModelManifestStore {
   }
 }
 
-/** A 404: the file is not published (IntelliAI's repository is private until launch), so the bundled copy stands. */
+/** A 404: the file is not published (IntelliAI's repository is private until launch, or the release has no such asset),
+ * so the bundled copy stands. */
 const httpError = (status: number) => Object.assign(new Error(`HTTP ${status}`), { notPublished: status === 404 });
 const notPublished = (error: unknown) => (error as { notPublished?: unknown } | null)?.notPublished === true;
 

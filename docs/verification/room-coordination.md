@@ -19,7 +19,7 @@ At the next start (the runtime's restart policy, `server/runtime/runtime.ts` `op
   cut review, "Resumed with … results after a restart, reviewing"), and a
   direct requester's chat shows "Mira was cut off by a restart; resuming".
 - Never a second automatic run. A restart that cuts that rerun too ends it,
-  failed: "Interrupted by another OpenMausBot restart after resuming once; not
+  failed: "Interrupted by another IntelliAI restart after resuming once; not
   resumed again. Some of its steps may already have taken effect." The
   requester gets that result like any other; a Chief's own review ended that
   way says so in the Chief's conversation.
@@ -41,13 +41,13 @@ At the next start (the runtime's restart policy, `server/runtime/runtime.ts` `op
   started, "Stopped before it resumed", and a rerun already running, like any
   teammate mid-turn.
 - A routine run still going at a restart fails, as before, and its
-  teammates' work ends with it, "OpenMausBot restarted while this routine was
+  teammates' work ends with it, "IntelliAI restarted while this routine was
   running": none of it runs again, so no result lands after the person was
   told the routine failed.
 - On a quit or update, shutdown dispatches nothing more and leaves the turns
   it tears down cut for the next start, so a quit ends where a crash does,
   whatever the engine. Each conversation with a turn still running gets
-  "error: turn interrupted — OpenMausBot restarted", as a provider reload's
+  "error: turn interrupted — IntelliAI restarted", as a provider reload's
   does, and nothing more (no unread mark, no notification), unless the next
   start goes on with that turn: a cut teammate turn, or a requester's turn
   that had sent work, says what happened when it resumes instead (a failed
@@ -100,7 +100,7 @@ reachable bots as well as rooms. The latter addresses 1–4 existing bots in thi
 room (default), or — in ordinary direct chat without a room — the sender's one
 thread with each recipient for that conversation. Every bot can reach every
 other bot, in any department; a Chief's authority over other departments is a
-separate grant ([Chief authority](team-access.md)).
+separate grant (Chief authority).
 A multi-recipient room request posts its brief once, addressed to all accepted
 recipients. Each recipient still has a separate execution and result. An
 identical retry does not post again; different briefs remain separate. Requests
@@ -428,7 +428,7 @@ Eli (developer) and Nora (reviewer), set an explicit shared working folder, and
 create Launch and Delivery rooms through `control-omb`. Send through
 `send-channel`, wait on the source channel, and retain `messages` plus the
 actual files and executed tool evidence. Follow [channels](channels.md) and
-[chat UI](chat-ui.md) for the common launch/control paths.
+chat UI for the common launch/control paths.
 
 Ask Maya to have Eli implement a Python CSV export and Nora independently run
 tests before reporting. Check both transcripts, inspect actual tool executions,

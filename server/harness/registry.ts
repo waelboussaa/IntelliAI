@@ -11,7 +11,7 @@ import { engineStatusFile, snapshotFrom } from "./engine-status-file.ts";
 import { withUnaskedStops } from "./unasked-stop.ts";
 import { withTurnScope } from "../crash-guard.ts";
 import { withWslNotice } from "./wsl-launch.ts";
-import { modelManifest, startModelManifestRefresh } from "../model-manifest/manifest.ts";
+import { MANIFEST_REBUILT_DRIVERS, modelManifest, startModelManifestRefresh } from "../model-manifest/manifest.ts";
 export { engineMemory } from "../engine-memory.ts";
 import { clientInstall } from "../contracts.ts";
 import type {
@@ -106,8 +106,6 @@ export function enginesByUse(selections: ReadonlyArray<{ instanceId: InstanceId 
 
 type SharedRead = { generation: number; settledAt?: number; read: Promise<ProviderSnapshot> };
 
-/** Engines that rebuild their model list from the manifest without starting a CLI, so a downloaded change applies at once. */
-const MANIFEST_REBUILT_DRIVERS = new Set(["claudeAgent", "grokAgent", "kimiAgent"]);
 
 export class ProviderRegistry {
   private byId = new Map<InstanceId, RegistryEntry>();

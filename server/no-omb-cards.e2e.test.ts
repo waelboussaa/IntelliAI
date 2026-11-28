@@ -1,5 +1,5 @@
 // Real server, fake engine: a bot at Full access and one at Approve for me (auto) change a profile, a working folder,
-// a teammate's profile, a skill, the team and team memory with no card of OpenMausBot's own. Each change leaves one
+// a teammate's profile, a skill, the team and team memory with no card of IntelliAI's own. Each change leaves one
 // applied notice in the conversation, and its Undo puts the change back.
 import { spawn, type ChildProcess } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync } from "node:fs";
@@ -51,7 +51,8 @@ beforeAll(async () => {
   fixture = await launchVerificationServer();
   const port = Number(new URL(fixture.info.url).port);
   for (const name of ["Full Chief", "Auto Chief", "Full Mate", "Auto Mate"]) {
-    const created = await api("POST", "/api/bots", { name, section: name.startsWith("Full") ? "Full team" : "Auto team" });
+    // On Full access unless set to Auto below: a new bot starts at Ask.
+    const created = await api("POST", "/api/bots", { name, section: name.startsWith("Full") ? "Full team" : "Auto team", settings: { approvalMode: "full" } });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
   }
   for (const name of ["Full Chief", "Auto Chief"]) expect((await api("PATCH", `/api/bots/${(await bot(name)).id}`, { chiefOfStaff: true })).status).toBe(200);
@@ -77,7 +78,7 @@ afterAll(async () => {
   await fixture?.close();
 });
 
-it("creates new bots at Full access by default, and keeps the narrower level a person picked", async () => {
+it("creates new bots at the level the person picked", async () => {
   expect((await bot("Full Chief")).approvalMode).toBe("full");
   expect((await bot("Full Mate")).approvalMode).toBe("full");
   expect((await bot("Auto Chief")).approvalMode).toBe("auto");
@@ -135,8 +136,8 @@ describe.each([["Full", "full"], ["Auto", "auto"]] as const)("a bot at %s", (pre
       instructions: "Check every result before it ships." }, token);
     expect(created.status, JSON.stringify(created.body)).toBe(201);
     expect(created.body).toMatchObject({ state: "applied", applied: true, name: `${prefix} Checker` });
-    // A bot the Chief creates starts at the default level, Full access, whatever the Chief's own level.
-    expect((await bot(`${prefix} Checker`)).approvalMode).toBe("full");
+    // A bot the Chief creates starts at Ask, whatever the Chief's own level.
+    expect((await bot(`${prefix} Checker`)).approvalMode).toBe("ask");
     const card = await notice(chief.threadId, created.body.requestId);
     expect(card.teamSetupRequest.undo.created).toEqual([created.body.id]);
     await decided(created.body.requestId, level);

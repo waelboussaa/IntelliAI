@@ -73,16 +73,16 @@ checks; running those separately passes **9 broker tests**, **347 Electron tests
 (3 skipped)**, and the packaged-server smoke. Typecheck, lint, and locale
 validation pass. The full suite is not claimed green.
 
-Generate the Xcode project with `xcodegen generate --spec ios/project.yml`.
+Generate the Xcode project with `xcodegen generate --spec ios/project.yml`; `<project>` below is the project name that spec sets.
 Create a fresh simulator, then run:
 
 ```sh
-xcodebuild -project ios/OpenMausCompanion.xcodeproj \
-  -scheme OpenMausCompanion \
+xcodebuild -project ios/<project>.xcodeproj \
+  -scheme <project> \
   -destination 'platform=iOS Simulator,id=YOUR_DISPOSABLE_SIMULATOR_ID' \
   -resultBundlePath /tmp/mobile-images.xcresult \
   -parallel-testing-enabled NO \
-  -only-testing:OpenMausCompanionUITests/GeneratedImageUITests \
+  -only-testing:<project>UITests/GeneratedImageUITests \
   CODE_SIGNING_ALLOWED=NO test
 ```
 

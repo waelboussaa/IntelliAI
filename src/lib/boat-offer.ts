@@ -1,3 +1,5 @@
+import { LOCAL_ONLY } from "../../shared/edition.ts";
+
 /** Boat's credit for people MausBot introduces to Boat. The person claims it by writing to Boat themselves: the app only
  * opens a draft they send, so nothing is ever claimed for them. */
 export interface BoatOffer {
@@ -19,7 +21,10 @@ export const BOAT_OFFER: BoatOffer = {
   until: null,
 };
 
+/** Never in the local-only edition: the credit is for people the upstream app introduced to Boat, so its claim would name
+ * that app. Hidden like the other upstream Cloud flows (shared/edition.ts). */
 export function boatOfferRuns(now: number, offer: BoatOffer = BOAT_OFFER): boolean {
+  if (LOCAL_ONLY) return false;
   return offer.until === null || now < offer.until;
 }
 

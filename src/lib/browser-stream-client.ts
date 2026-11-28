@@ -3,6 +3,7 @@
 // access, a viewer that may operate sizes the page while it only watches, a larger frame cap is sent in place and a
 // reconnect opens with the newest size and cap, and OpenMausBot's own messages are passed on.
 
+import { HELP_PAGE_URL } from "../../shared/help-page";
 import { t } from "./i18n";
 
 /** The browser's host cannot run Chrome until it is set up; the close reason names the fix. */
@@ -18,8 +19,7 @@ export type PreviewStreamHostSetup =
 export const PREVIEW_STREAM_LIBRARIES_COMMAND = "sudo intelliai browser install --with-deps";
 /** What a container's operator sets to run its browser without Chrome's own sandbox. */
 export const PREVIEW_STREAM_SANDBOX_OFF = "OMB_BROWSER_SANDBOX=0";
-export const PREVIEW_STREAM_SANDBOX_STEPS_URL =
-  "https://github.com/waelboussaa/IntelliAI/blob/main/docs/deploy-vps.md#ubuntu-2404-browser-sandbox";
+export const PREVIEW_STREAM_SANDBOX_STEPS_URL = HELP_PAGE_URL;
 
 export type PreviewViewportSetting =
   | { readonly mode: "fill" }
