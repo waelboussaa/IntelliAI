@@ -22,6 +22,21 @@ function publicState(account) {
   return account ? { status: "signed-in", email: account.email, since: account.since ?? null } : SIGNED_OUT;
 }
 
+/** The account is made on first use; only the main window may change it. */
+export function installIntelliAIAccountIpc(ipcMain, requireMainWindowSender, options) {
+  let account = null;
+  const ensure = () => (account ??= createIntelliAIAccount({ baseURL: intelliaiAccountsURL(), ...options }));
+  const fromMainWindow = (run) => (event, ...args) => {
+    requireMainWindowSender(event);
+    return run(ensure(), ...args);
+  };
+  ipcMain.handle("intelliai-account:state", () => ensure().state());
+  ipcMain.handle("intelliai-account:refresh", () => ensure().refresh());
+  ipcMain.handle("intelliai-account:request-code", fromMainWindow((signIn, email) => signIn.requestCode(email)));
+  ipcMain.handle("intelliai-account:verify-code", fromMainWindow((signIn, email, code) => signIn.verifyCode(email, code)));
+  ipcMain.handle("intelliai-account:sign-out", fromMainWindow((signIn) => signIn.signOut()));
+}
+
 export function createIntelliAIAccount({ baseURL, readCredentials, updateCredentials, appVersion, os, fetchImpl }) {
   const client = baseURL ? createControlPlaneClient({ baseURL, fetchImpl }) : null;
   const clientHeaders = { "x-intelliai-version": appVersion, "x-intelliai-os": os };

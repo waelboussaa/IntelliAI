@@ -1,3 +1,4 @@
+import os from "node:os";
 import {
   ControlPlaneError,
   normalizeAccountEmail,
@@ -106,6 +107,14 @@ export function resolveCompanionControlPlaneURL({
     return explicit && isBlockedUpstreamUrl(explicit) ? "" : explicit;
   }
   return isPackaged && !LOCAL_ONLY ? DEFAULT_COMPANION_CONTROL_PLANE_URL : "";
+}
+
+export function installationDisplayName(hostname = os.hostname()) {
+  const printable = [...hostname]
+    .filter((character) => character.codePointAt(0) >= 32 && character.codePointAt(0) !== 127)
+    .join("")
+    .trim();
+  return printable.slice(0, 80) || "This computer";
 }
 
 /** Nothing this service returns may contain an account bearer, installation credential, connector token or Cloudflare resource id. */
