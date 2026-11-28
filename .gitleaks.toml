@@ -4,8 +4,9 @@
 #      new file with a key-shaped string fails the scan until someone checks it and adds it here.
 #   2. src/locales/source-hashes.json: content hashes of the English strings, not secrets.
 #   3. two single false positives: a speech model name in docs/meeting-notes.md and an aria-keyshortcuts value.
-# Analytics were removed (launch plan M1). The upstream PostHog token only remains in old commits of the
-# history; a full-history scan reports it until the history is replaced at launch.
+#   4. seven findings in one old commit (checked by hand, 2026-11-28): the upstream PostHog project token, which is a
+#      public write-only key, and PEM-format regexes and a throwaway-key test helper in the removed control plane.
+#      A manual CI run and the Release workflow scan the whole history, so they meet that commit.
 
 [extend]
 useDefault = true
@@ -82,3 +83,17 @@ regexes = ['''^whisper-[a-z0-9.-]+$''']
 description = "aria-keyshortcuts attribute values are keyboard shortcuts, not keys"
 regexTarget = "match"
 regexes = ['''^aria-keyshortcuts="[^"]*"$''']
+
+[[allowlists]]
+description = "Old commit 6f8269b only: the public PostHog token and PEM-format regexes (checked by hand, 2026-11-28)"
+condition = "AND"
+commits = ["6f8269bf8269fa027a3afa967ee724ef0482dd70"]
+paths = [
+  '''^cloudflare/control-plane/src/push-fcm\.ts$''',
+  '''^cloudflare/control-plane/src/push\.ts$''',
+  '''^cloudflare/control-plane/test/push-activity\.test\.ts$''',
+  '''^cloudflare/control-plane/test/push-fcm\.test\.ts$''',
+  '''^electron/launch-analytics\.mjs$''',
+  '''^src/lib/analytics\.ts$''',
+  '''^src/lib/analytics\.wire\.test\.ts$''',
+]
