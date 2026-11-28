@@ -11278,5 +11278,20 @@
   "insights.other": "Other",
   "insights.breakdown": "Breakdown",
   "insights.byHour": "By hour",
-  "insights.share": "Share"
+  "insights.share": "Share",
+  "intelliaiAccount.title": "IntelliAI account",
+  "intelliaiAccount.optional": "Optional. IntelliAI works the same without an account.",
+  "intelliaiAccount.signIn": "Sign in",
+  "intelliaiAccount.sendCode": "Send code",
+  "intelliaiAccount.back": "Back",
+  "intelliaiAccount.email": "Email",
+  "intelliaiAccount.code": "Sign-in code",
+  "intelliaiAccount.emailPrompt": "Enter your email. We'll send you an 8-digit code; a new email creates your account.",
+  "intelliaiAccount.codePrompt": "Enter the 8-digit code we sent to {email}. It expires in 10 minutes.",
+  "intelliaiAccount.error.email": "That email address doesn't look right.",
+  "intelliaiAccount.error.code": "That code isn't right. Check it and try again.",
+  "intelliaiAccount.error.expired": "That code has expired. Go back and send a new one.",
+  "intelliaiAccount.error.tooMany": "Too many tries. Wait a few minutes, then try again.",
+  "intelliaiAccount.error.offline": "Couldn't reach IntelliAI. Check your internet connection.",
+  "intelliaiAccount.error.generic": "Sign-in didn't work. Try again in a moment."
 }

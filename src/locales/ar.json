@@ -11259,5 +11259,20 @@
   "insights.other": "أخرى",
   "insights.breakdown": "التفاصيل",
   "insights.byHour": "حسب الساعة",
-  "insights.share": "النسبة"
+  "insights.share": "النسبة",
+  "intelliaiAccount.title": "حساب IntelliAI",
+  "intelliaiAccount.optional": "اختياري. يعمل IntelliAI بالطريقة نفسها بدون حساب.",
+  "intelliaiAccount.signIn": "تسجيل الدخول",
+  "intelliaiAccount.sendCode": "إرسال الرمز",
+  "intelliaiAccount.back": "رجوع",
+  "intelliaiAccount.email": "البريد الإلكتروني",
+  "intelliaiAccount.code": "رمز الدخول",
+  "intelliaiAccount.emailPrompt": "أدخل بريدك الإلكتروني. سنرسل لك رمزاً من 8 أرقام، والبريد الجديد ينشئ حسابك.",
+  "intelliaiAccount.codePrompt": "أدخل الرمز المكوّن من 8 أرقام الذي أرسلناه إلى {email}. تنتهي صلاحيته بعد 10 دقائق.",
+  "intelliaiAccount.error.email": "عنوان البريد هذا لا يبدو صحيحاً.",
+  "intelliaiAccount.error.code": "الرمز غير صحيح. تحقق منه وحاول مجدداً.",
+  "intelliaiAccount.error.expired": "انتهت صلاحية الرمز. ارجع وأرسل رمزاً جديداً.",
+  "intelliaiAccount.error.tooMany": "محاولات كثيرة. انتظر بضع دقائق ثم حاول مجدداً.",
+  "intelliaiAccount.error.offline": "تعذّر الوصول إلى IntelliAI. تحقق من اتصالك بالإنترنت.",
+  "intelliaiAccount.error.generic": "لم ينجح تسجيل الدخول. حاول مجدداً بعد قليل."
 }

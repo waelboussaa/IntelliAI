@@ -227,9 +227,9 @@ export function createControlPlaneClient({
 
   const request = async (
     path,
-    { method = "GET", token, body, allowEmpty = false, deadlineMs = timeoutMs } = {},
+    { method = "GET", token, body, allowEmpty = false, deadlineMs = timeoutMs, extraHeaders = {} } = {},
   ) => {
-    const headers = new Headers({ accept: "application/json" });
+    const headers = new Headers({ ...extraHeaders, accept: "application/json" });
     if (token) headers.set("authorization", `Bearer ${token}`);
     // Node's fetch sends `Sec-Fetch-Mode: cors`, which Better Auth 1.7 treats as a browser request needing a trusted Origin.
     // Send the validated origin to Better Auth routes only, rather than weakening the server's CSRF checks.
@@ -335,9 +335,10 @@ export function createControlPlaneClient({
       return { accountToken, user };
     },
 
-    async me(accountToken) {
+    /** `clientHeaders` is what an accounts server may record about this desktop (its app version and OS). */
+    async me(accountToken, clientHeaders = {}) {
       if (!boundedSecret(accountToken)) throw new ControlPlaneError("signed_out", 401);
-      const { payload } = await request("/v1/me", { token: accountToken });
+      const { payload } = await request("/v1/me", { token: accountToken, extraHeaders: clientHeaders });
       const user = validatedUser(payload.user);
       if (!user) throw new ControlPlaneError("invalid_response");
       return user;
@@ -497,9 +498,11 @@ export function createControlPlaneClient({
 
     async signOut(accountToken) {
       if (!boundedSecret(accountToken)) return;
+      // Better Auth refuses a sign-out without a JSON body (415), which would leave the session valid.
       await request("/api/auth/sign-out", {
         method: "POST",
         token: accountToken,
+        body: {},
       });
     },
   };
