@@ -2,7 +2,7 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "intelliai-accounts",
   "main": "src/index.ts",
-  "compatibility_date": "2026-08-25",
+  "compatibility_date": "2026-08-18",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "routes": [{ "pattern": "accounts.getintelliai.com", "custom_domain": true }],
