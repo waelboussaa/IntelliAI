@@ -4,7 +4,7 @@
 
 # IntelliAI Bot
 
-**A free, open-source Windows app to run a team of AI agents on your own PC, in Arabic, French, English and Tunisian Derja.**
+**A free, open-source app to run a team of AI agents on your own PC, in Arabic, French, English and Tunisian Derja.**
 
 ![IntelliAI Bot](docs/screenshots/hero.png)
 
