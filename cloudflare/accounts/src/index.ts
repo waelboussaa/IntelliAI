@@ -42,7 +42,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext, config: 
   if (request.method === "OPTIONS") return preflight(request, config);
 
   if (url.pathname.startsWith("/api/auth/")) {
-    const limited = await limitedOTPResponse(request, env);
+    const limited = await limitedOTPResponse(request, env, config.authSecret);
     if (limited) return limited;
     const auth = createAuth(env, ctx, config, requestId);
     const response = await auth.handler(request);
