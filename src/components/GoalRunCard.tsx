@@ -1,8 +1,9 @@
 import { routineLineText } from "@/lib/activity-text";
-import { CheckCircle2, CircleAlert, Hand, Square, XCircle } from "lucide-react";
+import { ArrowUpRight, Check, CheckCircle2, CircleAlert, Hand, Square, XCircle } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { formatDuration } from "@/lib/usage-trace";
 import { useStore, type Message } from "@/state/store";
 import type { GroupGoalRunCardData } from "../../shared/group-goal-run";
 import type { LocaleKey } from "@/locales";
@@ -49,6 +50,42 @@ function StatusIcon({ status }: { status: GroupGoalRunCardData["status"] }) {
   }
 }
 
+function Steps({ run }: { run: GroupGoalRunCardData }) {
+  if (!run.steps?.length) return null;
+  return (
+    <ol aria-label={t("routines.goal.steps")} className="mt-2.5 flex flex-col gap-1.5">
+      {run.steps.map((step, index) => (
+        <li key={`${step.at}-${index}`} className="flex items-start gap-2 text-[13px] leading-[18px]">
+          <Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-success" />
+          <span className="min-w-0 flex-1 text-ink-secondary">{compact(step.text, 160)}</span>
+          <span className="shrink-0 tabular-nums text-[12px] text-ink-tertiary">{formatDuration(step.at - (run.steps![index - 1]?.at ?? run.startedAt))}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Results({ run }: { run: GroupGoalRunCardData }) {
+  if (run.status !== "completed" || !run.results?.length) return null;
+  return (
+    <div className="mt-3 rounded-xl bg-inset px-3 py-2.5">
+      <h4 className="text-[12px] font-semibold text-ink">{t("routines.goal.results")}</h4>
+      <ul className="mt-1.5 flex flex-col gap-1">
+        {run.results.map((result, index) => (
+          <li key={`${result.label}-${index}`} className="flex items-start gap-2 text-[13px] leading-[18px] text-ink">
+            <CheckCircle2 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-success" />
+            {result.url ? (
+              <a href={result.url} target="_blank" rel="noopener noreferrer" className="min-w-0 text-accent hover:underline">
+                {compact(result.label, 120)}<ArrowUpRight size={12} aria-hidden="true" className="ms-0.5 inline align-[-1px] rtl:-scale-x-100" />
+              </a>
+            ) : <span className="min-w-0">{compact(result.label, 120)}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** `solo` is a one-on-one chat's run, where the bot works alone; `onStop` ends a working run from the card. */
 export function GoalRunCard({ message, solo = false, onStop }: { message: Message; solo?: boolean; onStop?: () => void }) {
   const run = message.goalRun;
@@ -67,6 +104,8 @@ export function GoalRunCard({ message, solo = false, onStop }: { message: Messag
   const turns = run.status === "working"
     ? t("routines.goal.turnOf", { turn: Math.min(run.turnCount + 1, run.maxTurns), max: run.maxTurns })
     : run.turnCount === 1 ? t("routines.goal.turnsOne") : t("routines.goal.turnsMany", { count: run.turnCount });
+  const took = run.finishedAt ? formatDuration(run.finishedAt - run.startedAt) : "";
+  const meta = solo ? `${run.coordinatorName} · ${turns}` : t("routines.goal.coordinating", { name: run.coordinatorName, turns });
 
   return (
     <section
@@ -85,9 +124,9 @@ export function GoalRunCard({ message, solo = false, onStop }: { message: Messag
             </span>
           </div>
           {detail && <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-ink-secondary">{detail}</p>}
-          <p className="mt-1 text-[12px] text-ink-tertiary">
-            {solo ? `${run.coordinatorName} · ${turns}` : t("routines.goal.coordinating", { name: run.coordinatorName, turns })}
-          </p>
+          <p className="mt-1 text-[12px] text-ink-tertiary">{took ? `${meta} · ${took}` : meta}</p>
+          <Steps run={run} />
+          <Results run={run} />
         </div>
         {onStop && run.status === "working" && (
           <button

@@ -27,6 +27,32 @@ function message(status: GroupGoalRunCardData["status"], detail?: string): Messa
 }
 
 describe("GoalRunCard", () => {
+  it("lists finished steps with their times and, once done, what the run delivered", () => {
+    const done = message("completed", "Launched.");
+    done.goalRun = {
+      ...done.goalRun!,
+      startedAt: 0,
+      finishedAt: 600_000,
+      steps: [{ text: "Named the bakery", at: 120_000 }, { text: "Built the website", at: 540_000 }],
+      results: [{ label: "Website live", url: "https://bakery.example/" }, { label: "Logo and menu" }],
+    };
+    const markup = renderToStaticMarkup(createElement(GoalRunCard, { message: done, solo: true }));
+
+    expect(markup).toContain("Named the bakery");
+    expect(markup).toContain("2m");
+    expect(markup).toContain("7m");
+    expect(markup).toContain("Here’s what you got");
+    expect(markup).toContain('href="https://bakery.example/"');
+    expect(markup).toContain("Logo and menu");
+    expect(markup).toContain("Sprout · 5 turns · 10m");
+  });
+
+  it("shows no results while the run is still working", () => {
+    const working = message("working");
+    working.goalRun = { ...working.goalRun!, results: [{ label: "Early claim" }] };
+    expect(renderToStaticMarkup(createElement(GoalRunCard, { message: working }))).not.toContain("Early claim");
+  });
+
   it("shows live goal progress without expanding into a run log", () => {
     const markup = renderToStaticMarkup(createElement(GoalRunCard, {
       message: message("working", "Luna is reviewing the second draft."),

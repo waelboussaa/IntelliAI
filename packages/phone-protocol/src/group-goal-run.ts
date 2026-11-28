@@ -11,6 +11,18 @@ export type GroupGoalRunStatus =
   | "stopped"
   | "failed";
 
+/** A step the lead finished, in its own words, and when it finished. */
+export interface GroupGoalRunStep {
+  text: string;
+  at: number;
+}
+
+/** Something the run delivered; `url` is always an http(s) link. */
+export interface GroupGoalRunResult {
+  label: string;
+  url?: string;
+}
+
 export interface GroupGoalRunCardData {
   runId: string;
   goal: string;
@@ -25,4 +37,7 @@ export interface GroupGoalRunCardData {
   detailParams?: ServerTextParams;
   startedAt: number;
   finishedAt?: number;
+  steps?: GroupGoalRunStep[];
+  /** Set when the run completed. */
+  results?: GroupGoalRunResult[];
 }

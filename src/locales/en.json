@@ -9007,6 +9007,8 @@
   "routines.goal.runLabel": "Goal run: {status}",
   "routines.goal.groupGoal": "Group goal",
   "routines.goal.coordinating": "{name} coordinating · {turns}",
+  "routines.goal.steps": "Steps",
+  "routines.goal.results": "Here’s what you got",
   "connectionDetail.hide": "Hide",
   "connectionDetail.reveal": "Reveal",
   "connectionDetail.copy": "Copy {label}",

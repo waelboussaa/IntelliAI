@@ -32,6 +32,7 @@ function goalChat(startTurn: (call: number, lead: GoalLeadTurn, settle: (outcome
     maxTurns: GROUP_GOAL_MAX_TURNS,
     startedAt: 0,
     finished: false,
+    steps: [],
   };
   const finished: Array<{ status: GoalRunEnd; detail: string }> = [];
   const ends: Array<string | undefined> = [];

@@ -1,6 +1,6 @@
 import type { ServerText } from "../shared/server-text.ts";
 import { noticeFailure } from "./chat-notices.ts";
-import type { GroupGoalRunStatus } from "../shared/group-goal-run.ts";
+import type { GroupGoalRunResult, GroupGoalRunStatus, GroupGoalRunStep } from "../shared/group-goal-run.ts";
 import type { GroupDefaultResponder } from "./store.ts";
 
 // Odd so the final bounded turn always falls to the coordinator for the completion decision.
@@ -14,7 +14,8 @@ const ESCAPED_GOAL_CONTROL_CLOSE = "<\\/openmaus-goal>";
 
 export type GroupGoalDecision =
   | { status: "continue"; next: string; instruction: string; detail?: string }
-  | { status: "completed" | "needs-input" | "blocked"; detail: string };
+  | { status: "completed"; detail: string; results?: GroupGoalRunResult[] }
+  | { status: "needs-input" | "blocked"; detail: string };
 
 export interface GoalRunMember {
   id: string;
@@ -121,11 +122,40 @@ function parseDecisionPayload(payload: string): GroupGoalDecision | null {
     if (!next || !instruction) return null;
     return { status, next, instruction, ...(detail ? { detail } : {}) };
   }
-  if (status === "completed" || status === "needs-input" || status === "blocked") {
+  if (status === "completed") {
+    if (!detail) return null;
+    const results = parseResults(raw.results);
+    return { status, detail, ...(results.length ? { results } : {}) };
+  }
+  if (status === "needs-input" || status === "blocked") {
     if (!detail) return null;
     return { status, detail };
   }
   return null;
+}
+
+const MAX_RESULTS = 8;
+
+function httpUrl(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Model output shown as links in the card: only labelled items, and only http(s) links. */
+function parseResults(value: unknown): GroupGoalRunResult[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, MAX_RESULTS).flatMap((item): GroupGoalRunResult[] => {
+    const raw = typeof item === "string" ? { label: item } : item && typeof item === "object" ? item as Record<string, unknown> : null;
+    const label = bounded(raw?.label, 120);
+    if (!label) return [];
+    const url = httpUrl(raw?.url);
+    return [url ? { label, url } : { label }];
+  });
 }
 
 /** True when the open tag at index sits at the start of its line (only whitespace precedes it). */
@@ -222,6 +252,7 @@ export function groupGoalCoordinatorInstructions(args: {
       ? `${GROUP_GOAL_CONTROL_OPEN}{"status":"continue","next":"${self.id}","instruction":"Your next step","detail":"Short progress note"}${GROUP_GOAL_CONTROL_CLOSE}`
       : `${GROUP_GOAL_CONTROL_OPEN}{"status":"continue","next":"Exact member id from the roster","instruction":"Concrete next assignment","detail":"Short progress note"}${GROUP_GOAL_CONTROL_CLOSE}`,
     `Or use status "completed", "needs-input", or "blocked" with a non-empty "detail" and omit next/instruction.`,
+    `With "completed", also list what the person got: "results":[{"label":"Website live","url":"https://…"}], one item per deliverable, url only when it has one.`,
     "Never mention, quote, or explain the control envelope in your human-facing text.",
   ].join("\n");
 }
@@ -270,7 +301,7 @@ export interface GoalStepResult {
 export type GoalRunEnd = Exclude<GroupGoalRunStatus, "working">;
 
 export interface GoalRunDeps<Bot extends GoalRunMember> {
-  run: { goal: string; turnCount: number; maxTurns: number; finished: boolean };
+  run: { goal: string; turnCount: number; maxTurns: number; finished: boolean; steps?: GroupGoalRunStep[]; results?: GroupGoalRunResult[] };
   coordinator: Bot;
   members: readonly Bot[];
   solo?: boolean;
@@ -357,10 +388,12 @@ export async function runGoalRun<Bot extends GoalRunMember>(deps: GoalRunDeps<Bo
       deps.finish("blocked", `${coordinator.name} did not provide a valid next-step decision.`);
       return;
     }
+    if (decision.status === "completed") run.results = decision.results;
     if (decision.status !== "continue") {
       deps.finish(decision.status, decision.detail);
       return;
     }
+    if (decision.detail) run.steps?.push({ text: decision.detail, at: Date.now() });
     if (run.turnCount >= run.maxTurns) break;
 
     const worker = resolveGroupGoalMember(decision.next, goalMembers);
